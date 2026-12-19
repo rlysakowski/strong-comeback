@@ -246,6 +246,17 @@ export function renderDashboardView(container, app) {
         </div>
       </div>
 
+      <div class="setting-row">
+        <div>
+          <strong>🔁 Auto-start kolejnej serii na czas (bez dotykania telefonu)</strong>
+          <div class="muted" style="font-size:0.86rem">Gdy kończy się przerwa (np. w Desce), od razu startuje odliczanie na powrót do pozycji i kolejna seria</div>
+        </div>
+        <label class="ios-switch">
+          <input type="checkbox" id="toggleAutoChain" ${profile.autoChainTimedSets !== false ? 'checked' : ''} />
+          <span class="ios-slider"></span>
+        </label>
+      </div>
+
       <div style="margin-top:14px">
         <strong>⏱ Czas na ustawienie pozycji przed deską / rozciąganiem</strong>
         <div class="muted" style="font-size:0.86rem; margin-top:2px">Po kliknięciu ⏱ masz chwilę, by odłożyć iPhone'a na matę</div>
@@ -322,6 +333,12 @@ export function renderDashboardView(container, app) {
     sound.enabled = soundCb.checked;
     store.updateProfile({ soundEnabled: soundCb.checked });
     if (soundCb.checked) sound.playSetDone();
+  });
+
+  const autoChainCb = container.querySelector('#toggleAutoChain');
+  autoChainCb.addEventListener('change', () => {
+    store.updateProfile({ autoChainTimedSets: autoChainCb.checked });
+    app.toast(autoChainCb.checked ? '🔁 Włączono automatyczne przejście do kolejnej serii!' : 'Wyłączono auto-start kolejnych serii.');
   });
 
   container.querySelector('[data-action="export-backup"]').addEventListener('click', async () => {

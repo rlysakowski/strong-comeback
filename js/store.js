@@ -32,7 +32,7 @@ export function daysBetween(dateStrA, dateStrB) {
   return Math.round((b - a) / 86400000);
 }
 
-export const APP_VERSION = '1.6.1';
+export const APP_VERSION = '1.7';
 
 function createInitialState() {
   return {
@@ -49,6 +49,7 @@ function createInitialState() {
       soundEnabled: true,
       soundVolume: 'loud',
       prepLeadSec: 5,
+      autoChainTimedSets: true,
       fontScale: 'lg',
       rehabBannerDismissed: false,
       lastBackupAt: null

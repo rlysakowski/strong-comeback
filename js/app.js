@@ -116,6 +116,51 @@ class App {
   // GLOBALNY STOPER (Przerwy między seriami + Czas deski / izometrii)
   // Używa Date.now() + Wake Lock + dźwięków WAV (działa pewnie na iPhone 15 Pro Max!)
   // =========================================================================
+  startTimedExerciseSet(exId, setIdx) {
+    const session = store.state.activeSession;
+    const item = session?.items.find(i => i.exerciseId === exId);
+    const ex = store.getExercise(exId);
+    if (!item || !ex || !item.sets[setIdx]) return;
+    const sec = Number(item.sets[setIdx].durationSec) || ex.defaultDurationSec || 30;
+    const totalSets = item.sets.length;
+
+    this.startTimer({
+      mode: 'work',
+      label: `${ex.name} — Seria ${setIdx + 1}/${totalSets}`,
+      seconds: sec,
+      exerciseId: ex.id,
+      onComplete: () => {
+        const curSession = store.state.activeSession;
+        const curItem = curSession?.items.find(i => i.exerciseId === ex.id);
+        if (!curItem || !curItem.sets[setIdx]) return;
+        if (!curItem.sets[setIdx].done) {
+          store.updateSessionSet(ex.id, setIdx, { done: true });
+        }
+        const nextIdx = curItem.sets.findIndex((s, i) => i > setIdx && !s.done);
+        if (nextIdx !== -1) {
+          const autoChain = store.state.profile.autoChainTimedSets !== false;
+          setTimeout(() => {
+            this.startTimer({
+              mode: 'rest',
+              label: autoChain
+                ? `Przerwa → Seria ${nextIdx + 1}/${curItem.sets.length}: ${ex.name}`
+                : `Przerwa: ${ex.name}`,
+              seconds: curItem.restSec,
+              exerciseId: ex.id,
+              onComplete: autoChain
+                ? () => {
+                    setTimeout(() => this.startTimedExerciseSet(ex.id, nextIdx), 450);
+                  }
+                : null
+            });
+          }, 450);
+        } else {
+          this.toast(`🏆 ${ex.name} — wszystkie serie ukończone!`);
+        }
+      }
+    });
+  }
+
   startTimer({ mode = 'rest', label = 'Przerwa', seconds = 60, exerciseId = null, onComplete = null, skipPrep = false }) {
     this.stopTimer();
     sound.unlock();

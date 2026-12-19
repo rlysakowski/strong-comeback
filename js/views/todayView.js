@@ -398,36 +398,8 @@ function bindTodayEvents(container, app, session) {
     }
 
     if (action === 'start-work-timer') {
-      const sec = Number(el.dataset.sec) || 30;
       const setIdx = Number(el.dataset.set);
-      const ex = store.getExercise(exId);
-      if (ex) {
-        app.startTimer({
-          mode: 'work',
-          label: `${ex.name} — Seria ${setIdx + 1}`,
-          seconds: sec,
-          exerciseId: ex.id,
-          onComplete: () => {
-            // Automatycznie oznacz serię jako wykonaną i odpal przerwę!
-            const currentSession = store.state.activeSession;
-            const it = currentSession?.items.find(i => i.exerciseId === ex.id);
-            if (it && it.sets[setIdx] && !it.sets[setIdx].done) {
-              store.updateSessionSet(ex.id, setIdx, { done: true });
-              const hasMoreSets = it.sets.some((s, i) => i > setIdx && !s.done);
-              if (hasMoreSets) {
-                setTimeout(() => {
-                  app.startTimer({
-                    mode: 'rest',
-                    label: `Przerwa: ${ex.name}`,
-                    seconds: it.restSec,
-                    exerciseId: ex.id
-                  });
-                }, 400);
-              }
-            }
-          }
-        });
-      }
+      app.startTimedExerciseSet(exId, setIdx);
       return;
     }
 
