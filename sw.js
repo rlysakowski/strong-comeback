@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zelazny-powrot-v6';
+const CACHE_NAME = 'strong-comeback-v7';
 const ASSETS = [
   './',
   './index.html',

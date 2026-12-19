@@ -1,4 +1,4 @@
-// System RPG — Żelazny Powrót
+// System RPG — Strong Comeback
 // Motywacja poprzez rozwój postaci, atrybuty, misje tygodniowe, rozdziały kampanii i odznaki.
 
 export const RPG_STATS = {
@@ -17,7 +17,7 @@ export const HERO_TITLES = [
   { minLevel: 9,  title: 'Żelazny Weteran',         subtitle: 'Regularność staje się nawykiem' },
   { minLevel: 12, title: 'Mistrz Odporności',       subtitle: 'Core i górna partia ze stali' },
   { minLevel: 16, title: 'Niezłomny Tytan',         subtitle: 'Powrót silniejszy niż przed urazem' },
-  { minLevel: 20, title: 'Legenda Żelaznego Powrotu', subtitle: 'Pełna moc i żelazna wola' }
+  { minLevel: 20, title: 'Legenda Strong Comeback', subtitle: 'Pełna moc i żelazna wola' }
 ];
 
 export const REHAB_CHAPTERS = [

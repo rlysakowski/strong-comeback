@@ -1,4 +1,4 @@
-# Żelazny Powrót — RPG Trening & Rehabilitacja (PWA dla iPhone 15 Pro Max)
+# Strong Comeback — RPG Trening & Rehabilitacja (PWA dla iPhone 15 Pro Max)
 
 Osobista aplikacja treningowo-rehabilitacyjna stworzona specjalnie pod okres powrotu do sprawności po szyciu ścięgna Achillesa (14.11.2026) — działająca **100% za darmo na iPhone 15 Pro Max** bez konta deweloperskiego Apple (jako natywnie wyglądająca aplikacja PWA działająca także offline).
 
@@ -12,7 +12,7 @@ Osobista aplikacja treningowo-rehabilitacyjna stworzona specjalnie pod okres pow
 3. Po 5 sekundach dostaniesz darmowy, bezpieczny link `https://....netlify.app`.
 4. Otwórz ten link w **Safari na iPhone 15 Pro Max**.
 5. Kliknij ikonę **Udostępnij** (kwadrat ze strzałką w górę na dole ekranu) → wybierz **„Dodaj do ekranu początkowego”** → **Dodaj**.
-6. Na pulpicie iPhone'a pojawi się ikona **Żelazny Powrót** — otwiera się na pełnym ekranie (bez paska Safari), zapisuje wszystkie dane lokalnie i działa również bez internetu!
+6. Na pulpicie iPhone'a pojawi się ikona **Strong Comeback** — otwiera się na pełnym ekranie (bez paska Safari), zapisuje wszystkie dane lokalnie i działa również bez internetu!
 
 ### Metoda 2 — GitHub Pages (darmowe na zawsze)
 1. Załóż darmowe repozytorium na GitHubie i wrzuć zawartość tego folderu.

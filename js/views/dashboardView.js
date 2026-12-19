@@ -254,15 +254,15 @@ export function renderDashboardView(container, app) {
 
   container.querySelector('[data-action="export-backup"]').addEventListener('click', async () => {
     const json = store.exportJson();
-    const fileName = `zelazny-powrot-savegame-${new Date().toISOString().slice(0, 10)}.json`;
+    const fileName = `strong-comeback-savegame-${new Date().toISOString().slice(0, 10)}.json`;
     const file = typeof File !== 'undefined' ? new File([json], fileName, { type: 'application/json' }) : null;
 
     // Na iPhone 15 Pro Max (iOS Safari) użyj natywnego menu Udostępnij -> Zapisz w Plikach / iCloud!
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
       try {
         await navigator.share({
-          title: 'Żelazny Powrót — Savegame',
-          text: 'Kopia zapasowa postępów z aplikacji Żelazny Powrót',
+          title: 'Strong Comeback — Savegame',
+          text: 'Kopia zapasowa postępów z aplikacji Strong Comeback',
           files: [file]
         });
         store.markBackupDone();
