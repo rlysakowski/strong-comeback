@@ -1,6 +1,7 @@
-import { store, APP_VERSION } from '../store.js';
+import { store, APP_VERSION, ACHILLES_LIGHTS, EASE_LEVELS } from '../store.js';
 import { CATEGORIES } from '../data/exercises.js';
 import { sound } from '../audio.js';
+import { cloudSync } from '../cloudSync.js';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -147,11 +148,13 @@ export function renderDashboardView(container, app) {
     <div class="card">
       <h3>📜 Ostatnie Treningi (${logs.length})</h3>
       ${logs.length === 0 ? `
-        <p class="muted" style="margin-top:8px">Tutaj pojawi się dziennik Twoich ukończonych sesji wraz z monitorowaniem bólu ścięgna Achillesa.</p>
+        <p class="muted" style="margin-top:8px">Tutaj pojawi się dziennik Twoich ukończonych sesji wraz z oceną ćwiczeń i światełkami Achillesa.</p>
       ` : `
         <div class="history-list" style="margin-top:10px">
           ${logs.slice(0, 12).map(log => {
-            const painClass = log.achillesPain >= 3 ? 'pain-high' : log.achillesPain >= 1 ? 'pain-mid' : 'pain-ok';
+            const lightKey = log.achillesLight || (log.achillesPain >= 3 ? 'red' : log.achillesPain >= 1 ? 'orange' : 'green');
+            const lt = ACHILLES_LIGHTS[lightKey] || ACHILLES_LIGHTS.green;
+            const painClass = lightKey === 'red' ? 'pain-high' : lightKey === 'orange' ? 'pain-mid' : 'pain-ok';
             return `
               <div class="history-item">
                 <div class="history-top">
@@ -164,10 +167,30 @@ export function renderDashboardView(container, app) {
                 <div class="history-stats">
                   <span>${log.totalSets} serii</span>
                   <span>${log.totalReps} powt.</span>
-                  ${log.totalTonnageKg > 0 ? `<span>${log.totalTonnageKg} kg</span>` : ''}
-                  <span class="pain-pill ${painClass}">Achilles: ${log.achillesPain}/10</span>
+                  ${log.totalTonnageKg > 0 ? `<span>🏋️ ${log.totalTonnageKg} kg</span>` : ''}
+                  <span class="pain-pill ${painClass}">${lt.emoji} Achilles: ${lt.short}</span>
                 </div>
-                ${log.notes ? `<div class="history-note">„${escapeHtml(log.notes)}”</div>` : ''}
+                ${(log.entries || []).length > 0 ? `
+                  <div class="hist-ex-list">
+                    ${log.entries.map(en => {
+                      const eLt = ACHILLES_LIGHTS[en.achillesLight || 'green'];
+                      const eEase = en.ease ? EASE_LEVELS[en.ease] : null;
+                      const kbW = en.weightKg || Math.max(0, ...(en.sets || []).map(s => Number(s.weightKg) || 0));
+                      return `
+                        <div class="hist-ex-mini">
+                          <span>${eLt.emoji} <strong>${escapeHtml(en.exerciseName)}</strong>${kbW > 0 ? ` <span class="hist-kb">${kbW} kg</span>` : ''}${eEase ? ` • ${eEase.emoji} ${eEase.label}` : ''}</span>
+                          ${en.note ? `<div class="hist-ex-note">„${escapeHtml(en.note)}”</div>` : ''}
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                ` : ''}
+                ${log.notes ? `<div class="history-note">Ogólna notatka: „${escapeHtml(log.notes)}”</div>` : ''}
+                <div style="margin-top:10px">
+                  <button class="btn btn-secondary btn-xs btn-block" data-action="edit-log" data-log-id="${log.id}">
+                    ✏️ Oceń ćwiczenia / Edytuj trening
+                  </button>
+                </div>
               </div>
             `;
           }).join('')}
@@ -175,34 +198,59 @@ export function renderDashboardView(container, app) {
       `}
     </div>
 
-    <!-- Pancerny Sejf Savegame (Ochrona Postępu) -->
+    <!-- Chmura GitHub Sync + Sejf Savegame -->
     <div class="card vault-card">
       <div class="card-header-row">
-        <h3>🛡️ Sejf Savegame (Ochrona Postępu)</h3>
+        <h3>☁️ Chmura GitHub & Sejf Savegame</h3>
         <span class="tag-phase" style="color:#10B981; border-color:#10B98155">v${APP_VERSION}</span>
       </div>
-      <p class="muted" style="font-size:0.88rem; margin-top:6px">
-        Twój postęp zapisuje się podwójnie: <strong>LocalStorage + Sejf IndexedDB</strong>. Aktualizacje aplikacji pod tym samym adresem <strong>nie usuwają wyników</strong>.
-      </p>
-      <div class="vault-status-row">
-        <span>Ostatnia kopia zewnętrzna:</span>
-        <strong>${profile.lastBackupAt ? profile.lastBackupAt.slice(0, 10) : 'jeszcze nie wykonano'}</strong>
+
+      <!-- Status GitHub Cloud Sync -->
+      <div class="cloud-sync-box">
+        <div class="vault-status-row" style="margin-top:0">
+          <span>Prywatna chmura GitHub:</span>
+          <strong style="color:${cloudSync.isConfigured() ? '#6EE7B7' : '#FBBF24'}">
+            ${cloudSync.isConfigured() ? '🟢 Aktywna' : '⚪ Nie skonfigurowana'}
+          </strong>
+        </div>
+        ${cloudSync.isConfigured() ? `
+          <div class="muted" style="font-size:0.84rem; margin-top:6px">
+            Repo: <strong>${escapeHtml(cloudSync.config.owner)}/${escapeHtml(cloudSync.config.repo)}</strong>
+            ${cloudSync.config.lastSyncAt ? ` • Ostatnia sync: ${cloudSync.config.lastSyncAt.slice(0, 16).replace('T', ' ')}` : ''}
+          </div>
+          ${cloudSync.config.lastError ? `<div style="color:#FDA4AF; font-size:0.84rem; margin-top:4px">⚠️ ${escapeHtml(cloudSync.config.lastError)}</div>` : ''}
+          <div class="btn-row" style="margin-top:10px">
+            <button class="btn btn-primary btn-sm" data-action="cloud-push">☁️ Wyślij teraz</button>
+            <button class="btn btn-secondary btn-sm" data-action="cloud-pull">⬇️ Pobierz z chmury</button>
+            <button class="btn btn-ghost btn-sm" data-action="cloud-setup">⚙️ Zmień</button>
+          </div>
+        ` : `
+          <p class="muted" style="font-size:0.86rem; margin-top:8px">
+            Podłącz prywatne repozytorium <strong>strong-comeback-save</strong> na GitHubie — po każdym treningu Twój Savegame sam zapisze się w chmurze, a ja będę mógł przeglądać Twoje postępy i dopasowywać kolejne dni!
+          </p>
+          <button class="btn btn-primary btn-sm btn-block" style="margin-top:10px" data-action="cloud-setup">
+            ☁️ Podłącz prywatny GitHub Sync
+          </button>
+        `}
       </div>
 
-      <div class="btn-row" style="margin-top:12px">
-        <button class="btn btn-primary btn-sm" data-action="export-backup">📤 Zapisz / Udostępnij Savegame</button>
-        <button class="btn btn-secondary btn-sm" data-action="copy-savecode">📋 Kopiuj Kod Savegame</button>
+      <div class="vault-status-row">
+        <span>Lokalny sejf (LocalStorage + IndexedDB):</span>
+        <strong style="color:#6EE7B7">Aktywny</strong>
+      </div>
+
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn btn-secondary btn-sm" data-action="copy-coach-report">📋 Kopiuj Raport dla Trenera</button>
+        <button class="btn btn-secondary btn-sm" data-action="export-backup">📤 Zapisz plik (.json)</button>
       </div>
       <div class="btn-row" style="margin-top:8px">
-        <button class="btn btn-secondary btn-sm" data-action="paste-savecode">🔑 Wklej Kod Savegame</button>
+        <button class="btn btn-secondary btn-sm" data-action="copy-savecode">🔑 Kopiuj Kod Savegame</button>
+        <button class="btn btn-secondary btn-sm" data-action="paste-savecode">📥 Wklej Kod</button>
         <label class="btn btn-secondary btn-sm" style="cursor:pointer; text-align:center">
-          📂 Wczytaj plik (.json)
+          📂 Plik (.json)
           <input type="file" id="importBackupInput" accept="application/json,.json" style="display:none" />
         </label>
       </div>
-      <p class="muted" style="font-size:0.84rem; margin-top:10px">
-        Na iPhonie kliknij <strong>Zapisz / Udostępnij</strong>, żeby wrzucić plik kopii prosto do <strong>iCloud Drive / Plików</strong>, albo <strong>Kopiuj Kod</strong> i wklej do <strong>Notatek Apple</strong>. W ten sposób przeniesiesz swój Savegame na dowolny nowy adres lub nowy telefon!
-      </p>
     </div>
 
     <!-- Ustawienia -->
@@ -436,4 +484,259 @@ export function renderDashboardView(container, app) {
     }
     impInput.value = '';
   });
+
+  // Edycja i ocena ćwiczeń dla zapisanego treningu (w tym dzisiejszego!)
+  container.querySelectorAll('[data-action="edit-log"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const log = store.state.workoutLogs.find(l => l.id === btn.dataset.logId);
+      if (log) openEditLogModal(app, log);
+    });
+  });
+
+  // 1-klikowy Raport dla Trenera
+  const reportBtn = container.querySelector('[data-action="copy-coach-report"]');
+  if (reportBtn) {
+    reportBtn.addEventListener('click', async () => {
+      const txt = store.buildCoachReport();
+      try {
+        await navigator.clipboard.writeText(txt);
+        app.toast('📋 Skopiowano raport! Wklej go w czacie.');
+      } catch {
+        app.openModal({
+          title: '📋 Raport dla Trenera',
+          bodyHtml: `<textarea class="text-input" rows="8" readonly>${escapeHtml(txt)}</textarea>`
+        });
+      }
+    });
+  }
+
+  // Prywatny GitHub Cloud Sync
+  const setupBtn = container.querySelector('[data-action="cloud-setup"]');
+  if (setupBtn) setupBtn.addEventListener('click', () => openCloudSyncModal(app));
+
+  const pushBtn = container.querySelector('[data-action="cloud-push"]');
+  if (pushBtn) {
+    pushBtn.addEventListener('click', async () => {
+      app.toast('☁️ Wysyłam Savegame do prywatnego GitHuba...');
+      try {
+        await cloudSync.pushSavegame(store.state, 'manual-push');
+        store.markBackupDone();
+        app.toast('✅ Zapisano Savegame w chmurze GitHub!');
+      } catch (err) {
+        app.toast('❌ ' + err.message);
+        app.render();
+      }
+    });
+  }
+
+  const pullBtn = container.querySelector('[data-action="cloud-pull"]');
+  if (pullBtn) {
+    pullBtn.addEventListener('click', async () => {
+      if (!confirm('Pobrać Savegame z chmury GitHub i nadpisać stan na tym urządzeniu?')) return;
+      app.toast('⬇️ Pobieram Savegame z chmury...');
+      try {
+        const remote = await cloudSync.pullSavegame();
+        store.importJson(JSON.stringify(remote));
+        app.toast('✅ Wczytano Savegame z chmury GitHub!');
+      } catch (err) {
+        app.toast('❌ ' + err.message);
+      }
+    });
+  }
 }
+
+// Modal: Ocena każdego ćwiczenia i edycja zapisanego treningu (w tym dzisiejszego!)
+function openEditLogModal(app, log) {
+  const existingIds = new Set((log.entries || []).map(e => e.exerciseId));
+  const addable = store.getActiveExercises().filter(e => !existingIds.has(e.id));
+
+  app.openModal({
+    title: `✏️ Oceń trening (${log.date})`,
+    bodyHtml: `
+      <div class="form-grid-2" style="margin-bottom:12px">
+        <div>
+          <label class="field-label">⏱ Czas trwania (min)</label>
+          <input type="number" inputmode="numeric" id="editLogDur" class="text-input" min="1" max="240" value="${log.durationMinutes}" />
+        </div>
+        <div>
+          <label class="field-label">💪 Ogólne RPE (1–10)</label>
+          <input type="number" inputmode="numeric" id="editLogRpe" class="text-input" min="1" max="10" value="${log.rpe}" />
+        </div>
+      </div>
+
+      <div class="field-label" style="color:#FBBF24; margin-bottom:8px">Ocena każdego ćwiczenia (światełka + łatwość + ciężar KB + uwaga):</div>
+
+      <div id="editEntriesList">
+        ${(log.entries || []).map((en, idx) => {
+          const curLight = en.achillesLight || 'green';
+          const curEase = en.ease || '';
+          const curKb = en.weightKg || Math.max(0, ...(en.sets || []).map(s => Number(s.weightKg) || 0));
+          return `
+            <div class="log-edit-card" data-entry-idx="${idx}">
+              <div class="log-edit-title">${escapeHtml(en.exerciseName)}</div>
+
+              <div class="fb-row" style="margin-top:8px">
+                <span class="fb-lbl">Łatwość:</span>
+                <div class="fb-pills">
+                  ${Object.values(EASE_LEVELS).map(lv => `
+                    <button type="button" class="fb-pill ${curEase === lv.id ? 'active' : ''}" data-pick-ease="${lv.id}">${lv.emoji} ${lv.label}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="fb-row" style="margin-top:8px">
+                <span class="fb-lbl">Achilles:</span>
+                <div class="fb-pills">
+                  ${Object.values(ACHILLES_LIGHTS).map(lt => `
+                    <button type="button" class="fb-pill light-${lt.id} ${curLight === lt.id ? 'active' : ''}" data-pick-light="${lt.id}">${lt.emoji} ${lt.short}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="form-grid-2" style="margin-top:8px; align-items:end">
+                <div>
+                  <label class="field-label">Ciężar KB (kg, 0 jeśli brak)</label>
+                  <input type="number" inputmode="numeric" class="text-input entry-kb-inp" min="0" max="60" step="2" value="${curKb}" />
+                </div>
+                <div>
+                  <label class="field-label">Uwaga do ćwiczenia</label>
+                  <input type="text" class="text-input entry-note-inp" value="${escapeHtml(en.note || '')}" placeholder="np. pękła guma, nacisk w bucie..." />
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      ${addable.length > 0 ? `
+        <div style="margin-top:12px">
+          <label class="field-label">➕ Dopisz pominięte ćwiczenie (np. Pompki)</label>
+          <select id="editLogAddEx" class="text-input">
+            <option value="">— nie dopisuj —</option>
+            ${addable.map(ex => `<option value="${ex.id}">${escapeHtml(ex.name)}</option>`).join('')}
+          </select>
+        </div>
+      ` : ''}
+
+      <div style="margin-top:12px">
+        <label class="field-label">📝 Notatka ogólna do treningu</label>
+        <textarea id="editLogNotes" class="text-input" rows="2">${escapeHtml(log.notes || '')}</textarea>
+      </div>
+
+      <label class="perm-check-row" style="margin-top:10px">
+        <input type="checkbox" id="cbEditHideRed" />
+        <span>Ukryj w Bazie ćwiczenia oznaczone <strong>🔴 Stop</strong> (na razie rezygnujemy)</span>
+      </label>
+
+      <button class="btn btn-primary btn-lg btn-block" id="btnSaveEditedLog" style="margin-top:14px">💾 Zapisz oceny treningu</button>
+    `,
+    onBind(modalEl, close) {
+      const states = (log.entries || []).map(en => ({
+        ease: en.ease || null,
+        achillesLight: en.achillesLight || 'green'
+      }));
+
+      modalEl.querySelectorAll('.log-edit-card').forEach(card => {
+        const idx = Number(card.dataset.entryIdx);
+        card.querySelectorAll('[data-pick-ease]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const val = btn.dataset.pickEase;
+            states[idx].ease = states[idx].ease === val ? null : val;
+            card.querySelectorAll('[data-pick-ease]').forEach(b => b.classList.toggle('active', b.dataset.pickEase === states[idx].ease));
+          });
+        });
+        card.querySelectorAll('[data-pick-light]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const val = btn.dataset.pickLight;
+            states[idx].achillesLight = val;
+            card.querySelectorAll('[data-pick-light]').forEach(b => b.classList.toggle('active', b.dataset.pickLight === val));
+          });
+        });
+      });
+
+      modalEl.querySelector('#btnSaveEditedLog').addEventListener('click', () => {
+        const entriesPatch = Array.from(modalEl.querySelectorAll('.log-edit-card')).map(card => {
+          const idx = Number(card.dataset.entryIdx);
+          return {
+            index: idx,
+            ease: states[idx].ease,
+            achillesLight: states[idx].achillesLight,
+            weightKg: Number(card.querySelector('.entry-kb-inp').value) || 0,
+            note: card.querySelector('.entry-note-inp').value
+          };
+        });
+        const durationMinutes = Number(modalEl.querySelector('#editLogDur').value) || log.durationMinutes;
+        const rpe = Number(modalEl.querySelector('#editLogRpe').value) || log.rpe;
+        const notes = modalEl.querySelector('#editLogNotes').value;
+        const addExerciseId = modalEl.querySelector('#editLogAddEx')?.value || null;
+        const deactivateRed = modalEl.querySelector('#cbEditHideRed')?.checked || false;
+
+        store.updateWorkoutLog(log.id, { durationMinutes, rpe, notes, entriesPatch, addExerciseId, deactivateRed });
+        close();
+        app.toast('✅ Zapisano oceny treningu!');
+      });
+    }
+  });
+}
+
+// Modal: Konfiguracja prywatnej chmury GitHub Sync
+function openCloudSyncModal(app) {
+  const cfg = cloudSync.config;
+  app.openModal({
+    title: '☁️ Prywatny GitHub Sync',
+    bodyHtml: `
+      <p class="muted" style="margin-bottom:10px">
+        Utwórz na GitHubie puste, <strong>PRYWATNE</strong> repozytorium o nazwie <strong>strong-comeback-save</strong> i wklej poniżej swój token GitHub (ten sam z uprawnieniem <code>repo</code>). Token zostaje WYŁĄCZNIE na Twoim iPhonie!
+      </p>
+      <label class="field-label">Użytkownik GitHub</label>
+      <input type="text" id="csOwner" class="text-input" value="${escapeHtml(cfg.owner || 'rlysakowski')}" />
+
+      <label class="field-label" style="margin-top:10px">Nazwa prywatnego repozytorium</label>
+      <input type="text" id="csRepo" class="text-input" value="${escapeHtml(cfg.repo || 'strong-comeback-save')}" />
+
+      <label class="field-label" style="margin-top:10px">Twój token GitHub (ghp_...)</label>
+      <input type="password" id="csToken" class="text-input" value="${escapeHtml(cfg.token || '')}" placeholder="ghp_..." autocomplete="off" />
+
+      <div id="csFeedback" class="muted" style="font-size:0.86rem; margin-top:10px"></div>
+
+      <div class="modal-actions-col" style="margin-top:14px">
+        <button class="btn btn-primary btn-block" id="btnTestSaveCloud">🔌 Połącz i wyślij mój Savegame</button>
+        ${cfg.enabled ? `<button class="btn btn-danger-ghost btn-block" id="btnDisableCloud">Wyłącz synchronizację</button>` : ''}
+      </div>
+    `,
+    onBind(modalEl, close) {
+      const fb = modalEl.querySelector('#csFeedback');
+      modalEl.querySelector('#btnTestSaveCloud').addEventListener('click', async () => {
+        const owner = modalEl.querySelector('#csOwner').value.trim();
+        const repo = modalEl.querySelector('#csRepo').value.trim();
+        const token = modalEl.querySelector('#csToken').value.trim();
+        cloudSync.saveConfig({ owner, repo, token, enabled: true });
+        fb.style.color = '#38BDF8';
+        fb.textContent = '⏳ Sprawdzam połączenie z GitHubem...';
+        try {
+          const info = await cloudSync.testConnection();
+          fb.textContent = `✅ Połączono z ${info.fullName} (${info.privateRepo ? 'Prywatne' : 'Publiczne'})! Wysyłam Savegame...`;
+          await cloudSync.pushSavegame(store.state, 'initial-sync');
+          store.markBackupDone();
+          close();
+          app.toast('☁️ GitHub Sync aktywny i Savegame zapisany w chmurze!');
+        } catch (err) {
+          cloudSync.saveConfig({ enabled: false });
+          fb.style.color = '#FDA4AF';
+          fb.textContent = '❌ ' + err.message;
+        }
+      });
+
+      const disBtn = modalEl.querySelector('#btnDisableCloud');
+      if (disBtn) {
+        disBtn.addEventListener('click', () => {
+          cloudSync.saveConfig({ enabled: false });
+          close();
+          app.toast('Wyłączono synchronizację z chmurą.');
+          app.render();
+        });
+      }
+    }
+  });
+}
+

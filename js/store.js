@@ -1,6 +1,29 @@
 import { DEFAULT_EXERCISES, DEFAULT_WEEKLY_PLAN, CATEGORIES } from './data/exercises.js';
 import { getExerciseGuide } from './data/guides.js';
 import { vault } from './vault.js';
+import { cloudSync } from './cloudSync.js';
+
+export const ACHILLES_LIGHTS = {
+  green:  { id: 'green',  emoji: '🟢', label: 'OK (bez wpływu)', short: 'OK', color: '#10B981' },
+  orange: { id: 'orange', emoji: '🟠', label: 'Ostrożnie (uwaga)', short: 'Ostrożnie', color: '#F59E0B' },
+  red:    { id: 'red',    emoji: '🔴', label: 'Rezygnujemy', short: 'Stop', color: '#F43F5E' }
+};
+
+export const EASE_LEVELS = {
+  easy:     { id: 'easy',     emoji: '😎', label: 'Łatwe' },
+  ok:       { id: 'ok',       emoji: '👍', label: 'W sam raz' },
+  hard:     { id: 'hard',     emoji: '💪', label: 'Wymagające' },
+  too_hard: { id: 'too_hard', emoji: '🥵', label: 'Za ciężkie' }
+};
+
+export function normalizePl(str) {
+  return String(str || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/ł/g, 'l')
+    .trim();
+}
 import {
   getLevelFromXp,
   getHeroTitle,
@@ -32,7 +55,7 @@ export function daysBetween(dateStrA, dateStrB) {
   return Math.round((b - a) / 86400000);
 }
 
-export const APP_VERSION = '1.7';
+export const APP_VERSION = '1.8';
 
 function createInitialState() {
   return {
@@ -468,8 +491,21 @@ class Store {
       restSec: ex.defaultRestSec,
       originalRestSec: ex.defaultRestSec,
       restPromptDismissed: false,
+      ease: null,              // 'easy' | 'ok' | 'hard' | 'too_hard'
+      achillesLight: 'green',  // domyślnie zielone (0 wpływu)
+      note: '',
+      customWeightKg: 0,
       sets
     };
+  }
+
+  updateSessionExerciseFeedback(exId, patch) {
+    const session = this.ensureTodaySession();
+    const item = session.items.find(i => i.exerciseId === exId);
+    if (!item) return null;
+    Object.assign(item, patch);
+    this.save();
+    return item;
   }
 
   ensureTodaySession(forceDayId = null) {
@@ -561,6 +597,9 @@ class Store {
     const session = this.ensureTodaySession();
     const item = session.items.find(it => it.exerciseId === exId);
     if (!item || !item.sets[setIdx]) return null;
+    if (patch.done && !session.firstSetAt) {
+      session.firstSetAt = Date.now();
+    }
     item.sets[setIdx] = { ...item.sets[setIdx], ...patch };
     this.save();
     return item.sets[setIdx];
@@ -666,8 +705,15 @@ class Store {
     this.save();
   }
 
-  // Zakończenie i zapis treningu do historii + naliczenie RPG XP
-  completeTodaySession({ achillesPain = 0, rpe = 6, notes = '', permanentExerciseIds = [] } = {}) {
+  // Zakończenie i zapis treningu do historii + naliczenie RPG XP + auto-sync do chmury GitHub
+  completeTodaySession({
+    achillesLight = null,
+    achillesPain = null,
+    rpe = 6,
+    notes = '',
+    permanentExerciseIds = [],
+    deactivateRedIds = []
+  } = {}) {
     const session = this.state.activeSession;
     if (!session) return null;
 
@@ -679,33 +725,45 @@ class Store {
       }
     });
 
+    // Opcjonalnie ukryj ćwiczenia oznaczone czerwonym światełkiem (rezygnujemy na razie)
+    deactivateRedIds.forEach(eid => {
+      const ex = this.getExercise(eid);
+      if (ex) ex.active = false;
+    });
+
     const completedEntries = [];
     const statXp = { STR: 0, VIT: 0, REC: 0, AGI: 0, WIL: 35 };
     let totalSets = 0;
     let totalReps = 0;
     let totalTimeSec = 0;
     let totalTonnageKg = 0;
-    let totalXp = 40; // premia za samodyscyplinę i ukończenie sesji
+    let totalXp = 40;
+    let worstLight = 'green';
 
     session.items.forEach(item => {
       const ex = this.getExercise(item.exerciseId);
       if (!ex) return;
       const doneSets = item.sets.filter(s => s.done);
-      if (doneSets.length === 0) return;
+      if (doneSets.length === 0 && !item.note && item.achillesLight === 'green') return;
+
+      const light = item.achillesLight || 'green';
+      if (light === 'red') worstLight = 'red';
+      else if (light === 'orange' && worstLight === 'green') worstLight = 'orange';
 
       const cat = CATEGORIES[ex.category];
       const statKey = cat ? cat.stat : 'STR';
       let exXp = 0;
+      const fallbackWeight = Number(item.customWeightKg) || 0;
 
       doneSets.forEach(s => {
         totalSets += 1;
+        const wt = Number(s.weightKg) || fallbackWeight;
         if (ex.type === 'time') {
           const sec = Number(s.durationSec) || 0;
           totalTimeSec += sec;
           exXp += Math.round(12 + sec * 0.25);
-        } else if (ex.type === 'weight_reps') {
+        } else if (ex.type === 'weight_reps' || wt > 0) {
           const reps = Number(s.reps) || 0;
-          const wt = Number(s.weightKg) || 0;
           totalReps += reps;
           totalTonnageKg += reps * wt;
           exXp += Math.round(15 + reps * 0.8 + wt * 0.6);
@@ -719,40 +777,50 @@ class Store {
       totalXp += exXp;
       statXp[statKey] = (statXp[statKey] || 0) + exXp;
 
+      const maxWeightUsed = Math.max(fallbackWeight, ...doneSets.map(s => Number(s.weightKg) || 0));
+
       completedEntries.push({
         exerciseId: ex.id,
         exerciseName: ex.name,
         category: ex.category,
         type: ex.type,
         restSec: item.restSec,
+        ease: item.ease || null,
+        achillesLight: light,
+        note: (item.note || '').trim(),
+        weightKg: maxWeightUsed,
         sets: doneSets.map(s => ({
           reps: Number(s.reps) || 0,
           durationSec: Number(s.durationSec) || 0,
-          weightKg: Number(s.weightKg) || 0
+          weightKg: Number(s.weightKg) || fallbackWeight
         }))
       });
     });
 
     if (completedEntries.length === 0) return null;
 
-    // Sprawdź poziom przed zapisem
+    const finalLight = achillesLight || worstLight || 'green';
+    const mappedPain = achillesPain !== null
+      ? Number(achillesPain)
+      : (finalLight === 'red' ? 5 : finalLight === 'orange' ? 2 : 0);
+
     const beforeLevel = this.getRpgSummary().levelInfo.level;
 
-    // Premia za kompletność i bezpieczeństwo Achillesa
     const plannedCount = session.items.length;
     const completionRatio = plannedCount > 0 ? completedEntries.length / plannedCount : 1;
     if (completionRatio >= 0.9) {
       totalXp += 35;
       statXp.WIL += 25;
     }
-    if (achillesPain <= 1) {
+    if (finalLight === 'green') {
       statXp.REC += 15;
     }
 
-    const durationMinutes = Math.max(
-      5,
-      Math.min(180, Math.round((Date.now() - (session.startedAt || Date.now())) / 60000) || Math.round(totalSets * 2))
-    );
+    // Mierzymy czas od 1. odhaczonej serii (nie od otwarcia strony rano!)
+    const startTs = session.firstSetAt || session.startedAt || Date.now();
+    const rawMin = Math.round((Date.now() - startTs) / 60000);
+    const estMin = Math.max(5, Math.round(totalSets * 1.8));
+    const durationMinutes = (rawMin >= 3 && rawMin <= 120) ? rawMin : estMin;
 
     const log = {
       id: 'log-' + Date.now().toString(36),
@@ -760,7 +828,8 @@ class Store {
       completedAt: new Date().toISOString(),
       title: session.title,
       durationMinutes,
-      achillesPain: Number(achillesPain),
+      achillesLight: finalLight,
+      achillesPain: mappedPain,
       rpe: Number(rpe),
       notes: notes.trim(),
       totalSets,
@@ -773,10 +842,11 @@ class Store {
     };
 
     this.state.workoutLogs.unshift(log);
-
-    // Wyczyść done w aktywnej sesji lub oznacz jako ukończoną na dziś
     this.state.activeSession = null;
     this.save();
+
+    // Automatyczna synchronizacja w tle do prywatnego GitHuba (jeśli włączona)
+    cloudSync.pushSavegame(this.state, `workout-${log.date}`).catch(() => {});
 
     const afterSummary = this.getRpgSummary();
     return {
@@ -785,6 +855,117 @@ class Store {
       newLevel: afterSummary.levelInfo.level,
       newTitle: afterSummary.heroTitle.title
     };
+  }
+
+  // Edycja już zapisanego treningu (np. dzisiejszego!) — oceny per ćwiczenie, światełka, ciężar KB, notatki
+  updateWorkoutLog(logId, { durationMinutes, rpe, notes, entriesPatch = [], addExerciseId = null, deactivateRed = false } = {}) {
+    const log = this.state.workoutLogs.find(l => l.id === logId);
+    if (!log) return null;
+
+    if (durationMinutes != null) log.durationMinutes = Math.max(1, Number(durationMinutes) || log.durationMinutes);
+    if (rpe != null) log.rpe = Number(rpe);
+    if (notes != null) log.notes = String(notes).trim();
+
+    entriesPatch.forEach(ep => {
+      const entry = log.entries[ep.index];
+      if (!entry) return;
+      if (ep.ease !== undefined) entry.ease = ep.ease || null;
+      if (ep.achillesLight) entry.achillesLight = ep.achillesLight;
+      if (ep.note !== undefined) entry.note = String(ep.note).trim();
+      if (ep.weightKg !== undefined) {
+        const w = Math.max(0, Number(ep.weightKg) || 0);
+        entry.weightKg = w;
+        if (w > 0 && Array.isArray(entry.sets)) {
+          entry.sets.forEach(s => { s.weightKg = w; });
+        }
+      }
+      if (deactivateRed && entry.achillesLight === 'red') {
+        const ex = this.getExercise(entry.exerciseId);
+        if (ex) ex.active = false;
+      }
+    });
+
+    // Opcjonalnie dopisz pominięte ćwiczenie (np. pompki) do zapisanego treningu
+    if (addExerciseId) {
+      const ex = this.getExercise(addExerciseId);
+      if (ex && !log.entries.some(e => e.exerciseId === ex.id)) {
+        const sets = Array.from({ length: ex.defaultSets }, (_, i) => ({
+          reps: ex.type !== 'time' ? (ex.defaultSetTargets?.[i] ?? ex.defaultReps) : 0,
+          durationSec: ex.type === 'time' ? ex.defaultDurationSec : 0,
+          weightKg: ex.type === 'weight_reps' ? ex.defaultWeightKg : 0
+        }));
+        log.entries.push({
+          exerciseId: ex.id,
+          exerciseName: ex.name,
+          category: ex.category,
+          type: ex.type,
+          restSec: ex.defaultRestSec,
+          ease: 'ok',
+          achillesLight: 'green',
+          note: '',
+          weightKg: ex.type === 'weight_reps' ? ex.defaultWeightKg : 0,
+          sets
+        });
+      }
+    }
+
+    // Przelicz łączny tonaż, serie, powtórzenia oraz ogólne światełko Achillesa
+    let sets = 0, reps = 0, timeSec = 0, tonnage = 0;
+    let worstLight = 'green';
+    log.entries.forEach(en => {
+      const l = en.achillesLight || 'green';
+      if (l === 'red') worstLight = 'red';
+      else if (l === 'orange' && worstLight === 'green') worstLight = 'orange';
+      (en.sets || []).forEach(s => {
+        sets += 1;
+        reps += Number(s.reps) || 0;
+        timeSec += Number(s.durationSec) || 0;
+        const w = Number(s.weightKg) || Number(en.weightKg) || 0;
+        tonnage += (Number(s.reps) || 0) * w;
+      });
+    });
+    log.totalSets = sets;
+    log.totalReps = reps;
+    log.totalTimeSec = timeSec;
+    log.totalTonnageKg = Math.round(tonnage);
+    log.achillesLight = worstLight;
+    log.achillesPain = worstLight === 'red' ? 5 : worstLight === 'orange' ? 2 : 0;
+
+    this.save();
+    cloudSync.pushSavegame(this.state, `edit-log-${log.date}`).catch(() => {});
+    return log;
+  }
+
+  buildCoachReport() {
+    const rpg = this.getRpgSummary();
+    const p = this.state.profile;
+    const lines = [
+      `# Raport Strong Comeback (${getTodayStr()})`,
+      `Bohater: ${p.heroName} | Lvl ${rpg.levelInfo.level} (${rpg.totalXp} XP) | Seria: ${rpg.metrics.currentStreak} dni | Dzień ${this.getDaysSinceSurgery()} po zabiegu | Faza ${p.currentPhase}`,
+      ''
+    ];
+    const recent = this.state.workoutLogs.slice(0, 5);
+    if (recent.length === 0) {
+      lines.push('Brak ukończonych treningów.');
+    } else {
+      lines.push('## Ostatnie treningi:');
+      recent.forEach(log => {
+        const lightObj = ACHILLES_LIGHTS[log.achillesLight || (log.achillesPain >= 3 ? 'red' : log.achillesPain >= 1 ? 'orange' : 'green')];
+        lines.push(`### ${log.date} — ${log.title} (${log.durationMinutes} min, RPE ${log.rpe}/10, Achilles: ${lightObj.emoji} ${lightObj.short})`);
+        if (log.notes) lines.push(`Notatka ogólna: "${log.notes}"`);
+        (log.entries || []).forEach(en => {
+          const eLight = ACHILLES_LIGHTS[en.achillesLight || 'green'];
+          const easeObj = en.ease ? EASE_LEVELS[en.ease] : null;
+          const setsStr = (en.sets || []).map(s => en.type === 'time' ? `${s.durationSec}s` : (s.weightKg > 0 ? `${s.reps}×${s.weightKg}kg` : `${s.reps}`)).join('/');
+          const kbStr = en.weightKg > 0 ? ` | KB: ${en.weightKg}kg` : '';
+          const easeStr = easeObj ? ` | ${easeObj.emoji} ${easeObj.label}` : '';
+          const noteStr = en.note ? ` | Uwaga: "${en.note}"` : '';
+          lines.push(`- ${en.exerciseName}: ${setsStr} (przerwa ${en.restSec}s)${kbStr}${easeStr} | Achilles: ${eLight.emoji}${noteStr}`);
+        });
+        lines.push('');
+      });
+    }
+    return lines.join('\n');
   }
 
   getTodayCompletedLogs() {
@@ -983,15 +1164,27 @@ class Store {
     const suggestions = [];
     const logs = this.state.workoutLogs;
 
-    // 1. Sprawdź alarm bólu Achillesa z ostatnich 2 sesji
-    const recentPainLog = logs.slice(0, 2).find(l => (l.achillesPain || 0) >= 3);
-    if (recentPainLog) {
+    // 1. Sprawdź światełka Achillesa z ostatnich 2 sesji
+    const recentRedLog = logs.slice(0, 2).find(l => l.achillesLight === 'red' || (l.achillesPain || 0) >= 3);
+    if (recentRedLog) {
       suggestions.push({
         type: 'warning',
-        icon: '🩺',
-        title: `Uwaga na ścięgno Achillesa (ból ${recentPainLog.achillesPain}/10)`,
-        text: 'Przy podejrzeniu ponownego naderwania każdy ból ≥3/10 to sygnał STOP dla ćwiczeń nogi. Zostań przy górze ciała na siedząco i skonsultuj wynik USG z ortopedą.'
+        icon: '🔴',
+        title: 'Czerwone światło Achillesa — ostrożność!',
+        text: 'W ostatnich treningach pojawił się wyraźny sygnał ostrzegawczy. Pomiń problematyczne ćwiczenia nogi, zostań przy górze ciała na siedząco i skonsultuj stan ścięgna z lekarzem.'
       });
+    } else {
+      const recentOrange = logs.slice(0, 2).flatMap(l => (l.entries || []).filter(e => e.achillesLight === 'orange'));
+      if (recentOrange.length > 0) {
+        suggestions.push({
+          type: 'balance',
+          icon: '🟠',
+          title: `Ostrożnie przy: ${recentOrange[0].exerciseName}`,
+          text: recentOrange[0].note
+            ? `Twoja uwaga: „${recentOrange[0].note}” — przy kolejnym podejściu zmniejsz zakres lub nacisk na but.`
+            : 'Oznaczyłeś to ćwiczenie na pomarańczowo — kolejnym razem wykonaj je delikatniej i bez nacisku na but.'
+        });
+      }
     }
 
     // 2. Jeśli brak treningów jeszcze — startowa wskazówka

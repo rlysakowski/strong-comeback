@@ -95,8 +95,8 @@ export const DEFAULT_EXERCISES = [
     defaultWeightKg: 0,
     defaultRestSec: 45,
     unitNote: 'powt. / str.',
-    safetyNote: 'BEZPIECZNE W BUCIE. Guma założona NAD kolanami — zero nacisku na łydkę i ścięgno Achillesa.',
-    instructions: 'Załóż gumę nad kolana. Leżąc na boku z kolanami ugiętymi pod kątem 90°, otwieraj górne kolano jak muszlę, utrzymując biodra nieruchomo. Zatrzymaj na 1 s w górze. Zrób obie strony!'
+    safetyNote: 'BEZPIECZNE W BUCIE. Guma założona NAD kolanami — zero nacisku na łydkę i ścięgno. Bez gumy (lub gdy pęknie) rób wolniej z 3s zatrzymaniem u góry!',
+    instructions: 'Załóż gumę nad kolana (albo ćwicz bez gumy w wolnym tempie). Leżąc na boku z kolanami ugiętymi pod kątem 90°, otwieraj górne kolano jak muszlę, utrzymując biodra nieruchomo. Zatrzymaj na 1–3 s w górze. Zrób obie strony!'
   },
   {
     id: 'ex-band-knee-ext',
@@ -537,8 +537,8 @@ export const DEFAULT_EXERCISES = [
     defaultWeightKg: 0,
     defaultRestSec: 20,
     unitNote: 'sek. / str.',
-    safetyNote: 'BEZPIECZNE. Chwytaj dłońmi za UDO nogi podporowej, lewa stopa w bucie spoczywa luźno bez nacisku na ścięgno.',
-    instructions: 'Leżąc na plecach, oprzyj goleń jednej nogi na udzie drugiej (tworząc cyfrę 4). Chwyć dłońmi za udo dolnej nogi i delikatnie przyciągnij do klatki, rozluźniając spięty pośladek i biodro.'
+    safetyNote: 'UWAGA NA BUT (LEWA NOGA U GÓRY): Rób obie strony w każdej serii. Gdy lewa noga w bucie leży u góry na prawym udzie, opieraj goleń POWYŻEJ skorupy buta i nie ciągnij na siłę — jeśli czujesz nacisk na okolice buta/ścięgna, zmniejsz zakres lub przełącz światełko na 🟠.',
+    instructions: 'Leżąc na plecach, oprzyj goleń jednej nogi na udzie drugiej (tworząc cyfrę 4). Chwyć dłońmi (lub ręcznikiem) za udo dolnej nogi i delikatnie przyciągnij do klatki. W jednej serii zrób 30s na prawą i 30s na lewą stronę.'
   },
 
   // =========================================================================

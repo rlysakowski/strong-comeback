@@ -262,9 +262,9 @@ export const EXERCISE_GUIDES = {
     sides: 2,
     secPerRep: 1,
     ytQuery: 'supine figure 4 piriformis glute stretch physical therapy',
-    setup: 'Połóż się na plecach z ugiętymi kolanami. Oprzyj zewnętrzną stronę goleni jednej nogi na udzie drugiej (tworząc cyfrę „4”). Lewa stopa w bucie spoczywa swobodnie bez nacisku na ścięgno.',
-    execution: 'Chwyć oburącz za tylną stronę uda dolnej nogi i delikatnie przyciągnij ją w stronę klatki piersiowej, aż poczujesz przyjemne rozluźnienie w pośladku i biodrze. Trzymaj 30s na każdą stronę.',
-    mistakes: 'Nie odrywaj głowy ani dolnych pleców na siłę — jeśli trudno dosięgnąć dłońmi do uda, przełóż za udo gumę lub ręcznik.'
+    setup: 'Połóż się na plecach z ugiętymi kolanami. W każdej serii rozciągaj OBIE strony (30s jedna, potem 30s druga). Oprzyj zewnętrzną stronę goleni jednej nogi na udzie drugiej (cyfra „4”). Gdy lewa (uszkodzona) noga w bucie jest u góry — oprzyj ją wyżej (częścią goleni nad butem), tak by skorupa buta nie dociskała do uda!',
+    execution: 'Chwyć oburącz (lub za pomocą ręcznika) tylną stronę uda dolnej nogi i delikatnie przyciągaj w stronę klatki, aż poczujesz łagodne rozciąganie w pośladku (skala 5/10). Zrób 30s na prawą stronę i 30s na lewą.',
+    mistakes: 'Nie przyciągaj nogi na siłę, gdy lewa noga w bucie jest u góry — większy wysiłek potrafi wywołać wyczuwalny nacisk w bucie w okolicy ścięgna. Wtedy zmniejsz zakres albo oznacz ćwiczenie pomarańczowym światełkiem 🟠.'
   },
 
   // =========================================================================

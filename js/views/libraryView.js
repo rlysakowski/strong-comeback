@@ -1,4 +1,4 @@
-import { store } from '../store.js';
+import { store, normalizePl } from '../store.js';
 import { CATEGORIES, PHASES, EQUIPMENT } from '../data/exercises.js';
 
 function escapeHtml(str) {
@@ -20,8 +20,8 @@ export function renderLibraryView(container, app) {
     if (f.phase !== 'all' && ex.phase !== Number(f.phase)) return false;
     if (f.category !== 'all' && ex.category !== f.category) return false;
     if (f.query) {
-      const hay = `${ex.name} ${ex.safetyNote || ''} ${ex.instructions || ''}`.toLowerCase();
-      if (!hay.includes(f.query.toLowerCase())) return false;
+      const hay = normalizePl(`${ex.name} ${ex.safetyNote || ''} ${ex.instructions || ''}`);
+      if (!hay.includes(normalizePl(f.query))) return false;
     }
     return true;
   });

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'strong-comeback-v10';
+const CACHE_NAME = 'strong-comeback-v11';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const ASSETS = [
   './js/app.js',
   './js/store.js',
   './js/vault.js',
+  './js/cloudSync.js',
   './js/audio.js',
   './js/data/exercises.js',
   './js/data/guides.js',

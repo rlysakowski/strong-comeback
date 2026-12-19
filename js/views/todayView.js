@@ -1,4 +1,4 @@
-import { store } from '../store.js';
+import { store, ACHILLES_LIGHTS, EASE_LEVELS, normalizePl } from '../store.js';
 import { CATEGORIES, DAY_NAMES } from '../data/exercises.js';
 import { RPG_STATS } from '../data/rpg.js';
 import { sound } from '../audio.js';
@@ -90,20 +90,21 @@ export function renderTodayView(container, app) {
   // 3. Jeśli dziś trening już ukończony (i nie otwarto nowego)
   if (showCompletedBannerOnly) {
     const lastLog = todayLogs[0];
+    const logLight = ACHILLES_LIGHTS[lastLog.achillesLight || (lastLog.achillesPain >= 3 ? 'red' : lastLog.achillesPain >= 1 ? 'orange' : 'green')];
     html += `
       <div class="card completed-today-card">
         <div class="completed-icon">🏆</div>
         <h2>Dzisiejsza misja wykonana!</h2>
         <p class="muted">${escapeHtml(lastLog.title)} • +${lastLog.xpEarned} XP</p>
-        <div class="workload-grid">
+        <div class="workload-grid" style="margin-top:12px">
           <div class="wl-stat"><span class="wl-val">${lastLog.totalSets}</span><span class="wl-lbl">Serii</span></div>
           <div class="wl-stat"><span class="wl-val">${lastLog.totalReps}</span><span class="wl-lbl">Powt.</span></div>
           <div class="wl-stat"><span class="wl-val">${lastLog.totalTonnageKg} kg</span><span class="wl-lbl">Tonaż KB</span></div>
-          <div class="wl-stat"><span class="wl-val">${lastLog.achillesPain}/10</span><span class="wl-lbl">Ból Achillesa</span></div>
+          <div class="wl-stat"><span class="wl-val">${logLight.emoji} ${logLight.short}</span><span class="wl-lbl">Achilles</span></div>
         </div>
         <div class="btn-row" style="margin-top:16px">
+          <button class="btn btn-primary" data-nav="dashboard">✏️ Oceń ćwiczenia / Postęp</button>
           <button class="btn btn-secondary" data-action="start-extra-session">➕ Dodatkowa sesja dziś</button>
-          <button class="btn btn-primary" data-nav="dashboard">📊 Zobacz postęp</button>
         </div>
       </div>
     `;
@@ -301,6 +302,39 @@ export function renderTodayView(container, app) {
             <button class="btn-link" data-action="add-set" data-ex-id="${ex.id}">+ Dodaj serię</button>
             ${item.sets.length > 1 ? `<button class="btn-link danger" data-action="remove-set" data-ex-id="${ex.id}">− Usuń serię</button>` : ''}
           </div>
+
+          <!-- Ocena ćwiczenia: Łatwość + Światełka Achillesa + Uwaga -->
+          <div class="ex-feedback-box">
+            <div class="fb-row">
+              <span class="fb-lbl">Łatwość:</span>
+              <div class="fb-pills">
+                ${Object.values(EASE_LEVELS).map(lv => `
+                  <button type="button" class="fb-pill ${item.ease === lv.id ? 'active' : ''}"
+                    data-action="set-ease" data-ex-id="${ex.id}" data-ease="${lv.id}">${lv.emoji} ${lv.label}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="fb-row" style="margin-top:8px">
+              <span class="fb-lbl">Achilles:</span>
+              <div class="fb-pills">
+                ${Object.values(ACHILLES_LIGHTS).map(lt => `
+                  <button type="button" class="fb-pill light-${lt.id} ${(item.achillesLight || 'green') === lt.id ? 'active' : ''}"
+                    data-action="set-light" data-ex-id="${ex.id}" data-light="${lt.id}">${lt.emoji} ${lt.short}</button>
+                `).join('')}
+                <button type="button" class="fb-pill ${(item.note || app.uiState.openNotes?.has(ex.id)) ? 'active' : ''}"
+                  data-action="toggle-ex-note" data-ex-id="${ex.id}">📝 Uwaga</button>
+              </div>
+            </div>
+
+            ${((item.achillesLight && item.achillesLight !== 'green') || item.note || app.uiState.openNotes?.has(ex.id)) ? `
+              <div style="margin-top:8px">
+                <input type="text" class="text-input ex-note-input" data-action="input-ex-note" data-ex-id="${ex.id}"
+                  value="${escapeHtml(item.note || '')}"
+                  placeholder="Uwaga do ćwiczenia (np. nacisk w bucie, pękła guma, użyty KB kg)..." />
+              </div>
+            ` : ''}
+          </div>
         </div>
       `;
     });
@@ -449,6 +483,31 @@ function bindTodayEvents(container, app, session) {
       return;
     }
 
+    if (action === 'set-ease') {
+      const item = session?.items.find(i => i.exerciseId === exId);
+      const val = el.dataset.ease;
+      store.updateSessionExerciseFeedback(exId, { ease: item?.ease === val ? null : val });
+      return;
+    }
+
+    if (action === 'set-light') {
+      const val = el.dataset.light;
+      store.updateSessionExerciseFeedback(exId, { achillesLight: val });
+      if (val !== 'green') {
+        if (!app.uiState.openNotes) app.uiState.openNotes = new Set();
+        app.uiState.openNotes.add(exId);
+      }
+      return;
+    }
+
+    if (action === 'toggle-ex-note') {
+      if (!app.uiState.openNotes) app.uiState.openNotes = new Set();
+      if (app.uiState.openNotes.has(exId)) app.uiState.openNotes.delete(exId);
+      else app.uiState.openNotes.add(exId);
+      app.render();
+      return;
+    }
+
     if (action === 'add-today-exercise') {
       openAddExerciseToTodayModal(app, session);
       return;
@@ -465,7 +524,7 @@ function bindTodayEvents(container, app, session) {
     }
   };
 
-  // Bezpośrednia edycja liczb w polach input
+  // Bezpośrednia edycja liczb w polach input oraz uwag per ćwiczenie
   container.querySelectorAll('input[data-action="input-set"]').forEach(inp => {
     inp.addEventListener('change', () => {
       const exId = inp.dataset.exId;
@@ -473,6 +532,12 @@ function bindTodayEvents(container, app, session) {
       const field = inp.dataset.field;
       const val = Math.max(0, Number(inp.value) || 0);
       store.updateSessionSet(exId, setIdx, { [field]: val });
+    });
+  });
+
+  container.querySelectorAll('input[data-action="input-ex-note"]').forEach(inp => {
+    inp.addEventListener('change', () => {
+      store.updateSessionExerciseFeedback(inp.dataset.exId, { note: inp.value });
     });
   });
 }
@@ -522,37 +587,53 @@ function openEditRestModal(app, ex, currentRestSec) {
   });
 }
 
-// Modal: dodaj aktywne ćwiczenie na dziś
+// Modal: dodaj aktywne ćwiczenie na dziś (pogrupowane wg partii + wyszukiwanie bez polskich znaków!)
 function openAddExerciseToTodayModal(app, session) {
   const existingIds = new Set((session?.items || []).map(i => i.exerciseId));
   const activeList = store.getActiveExercises().filter(e => !existingIds.has(e.id));
+  const catOrder = ['upper_push', 'upper_pull', 'core', 'rehab_leg', 'mobility'];
+
+  const groupedHtml = catOrder.map(catId => {
+    const items = activeList.filter(e => e.category === catId);
+    if (items.length === 0) return '';
+    const cat = CATEGORIES[catId];
+    return `
+      <div class="picker-group" data-group="${catId}">
+        <div class="picker-group-head" style="color:${cat.color}">${cat.label} (${items.length})</div>
+        ${items.map(ex => `
+          <button type="button" class="picker-item" data-pick-ex="${ex.id}" data-search="${escapeHtml(normalizePl(ex.name + ' ' + cat.label))}">
+            <div>
+              <div class="picker-name">${escapeHtml(ex.name)}</div>
+              <div class="picker-sub">${ex.defaultSets} ser.${ex.type === 'weight_reps' ? ` • ${ex.defaultWeightKg}kg` : ''} • przerwa ${ex.defaultRestSec}s</div>
+            </div>
+            <span class="picker-plus">+</span>
+          </button>
+        `).join('')}
+      </div>
+    `;
+  }).join('');
 
   app.openModal({
     title: 'Dodaj ćwiczenie na dziś',
     bodyHtml: `
-      <p class="muted" style="margin-bottom:10px">Pokazuję wyłącznie ćwiczenia oznaczone jako <strong>Aktywne</strong> w Twojej bazie.</p>
-      <input type="search" id="todayExSearch" class="text-input" placeholder="Szukaj ćwiczenia..." style="margin-bottom:10px" />
+      <p class="muted" style="margin-bottom:10px">Wpisz np. <strong>pompki</strong>, <strong>deska</strong>, <strong>kettle</strong> lub wybierz z kategorii poniżej:</p>
+      <input type="search" id="todayExSearch" class="text-input" placeholder="Szukaj ćwiczenia..." style="margin-bottom:12px" />
       <div class="picker-list" id="todayExPickerList">
-        ${activeList.length === 0 ? '<p class="muted">Wszystkie aktywne ćwiczenia są już na dzisiejszej liście.</p>' : activeList.map(ex => {
-          const cat = CATEGORIES[ex.category];
-          return `
-            <button type="button" class="picker-item" data-pick-ex="${ex.id}" data-name="${escapeHtml(ex.name.toLowerCase())}">
-              <div>
-                <div class="picker-name">${escapeHtml(ex.name)}</div>
-                <div class="picker-sub"><span style="color:${cat.color}">${cat.short}</span> • ${ex.defaultSets} ser. • przerwa ${ex.defaultRestSec}s</div>
-              </div>
-              <span class="picker-plus">+</span>
-            </button>
-          `;
-        }).join('')}
+        ${activeList.length === 0 ? '<p class="muted">Wszystkie aktywne ćwiczenia są już na dzisiejszej liście.</p>' : groupedHtml}
       </div>
     `,
     onBind(modalEl, close) {
       const search = modalEl.querySelector('#todayExSearch');
       search.addEventListener('input', () => {
-        const q = search.value.trim().toLowerCase();
-        modalEl.querySelectorAll('.picker-item').forEach(item => {
-          item.style.display = item.dataset.name.includes(q) ? '' : 'none';
+        const q = normalizePl(search.value);
+        modalEl.querySelectorAll('.picker-group').forEach(grp => {
+          let vis = 0;
+          grp.querySelectorAll('.picker-item').forEach(item => {
+            const match = !q || item.dataset.search.includes(q);
+            item.style.display = match ? '' : 'none';
+            if (match) vis++;
+          });
+          grp.style.display = vis > 0 ? '' : 'none';
         });
       });
       modalEl.querySelectorAll('[data-pick-ex]').forEach(btn => {
@@ -601,27 +682,45 @@ function openPickDayPlanModal(app) {
   });
 }
 
-// Modal: zakończenie treningu + kontrola bólu Achillesa + pytanie o trwałe zapisanie zmian!
+// Modal: zakończenie treningu + Światełka Achillesa + trwałe zmiany
 function openFinishWorkoutModal(app) {
   const candidates = store.getSessionPermanentChangeCandidates();
+  const session = store.state.activeSession;
+  const redItems = (session?.items || []).filter(i => i.achillesLight === 'red');
+  const orangeItems = (session?.items || []).filter(i => i.achillesLight === 'orange');
+  const defaultLight = redItems.length > 0 ? 'red' : orangeItems.length > 0 ? 'orange' : 'green';
 
   app.openModal({
     title: 'Zakończ trening',
     bodyHtml: `
       <div class="finish-section">
-        <label class="field-label">🩺 Odczucie / Ból ścięgna Achillesa (0–10)</label>
-        <div class="pain-row" id="painScale">
-          ${[0,1,2,3,4,5,6,7,8,9,10].map(n => `
-            <button type="button" class="scale-btn ${n === 0 ? 'active' : ''} ${n >= 3 ? 'warn' : ''}" data-pain="${n}">${n}</button>
+        <label class="field-label">🩺 Ogólny wpływ na ścięgno Achillesa (domyślnie zielone)</label>
+        <div class="traffic-grid" id="lightScale">
+          ${Object.values(ACHILLES_LIGHTS).map(lt => `
+            <button type="button" class="traffic-btn light-${lt.id} ${defaultLight === lt.id ? 'active' : ''}" data-light="${lt.id}">
+              <span class="traffic-ico">${lt.emoji}</span>
+              <span>${lt.short}</span>
+            </button>
           `).join('')}
         </div>
-        <div id="painAlertBox" class="safety-note-box" style="display:none; margin-top:8px; border-color:#F43F5E; color:#FDA4AF">
-          ⚠️ Ból ≥ 3/10 przy podejrzeniu ponownego naderwania to sygnał ostrzegawczy! Oszczędzaj nogę i skonsultuj to z ortopedą.
+        <div id="lightAlertBox" class="safety-note-box" style="display:${defaultLight === 'green' ? 'none' : 'block'}; margin-top:8px; border-color:${defaultLight === 'red' ? '#F43F5E' : '#F59E0B'}; color:#FEF3C7">
+          ${defaultLight === 'red'
+            ? '🔴 Zaznaczono czerwone światło — na razie rezygnujemy z problematycznego ćwiczenia i oszczędzamy ścięgno!'
+            : '🟠 Zaznaczono ostrożność — obserwuj ścięgno i zmniejsz nacisk / zakres przy kolejnym podejściu.'}
         </div>
       </div>
 
+      ${redItems.length > 0 ? `
+        <div class="finish-section perm-changes-box" style="border-color:rgba(244,63,94,0.45); background:rgba(244,63,94,0.1)">
+          <label class="perm-check-row" style="margin-bottom:0">
+            <input type="checkbox" id="cbHideRedEx" checked />
+            <span>Ukryj ćwiczenia oznaczone <strong>🔴 Rezygnujemy</strong> (${redItems.length}) z aktywnej listy (zawsze możesz je włączyć później w Bazie)</span>
+          </label>
+        </div>
+      ` : ''}
+
       <div class="finish-section">
-        <label class="field-label">💪 Odczuwalna trudność treningu (RPE 1–10)</label>
+        <label class="field-label">💪 Ogólna trudność treningu (RPE 1–10)</label>
         <div class="pain-row" id="rpeScale">
           ${[1,2,3,4,5,6,7,8,9,10].map(n => `
             <button type="button" class="scale-btn ${n === 6 ? 'active' : ''}" data-rpe="${n}">${n}</button>
@@ -633,7 +732,7 @@ function openFinishWorkoutModal(app) {
       ${candidates.length > 0 ? `
         <div class="finish-section perm-changes-box">
           <div class="field-label" style="color:#FBBF24">⚡ Wykryto zmiany względem ustawień domyślnych</div>
-          <p class="muted" style="font-size:0.86rem; margin-bottom:8px">Zaznacz, dla których ćwiczeń zapisać nowe wartości <strong>na stałe</strong> do kolejnego treningu (odznaczone zostaną tylko w dzisiejszym logu):</p>
+          <p class="muted" style="font-size:0.86rem; margin-bottom:8px">Zaznacz, dla których ćwiczeń zapisać nowe wartości <strong>na stałe</strong> do kolejnego treningu:</p>
           ${candidates.map(c => `
             <label class="perm-check-row">
               <input type="checkbox" class="perm-checkbox" value="${c.exerciseId}" checked />
@@ -649,23 +748,31 @@ function openFinishWorkoutModal(app) {
       ` : ''}
 
       <div class="finish-section">
-        <label class="field-label">📝 Notatka (opcjonalnie)</label>
-        <textarea id="finishNotes" class="text-input" rows="2" placeholder="Jak się czułeś? Coś warto zapamiętać na kolejny raz?"></textarea>
+        <label class="field-label">📝 Notatka ogólna do dnia (opcjonalnie)</label>
+        <textarea id="finishNotes" class="text-input" rows="2" placeholder="Jak się czułeś ogólnie? Coś warto dopasować na kolejne dni?"></textarea>
       </div>
 
       <button class="btn btn-primary btn-lg btn-block" id="btnConfirmFinish">🏆 Zapisz trening i odbierz XP</button>
     `,
     onBind(modalEl, close) {
-      let pain = 0;
+      let chosenLight = defaultLight;
       let rpe = 6;
-      const painAlert = modalEl.querySelector('#painAlertBox');
+      const lightAlert = modalEl.querySelector('#lightAlertBox');
 
-      modalEl.querySelectorAll('[data-pain]').forEach(btn => {
+      modalEl.querySelectorAll('[data-light]').forEach(btn => {
         btn.addEventListener('click', () => {
-          pain = Number(btn.dataset.pain);
-          modalEl.querySelectorAll('[data-pain]').forEach(b => b.classList.remove('active'));
+          chosenLight = btn.dataset.light;
+          modalEl.querySelectorAll('[data-light]').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
-          painAlert.style.display = pain >= 3 ? 'block' : 'none';
+          if (chosenLight === 'green') {
+            lightAlert.style.display = 'none';
+          } else {
+            lightAlert.style.display = 'block';
+            lightAlert.style.borderColor = chosenLight === 'red' ? '#F43F5E' : '#F59E0B';
+            lightAlert.textContent = chosenLight === 'red'
+              ? '🔴 Zaznaczono czerwone światło — na razie rezygnujemy z problematycznego ćwiczenia i oszczędzamy ścięgno!'
+              : '🟠 Zaznaczono ostrożność — obserwuj ścięgno i zmniejsz nacisk / zakres przy kolejnym podejściu.';
+          }
         });
       });
 
@@ -679,13 +786,16 @@ function openFinishWorkoutModal(app) {
 
       modalEl.querySelector('#btnConfirmFinish').addEventListener('click', () => {
         const permIds = Array.from(modalEl.querySelectorAll('.perm-checkbox:checked')).map(cb => cb.value);
+        const hideRed = modalEl.querySelector('#cbHideRedEx')?.checked;
+        const deactivateRedIds = hideRed ? redItems.map(i => i.exerciseId) : [];
         const notes = modalEl.querySelector('#finishNotes').value;
         app.stopTimer();
         const result = store.completeTodaySession({
-          achillesPain: pain,
+          achillesLight: chosenLight,
           rpe,
           notes,
-          permanentExerciseIds: permIds
+          permanentExerciseIds: permIds,
+          deactivateRedIds
         });
         close();
         if (result) {
@@ -699,6 +809,7 @@ function openFinishWorkoutModal(app) {
 
 function showVictoryModal(app, result) {
   const { log, leveledUp, newLevel, newTitle } = result;
+  const lt = ACHILLES_LIGHTS[log.achillesLight || 'green'];
   app.openModal({
     title: leveledUp ? '🎉 AWANS POSTACI!' : '⚔️ Trening Ukończony!',
     bodyHtml: `
@@ -724,7 +835,7 @@ function showVictoryModal(app, result) {
           <div class="wl-stat"><span class="wl-val">${log.totalSets}</span><span class="wl-lbl">Serii</span></div>
           <div class="wl-stat"><span class="wl-val">${log.totalReps}</span><span class="wl-lbl">Powt.</span></div>
           <div class="wl-stat"><span class="wl-val">${log.totalTonnageKg} kg</span><span class="wl-lbl">Kettlebell</span></div>
-          <div class="wl-stat"><span class="wl-val">${log.achillesPain}/10</span><span class="wl-lbl">Achilles</span></div>
+          <div class="wl-stat"><span class="wl-val">${lt.emoji} ${lt.short}</span><span class="wl-lbl">Achilles</span></div>
         </div>
 
         <button class="btn btn-primary btn-block" id="btnCloseVictory" style="margin-top:18px">Super, lecimy dalej!</button>
