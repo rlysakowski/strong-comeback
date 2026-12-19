@@ -982,12 +982,14 @@ h3 { font-size: 1.08rem; font-weight: 700; line-height: 1.3; }
   pointer-events: auto;
 }
 .floating-timer.mode-work { border-color: var(--gold); }
+.floating-timer.mode-prep { border-color: var(--emerald); }
 .ft-progress {
   height: 5px;
   background: var(--cyan);
   transition: width 0.2s linear;
 }
 .floating-timer.mode-work .ft-progress { background: var(--gold); }
+.floating-timer.mode-prep .ft-progress { background: var(--emerald); }
 .ft-content {
   display: flex;
   align-items: center;
@@ -998,6 +1000,7 @@ h3 { font-size: 1.08rem; font-weight: 700; line-height: 1.3; }
 .ft-left { min-width: 0; flex: 1; }
 .ft-mode { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; color: var(--cyan); }
 .floating-timer.mode-work .ft-mode { color: var(--gold-bright); }
+.floating-timer.mode-prep .ft-mode { color: #6EE7B7; }
 .ft-label { font-size: 0.88rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ft-time { font-size: 1.55rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--text); }
 .ft-btns { display: flex; gap: 5px; }

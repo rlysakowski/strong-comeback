@@ -29,12 +29,13 @@ class App {
     this.modalOverlayEl = document.getElementById('modalOverlay');
     this.toastEl = document.getElementById('toastBox');
 
-    sound.enabled = store.state.profile.soundEnabled !== false;
+    this.syncAudioSettings();
     this.applyFontScale();
 
     this.bindNav();
     this.bindModalClose();
     store.subscribe(() => {
+      this.syncAudioSettings();
       this.applyFontScale();
       this.render();
     });
@@ -45,6 +46,11 @@ class App {
         this.toast(`🛡️ Odzyskano Twój Savegame (${res.workouts} sesji) z sejfu!`);
       }
     }).catch(() => {});
+  }
+
+  syncAudioSettings() {
+    sound.enabled = store.state.profile.soundEnabled !== false;
+    sound.volume = store.state.profile.soundVolume === 'normal' ? 0.55 : 0.95;
   }
 
   applyFontScale() {
@@ -108,26 +114,46 @@ class App {
 
   // =========================================================================
   // GLOBALNY STOPER (Przerwy między seriami + Czas deski / izometrii)
-  // Używa Date.now(), więc działa dokładnie nawet po wygaszeniu ekranu iPhone'a!
+  // Używa Date.now() + Wake Lock + dźwięków WAV (działa pewnie na iPhone 15 Pro Max!)
   // =========================================================================
-  startTimer({ mode = 'rest', label = 'Przerwa', seconds = 60, exerciseId = null, onComplete = null }) {
+  startTimer({ mode = 'rest', label = 'Przerwa', seconds = 60, exerciseId = null, onComplete = null, skipPrep = false }) {
     this.stopTimer();
-    const totalSec = Math.max(3, Math.round(seconds));
-    this.timer = {
-      mode,
-      label,
-      totalSec,
-      endTime: Date.now() + totalSec * 1000,
-      exerciseId,
-      onComplete,
-      lastTickSec: totalSec
-    };
+    sound.unlock();
+    sound.acquireWakeLock();
+
+    const prepSec = (mode === 'work' && !skipPrep) ? (Number(store.state.profile.prepLeadSec ?? 5) || 0) : 0;
+    const workSec = Math.max(3, Math.round(seconds));
+
+    if (prepSec > 0) {
+      this.timer = {
+        mode: 'prep',
+        nextWorkSec: workSec,
+        label,
+        totalSec: prepSec,
+        endTime: Date.now() + prepSec * 1000,
+        exerciseId,
+        onComplete,
+        lastTickSec: prepSec,
+        tenSecWarned: false
+      };
+    } else {
+      this.timer = {
+        mode,
+        label,
+        totalSec: workSec,
+        endTime: Date.now() + workSec * 1000,
+        exerciseId,
+        onComplete,
+        lastTickSec: workSec,
+        tenSecWarned: false
+      };
+    }
     this.renderTimerBar();
     this.timerInterval = setInterval(() => this.tickTimer(), 200);
   }
 
   adjustActiveTimer(deltaSec) {
-    if (!this.timer) return;
+    if (!this.timer || this.timer.mode === 'prep') return;
     this.timer.endTime += deltaSec * 1000;
     this.timer.totalSec = Math.max(5, this.timer.totalSec + deltaSec);
     // Jeśli to przerwa ćwiczenia, zaktualizuj także przerwę ćwiczenia na dziś (z pytaniem o zapis na stałe!)
@@ -147,16 +173,38 @@ class App {
     const remSec = Math.ceil(remMs / 1000);
 
     if (remSec <= 0) {
+      // Przejście z odliczania „Przygotuj się” do właściwego czasu serii (Deska/Rozciąganie)
+      if (this.timer.mode === 'prep') {
+        sound.playStartGo();
+        if (navigator.vibrate) navigator.vibrate(140);
+        const workSec = this.timer.nextWorkSec;
+        this.timer.mode = 'work';
+        this.timer.totalSec = workSec;
+        this.timer.endTime = Date.now() + workSec * 1000;
+        this.timer.lastTickSec = workSec;
+        this.timer.tenSecWarned = false;
+        this.toast('🚀 START!');
+        this.renderTimerBar(workSec);
+        return;
+      }
+
       const cb = this.timer.onComplete;
       const doneLabel = this.timer.mode === 'work' ? 'Czas serii zakończony!' : 'Koniec przerwy — do kolejnej serii!';
       this.stopTimer();
       sound.playTimerComplete();
-      if (navigator.vibrate) navigator.vibrate([120, 80, 120]);
+      if (navigator.vibrate) navigator.vibrate([150, 80, 150, 80, 220]);
       this.toast(`🔔 ${doneLabel}`);
       if (typeof cb === 'function') cb();
       return;
     }
 
+    // Delikatny sygnał na 10s przed końcem dłuższej przerwy (≥25s)
+    if (this.timer.mode === 'rest' && this.timer.totalSec >= 25 && remSec === 10 && !this.timer.tenSecWarned) {
+      this.timer.tenSecWarned = true;
+      sound.playTenSecWarn();
+    }
+
+    // Wyraźne pikanie 3 - 2 - 1 przed końcem!
     if (remSec <= 3 && remSec !== this.timer.lastTickSec) {
       sound.playCountdownTick();
     }
@@ -170,6 +218,7 @@ class App {
       this.timerInterval = null;
     }
     this.timer = null;
+    sound.releaseWakeLock();
     this.timerBarEl.classList.remove('visible');
     this.timerBarEl.innerHTML = '';
   }
@@ -181,27 +230,31 @@ class App {
     const m = Math.floor(remSec / 60);
     const s = String(remSec % 60).padStart(2, '0');
     const timeText = `${m}:${s}`;
+    const isPrep = this.timer.mode === 'prep';
     const isWork = this.timer.mode === 'work';
+    const modeClass = isPrep ? 'mode-prep' : isWork ? 'mode-work' : 'mode-rest';
+    const modeLabel = isPrep ? '⚡ PRZYGOTUJ SIĘ' : isWork ? '⏱ CZAS SERII' : '⏳ PRZERWA';
 
-    this.timerBarEl.className = `floating-timer visible ${isWork ? 'mode-work' : 'mode-rest'}`;
+    this.timerBarEl.className = `floating-timer visible ${modeClass}`;
     this.timerBarEl.innerHTML = `
       <div class="ft-progress" style="width:${pct}%"></div>
       <div class="ft-content">
         <div class="ft-left">
-          <div class="ft-mode">${isWork ? '⏱ CZAS SERII' : '⏳ PRZERWA'}</div>
+          <div class="ft-mode">${modeLabel} ${sound.enabled ? '🔊' : '🔇'}</div>
           <div class="ft-label">${this.timer.label}</div>
         </div>
         <div class="ft-time">${timeText}</div>
         <div class="ft-btns">
-          <button class="ft-btn" id="ftMinus">−15s</button>
-          <button class="ft-btn" id="ftPlus">+15s</button>
+          ${isPrep ? '' : '<button class="ft-btn" id="ftMinus">−15s</button><button class="ft-btn" id="ftPlus">+15s</button>'}
           <button class="ft-btn ft-skip" id="ftSkip">Pomiń</button>
         </div>
       </div>
     `;
 
-    this.timerBarEl.querySelector('#ftMinus').onclick = () => this.adjustActiveTimer(-15);
-    this.timerBarEl.querySelector('#ftPlus').onclick = () => this.adjustActiveTimer(15);
+    const minusBtn = this.timerBarEl.querySelector('#ftMinus');
+    const plusBtn = this.timerBarEl.querySelector('#ftPlus');
+    if (minusBtn) minusBtn.onclick = () => this.adjustActiveTimer(-15);
+    if (plusBtn) plusBtn.onclick = () => this.adjustActiveTimer(15);
     this.timerBarEl.querySelector('#ftSkip').onclick = () => this.stopTimer();
   }
 

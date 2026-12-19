@@ -225,14 +225,44 @@ export function renderDashboardView(container, app) {
 
       <div class="setting-row">
         <div>
-          <strong>Dźwięki stopera i fanfary RPG</strong>
-          <div class="muted" style="font-size:0.86rem">Sygnał 3-2-1 na koniec przerwy i deski</div>
+          <strong>🔔 Alarmy dźwiękowe stopera</strong>
+          <div class="muted" style="font-size:0.86rem">Sygnał 10s przed, 3-2-1 i głośny gong na koniec przerwy / deski</div>
         </div>
         <label class="ios-switch">
           <input type="checkbox" id="toggleSound" ${profile.soundEnabled ? 'checked' : ''} />
           <span class="ios-slider"></span>
         </label>
       </div>
+
+      <div style="margin-top:14px">
+        <strong>🔊 Głośność alarmu stopera</strong>
+        <div class="font-scale-group" style="grid-template-columns: repeat(2, 1fr)">
+          ${[
+            ['normal', 'Normalna'],
+            ['loud', 'Głośna (z maty)']
+          ].map(([key, label]) => `
+            <button type="button" class="preset-chip ${(profile.soundVolume || 'loud') === key ? 'active' : ''}" data-sound-vol="${key}">${label}</button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div style="margin-top:14px">
+        <strong>⏱ Czas na ustawienie pozycji przed deską / rozciąganiem</strong>
+        <div class="muted" style="font-size:0.86rem; margin-top:2px">Po kliknięciu ⏱ masz chwilę, by odłożyć iPhone'a na matę</div>
+        <div class="font-scale-group">
+          ${[
+            [0, '0s (od razu)'],
+            [5, '5 sek.'],
+            [10, '10 sek.']
+          ].map(([sec, label]) => `
+            <button type="button" class="preset-chip ${Number(profile.prepLeadSec ?? 5) === sec ? 'active' : ''}" data-prep-sec="${sec}">${label}</button>
+          `).join('')}
+        </div>
+      </div>
+
+      <button class="btn btn-secondary btn-sm btn-block" style="margin-top:14px" data-action="test-sound">
+        🔊 Testuj dźwięk zakończenia stopera
+      </button>
     </div>
   `;
 
@@ -243,6 +273,29 @@ export function renderDashboardView(container, app) {
       store.updateProfile({ fontScale: btn.dataset.fontScale });
       app.toast('Zmieniono rozmiar tekstu!');
     });
+  });
+
+  container.querySelectorAll('[data-sound-vol]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      sound.unlock();
+      store.updateProfile({ soundVolume: btn.dataset.soundVol });
+      sound.volume = btn.dataset.soundVol === 'normal' ? 0.55 : 0.95;
+      sound.playTimerComplete();
+    });
+  });
+
+  container.querySelectorAll('[data-prep-sec]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      store.updateProfile({ prepLeadSec: Number(btn.dataset.prepSec) });
+      app.toast(`Czas na ustawienie: ${btn.dataset.prepSec}s`);
+    });
+  });
+
+  container.querySelector('[data-action="test-sound"]').addEventListener('click', () => {
+    sound.unlock();
+    sound.enabled = true;
+    sound.playTimerComplete();
+    app.toast('🔔 Tak brzmi sygnał końca przerwy / serii!');
   });
 
   const soundCb = container.querySelector('#toggleSound');
