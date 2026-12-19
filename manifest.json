@@ -1,0 +1,25 @@
+{
+  "name": "Żelazny Powrót — RPG Trening & Rehabilitacja",
+  "short_name": "Żelazny Powrót",
+  "description": "Osobista aplikacja treningowo-rehabilitacyjna RPG po kontuzji ścięgna Achillesa.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080C14",
+  "theme_color": "#080C14",
+  "lang": "pl",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

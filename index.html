@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>Żelazny Powrót — RPG Trening & Rehabilitacja</title>
+
+  <!-- iOS PWA (iPhone 15 Pro Max — pełny ekran, bez konta developerskiego!) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Żelazny Powrót" />
+  <meta name="theme-color" content="#080C14" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <main class="app-shell" id="appView"></main>
+
+  <!-- Globalny stoper przerwy / czasu serii -->
+  <div id="floatingTimer" class="floating-timer" aria-live="polite"></div>
+
+  <!-- Dolna nawigacja (iOS Tab Bar) -->
+  <nav class="bottom-nav" aria-label="Nawigacja główna">
+    <div class="bottom-nav-inner">
+      <button class="tab-btn active" data-tab="today">
+        <span class="tab-ico">⚔️</span>
+        <span>Dziś</span>
+      </button>
+      <button class="tab-btn" data-tab="plan">
+        <span class="tab-ico">📅</span>
+        <span>Plan</span>
+      </button>
+      <button class="tab-btn" data-tab="library">
+        <span class="tab-ico">📚</span>
+        <span>Baza</span>
+      </button>
+      <button class="tab-btn" data-tab="hero">
+        <span class="tab-ico">🛡️</span>
+        <span>Bohater</span>
+      </button>
+      <button class="tab-btn" data-tab="dashboard">
+        <span class="tab-ico">📊</span>
+        <span>Postęp</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Bottom Sheet Modal -->
+  <div id="modalOverlay" class="modal-overlay"></div>
+
+  <!-- Toast powiadomienia -->
+  <div id="toastBox" class="toast-box" role="status"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
