@@ -263,6 +263,10 @@ export function renderDashboardView(container, app) {
       <button class="btn btn-secondary btn-sm btn-block" style="margin-top:14px" data-action="test-sound">
         🔊 Testuj dźwięk zakończenia stopera
       </button>
+
+      <button class="btn btn-ghost btn-sm btn-block" style="margin-top:10px" data-action="force-update">
+        🔄 Pobierz najnowszą wersję aplikacji (bezpieczne dla Savegame)
+      </button>
     </div>
   `;
 
@@ -296,6 +300,21 @@ export function renderDashboardView(container, app) {
     sound.enabled = true;
     sound.playTimerComplete();
     app.toast('🔔 Tak brzmi sygnał końca przerwy / serii!');
+  });
+
+  container.querySelector('[data-action="force-update"]').addEventListener('click', async () => {
+    app.toast('🔄 Sprawdzam aktualizację (Savegame jest bezpieczny)...');
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r => r.update().catch(() => {})));
+      }
+    } catch {}
+    window.location.reload();
   });
 
   const soundCb = container.querySelector('#toggleSound');
