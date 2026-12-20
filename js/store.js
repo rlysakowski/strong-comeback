@@ -26,12 +26,12 @@ export const MOTIVATION_SCALE = [
 ];
 
 export const ENERGY_ANIMALS = [
-  { val: 0, emoji: '🐌', name: 'Ślimak',     desc: 'Tryb przetrwania, brak mocy' },
-  { val: 1, emoji: '🐢', name: 'Żółw',       desc: 'Powoli, ale do przodu' },
-  { val: 2, emoji: '🦊', name: 'Lis',        desc: 'Umiarkowana energia, spryt' },
-  { val: 3, emoji: '🐺', name: 'Wilk',       desc: 'Solidna moc i skupienie' },
-  { val: 4, emoji: '🐻', name: 'Niedźwiedź', desc: 'Duża siła, świetna forma' },
-  { val: 5, emoji: '🐆', name: 'Gepard',     desc: 'Pełna moc i dynamika!' }
+  { val: 0, emoji: '🪫', name: 'Rezerwa 5%',   desc: 'Tryb przetrwania, brak paliwa' },
+  { val: 1, emoji: '🔋', name: 'Słaba 25%',    desc: 'Zmęczenie, robimy wersję light' },
+  { val: 2, emoji: '🔋', name: 'Połowa 50%',   desc: 'Średnia energia, spokojne tempo' },
+  { val: 3, emoji: '⚡', name: 'Sprawny 75%',  desc: 'Normalny, solidny dzień' },
+  { val: 4, emoji: '⚡', name: 'Pełna 90%',    desc: 'Dużo siły i świetna gotowość' },
+  { val: 5, emoji: '💥', name: 'Overdrive',    desc: '100%+ — nadmiar mocy!' }
 ];
 
 export const SATISFACTION_SCALE = [
@@ -92,7 +92,7 @@ export function daysBetween(dateStrA, dateStrB) {
   return Math.round((b - a) / 86400000);
 }
 
-export const APP_VERSION = '1.9.1';
+export const APP_VERSION = '1.9.2';
 
 function createInitialState() {
   return {
@@ -1064,7 +1064,7 @@ class Store {
       insight = `Trening systematycznie podnosi Twój nastrój średnio o +${avgDelta} pkt (z ${avgMotivation}/5 przed startem do ${avgSatisfaction}/5 po zakończeniu)!`;
     } else if (withEnergy.length >= 2) {
       const avgAn = ENERGY_ANIMALS[Math.round(avgEnergy)] || ENERGY_ANIMALS[3];
-      insight = `Twoja średnia moc przed treningiem to ${avgAn.emoji} ${avgAn.name} (${avgEnergy}/5). W dni wysokiej mocy (Wilk–Gepard) możesz śmiało dokładać ciężar KB, a w dni Żółwia skup się na płynnej technice!`;
+      insight = `Twoja średnia bateria przed treningiem to ${avgAn.emoji} ${avgAn.name} (${avgEnergy}/5). W dni wysokiej energii (75–100%) możesz śmiało dokładać ciężar KB, a przy niskim poziomie (5–25%) trzymaj spokojną technikę!`;
     }
 
     return {

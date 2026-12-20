@@ -763,7 +763,7 @@ function openStartSessionModal(app) {
             </button>
           `).join('')}
         </div>
-        <div id="energyDesc" class="mood-desc-box">🐺 <strong>Wilk (3/5)</strong> — Solidna moc i skupienie</div>
+        <div id="energyDesc" class="mood-desc-box">⚡ <strong>Sprawny 75% (3/5)</strong> — Normalny, solidny dzień</div>
       </div>
 
       <button class="btn btn-start-cycle btn-lg btn-block" id="btnConfirmStart">⚔️ START — Zaczynamy trening!</button>
