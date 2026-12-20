@@ -27,6 +27,8 @@ export function renderPlanView(container, app) {
   const dayMeta = DAY_NAMES.find(d => d.id === dayId) || DAY_NAMES[0];
   const dayPlan = store.getDayPlan(dayId);
   const wl = store.calculateDayWorkload(dayId);
+  const rpg = store.getRpgSummary();
+  const wm = rpg.weekMetrics;
 
   // Tygodniowy bilans
   let weekSets = 0;
@@ -146,14 +148,23 @@ export function renderPlanView(container, app) {
       }).join('')}
     </div>
 
-    <!-- Podsumowanie całego tygodnia -->
+    <!-- Podsumowanie całego tygodnia (PLAN vs REALIZACJA) -->
     <div class="card week-summary-card">
-      <h3>📊 Bilans całego tygodnia</h3>
+      <h3>📅 Planowany workload tygodnia</h3>
+      <p class="muted" style="font-size:0.86rem; margin-top:4px">
+        To jest <strong>cel całego planu</strong> (Pon–Nd), nie jeszcze wykonane treningi.
+      </p>
+
+      <div class="vault-status-row" style="margin-top:10px; border-color:rgba(16,185,129,0.4); background:rgba(16,185,129,0.1)">
+        <span>✅ Wykonano w tym tygodniu:</span>
+        <strong>${wm.workouts} sesji • ${wm.totalSets} serii • +${wm.xp} XP</strong>
+      </div>
+
       <div class="workload-grid" style="margin-top:10px">
-        <div class="wl-stat"><span class="wl-val">${weekSets}</span><span class="wl-lbl">Serii / tydz.</span></div>
-        <div class="wl-stat"><span class="wl-val">${Math.round(weekMin / 60 * 10) / 10}h</span><span class="wl-lbl">Czas łączny</span></div>
-        <div class="wl-stat"><span class="wl-val">+${weekXp}</span><span class="wl-lbl">XP do zdobycia</span></div>
-        <div class="wl-stat"><span class="wl-val">${DAY_NAMES.filter(d => store.getDayPlan(d.id).exercises.length > 0).length}/7</span><span class="wl-lbl">Dni aktywnych</span></div>
+        <div class="wl-stat"><span class="wl-val">${weekSets}</span><span class="wl-lbl">Plan: serii / tydz.</span></div>
+        <div class="wl-stat"><span class="wl-val">${Math.round(weekMin / 60 * 10) / 10}h</span><span class="wl-lbl">Plan: czas łączny</span></div>
+        <div class="wl-stat"><span class="wl-val">+${weekXp}</span><span class="wl-lbl">Plan: XP do zdobycia</span></div>
+        <div class="wl-stat"><span class="wl-val">${DAY_NAMES.filter(d => store.getDayPlan(d.id).exercises.length > 0).length}/7</span><span class="wl-lbl">Zaplanowanych dni</span></div>
       </div>
       <div class="balance-bars" style="margin-top:14px">
         ${Object.entries(weekCats).map(([catId, cnt]) => {
