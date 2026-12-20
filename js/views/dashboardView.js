@@ -5,7 +5,8 @@ import {
   EASE_LEVELS,
   MOTIVATION_SCALE,
   ENERGY_ANIMALS,
-  SATISFACTION_SCALE
+  SATISFACTION_SCALE,
+  KB_WEIGHT_OPTIONS
 } from '../store.js';
 import { CATEGORIES } from '../data/exercises.js';
 import { sound } from '../audio.js';
@@ -677,8 +678,12 @@ function openEditLogModal(app, log) {
 
               <div class="form-grid-2" style="margin-top:8px; align-items:end">
                 <div>
-                  <label class="field-label">Ciężar KB (kg, 0 jeśli brak)</label>
-                  <input type="number" inputmode="numeric" class="text-input entry-kb-inp" min="0" max="60" step="2" value="${curKb}" />
+                  <label class="field-label">🏋️ Ciężar Kettlebella</label>
+                  <select class="text-input entry-kb-inp">
+                    <option value="0" ${curKb === 0 ? 'selected' : ''}>Brak (0 kg)</option>
+                    ${KB_WEIGHT_OPTIONS.map(opt => `<option value="${opt.kg}" ${curKb === opt.kg ? 'selected' : ''}>${opt.label}</option>`).join('')}
+                    ${curKb > 0 && !KB_WEIGHT_OPTIONS.some(o => o.kg === curKb) ? `<option value="${curKb}" selected>${curKb} kg</option>` : ''}
+                  </select>
                 </div>
                 <div>
                   <label class="field-label">Uwaga do ćwiczenia</label>

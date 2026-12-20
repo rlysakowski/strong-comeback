@@ -6,7 +6,7 @@
 
 export const EXERCISE_GUIDES = {
   'ex-quad-sets': {
-    diagram: 'supine_leg',
+    diagram: 'quad_sets',
     sides: 1,
     secPerRep: 8, // 5s napięcia + 3s rozluźnienia
     ytQuery: 'quad sets exercise physical therapy knee towel',
@@ -33,7 +33,7 @@ export const EXERCISE_GUIDES = {
     mistakes: 'Nie przekręcaj bioder do tyłu i nie kieruj kolana w sufit — wtedy zamiast pośladka pracuje przód uda. Biodra muszą stać pionowo jak przy ścianie.'
   },
   'ex-clamshells': {
-    diagram: 'side_lying',
+    diagram: 'clamshell',
     sides: 2,
     secPerRep: 3,
     ytQuery: 'clamshell exercise resistance band physical therapy',
@@ -51,7 +51,7 @@ export const EXERCISE_GUIDES = {
     mistakes: 'Nie szarp nogą i nie odchylaj tułowia do tyłu podczas prostowania kolana. Jeśli guma zsuwa się w stronę kostki, przenieś ją wyżej na goleń.'
   },
   'ex-prone-hip-ext': {
-    diagram: 'prone',
+    diagram: 'prone_hip_ext',
     sides: 1,
     secPerRep: 4,
     ytQuery: 'prone hip extension glute exercise physical therapy',
@@ -60,7 +60,7 @@ export const EXERCISE_GUIDES = {
     mistakes: 'Nie unoś nogi wysoko kosztem wyginania dolnych pleców (lędźwi)! Ruch ma być mały, ale w 100% z pośladka.'
   },
   'ex-adductor-squeeze': {
-    diagram: 'supine_leg',
+    diagram: 'adductor_squeeze',
     sides: 1,
     secPerRep: 1,
     ytQuery: 'isometric hip adductor pillow squeeze exercise',
@@ -114,7 +114,7 @@ export const EXERCISE_GUIDES = {
     mistakes: 'Nie zapadaj się w barku (odpychaj się aktywnie łokciem od podłogi) i nie cofaj pośladków w tył.'
   },
   'ex-pallof-press': {
-    diagram: 'seated_row',
+    diagram: 'pallof_press',
     sides: 2,
     secPerRep: 4,
     ytQuery: 'seated pallof press resistance band core exercise',
@@ -123,7 +123,7 @@ export const EXERCISE_GUIDES = {
     mistakes: 'Nie unoś barków do uszu i nie uciekaj rękami w stronę zaczepu gumy — dłonie mają iść idealnie na wprost linii mostka.'
   },
   'ex-hollow-bent': {
-    diagram: 'dead_bug',
+    diagram: 'hollow_body',
     sides: 1,
     secPerRep: 1,
     ytQuery: 'tuck hollow body hold beginner core exercise',
@@ -132,7 +132,7 @@ export const EXERCISE_GUIDES = {
     mistakes: 'Nie ciągnij głowy brodą do klatki (zmęczenie szyi) i nie odrywaj lędźwi od maty. Jeśli poczujesz lędźwia, przyciągnij kolana bliżej klatki.'
   },
   'ex-superman': {
-    diagram: 'prone',
+    diagram: 'superman',
     sides: 1,
     secPerRep: 4,
     ytQuery: 'prone back extension upper body superman physical therapy',
@@ -168,7 +168,7 @@ export const EXERCISE_GUIDES = {
     mistakes: 'Nie odchylaj tułowia do tyłu i nie garb się — przy 191 cm Z-Press od razu obnaża słabszy core, dlatego zacznij spokojnie od 8 kg!'
   },
   'ex-kb-pullover': {
-    diagram: 'floor_press',
+    diagram: 'kb_pullover',
     sides: 1,
     secPerRep: 4,
     ytQuery: 'kettlebell pullover lying on floor core chest',
@@ -177,7 +177,7 @@ export const EXERCISE_GUIDES = {
     mistakes: 'Nie pozwalaj, aby żebra wypięły się w górę i lędźwia oderwały się od podłogi — zatrzymaj ruch za głową dokładnie tam, gdzie jeszcze trzymasz płaskie plecy.'
   },
   'ex-kb-triceps': {
-    diagram: 'seated_press',
+    diagram: 'kb_triceps',
     sides: 1,
     secPerRep: 3.5,
     ytQuery: 'seated kettlebell overhead tricep extension proper form',
@@ -195,7 +195,7 @@ export const EXERCISE_GUIDES = {
     mistakes: 'Nie garb pleców, nie podciągaj barków do uszu i nie odchylaj się mocno do tyłu — ciągniesz plecami, nie zamachem tułowia.'
   },
   'ex-band-pull-aparts': {
-    diagram: 'seated_row',
+    diagram: 'band_pull_aparts',
     sides: 1,
     secPerRep: 3,
     ytQuery: 'resistance band pull aparts proper form shoulders',
@@ -204,7 +204,7 @@ export const EXERCISE_GUIDES = {
     mistakes: 'Nie unoś barków do góry i nie wyginaj kręgosłupa. Jeśli guma jest za twarda, chwyć ją szerzej lub użyj pojedynczej warstwy.'
   },
   'ex-kb-halo': {
-    diagram: 'seated_press',
+    diagram: 'kb_halo',
     sides: 2,
     secPerRep: 4,
     ytQuery: 'seated kettlebell halo proper form shoulders core',
@@ -213,7 +213,7 @@ export const EXERCISE_GUIDES = {
     mistakes: 'Głowa i tułów mają być nieruchome — to kettlebell krąży wokół głowy, nie głowa wokół kettlebella! Zacznij od 8 kg.'
   },
   'ex-kb-biceps': {
-    diagram: 'seated_press',
+    diagram: 'kb_biceps',
     sides: 1,
     secPerRep: 4,
     ytQuery: 'seated kettlebell hammer curl biceps proper form',
@@ -240,7 +240,7 @@ export const EXERCISE_GUIDES = {
     mistakes: 'Nie rób tego szybko ani nie zapadaj się gwałtownie w lędźwiach — ruch ma być płynny i zsynchronizowany z oddechem.'
   },
   'ex-shoulder-dislocates': {
-    diagram: 'seated_row',
+    diagram: 'shoulder_dislocates',
     sides: 1,
     secPerRep: 5,
     ytQuery: 'resistance band shoulder dislocates mobility exercise',
@@ -249,7 +249,7 @@ export const EXERCISE_GUIDES = {
     mistakes: 'Nie zginaj łokci i nie wypychaj żeber w przód — jeśli czujesz kłucie lub opór w barkach, chwyć gumę jeszcze szerzej!'
   },
   'ex-hamstring-safe': {
-    diagram: 'supine_leg',
+    diagram: 'hamstring_band',
     sides: 2,
     secPerRep: 1,
     ytQuery: 'supine hamstring stretch behind thigh no ankle dorsiflexion',
@@ -258,7 +258,7 @@ export const EXERCISE_GUIDES = {
     mistakes: 'ZERO rozciągania przez stopę na lewej nodze! Nie ciągnij do bólu — skala rozciągania to łagodne 5–6/10.'
   },
   'ex-figure-4': {
-    diagram: 'supine_leg',
+    diagram: 'figure_4',
     sides: 2,
     secPerRep: 1,
     ytQuery: 'supine figure 4 piriformis glute stretch physical therapy',
@@ -267,7 +267,7 @@ export const EXERCISE_GUIDES = {
     mistakes: 'Nie przyciągaj nogi na siłę, gdy lewa noga w bucie jest u góry — większy wysiłek potrafi wywołać wyczuwalny nacisk w bucie w okolicy ścięgna. Wtedy zmniejsz zakres albo oznacz ćwiczenie pomarańczowym światełkiem 🟠.'
   },
   'ex-sphinx': {
-    diagram: 'prone',
+    diagram: 'sphinx',
     sides: 1,
     secPerRep: 1,
     ytQuery: 'sphinx pose stretch lower back mobility proper form',
@@ -276,7 +276,7 @@ export const EXERCISE_GUIDES = {
     mistakes: 'Nie zapadaj się głową między barki (nie garb się) i nie napinaj mocno pośladków — ma to być przyjemne, łagodne rozciągnięcie przodu tułowia i rozruszanie kręgosłupa.'
   },
   'ex-cobra': {
-    diagram: 'prone',
+    diagram: 'cobra',
     sides: 1,
     secPerRep: 1,
     ytQuery: 'cobra pose stretch proper form lower back chest',
@@ -285,7 +285,7 @@ export const EXERCISE_GUIDES = {
     mistakes: 'Nie prostuj rąk na siłę, jeśli czujesz kłucie w lędźwiach (lepiej zostać w połowie kobry albo wrócić do Sfinksa) i nie zadzieraj głowy mocno w tył.'
   },
   'ex-childs-pose': {
-    diagram: 'cat_cow',
+    diagram: 'childs_pose',
     sides: 1,
     secPerRep: 1,
     ytQuery: 'modified childs pose pillow under knees hips physical therapy',

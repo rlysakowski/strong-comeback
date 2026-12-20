@@ -5,6 +5,7 @@ import {
   MOTIVATION_SCALE,
   ENERGY_ANIMALS,
   SATISFACTION_SCALE,
+  KB_WEIGHT_OPTIONS,
   normalizePl
 } from '../store.js';
 import { CATEGORIES, DAY_NAMES } from '../data/exercises.js';
@@ -280,10 +281,21 @@ export function renderTodayView(container, app) {
           ` : ''}
 
           <!-- Serie -->
+          ${ex.type === 'weight_reps' ? `
+            <div class="kb-quick-bar">
+              <span class="fb-lbl">🏋️ Kettlebell:</span>
+              <div class="fb-pills">
+                ${KB_WEIGHT_OPTIONS.map(opt => {
+                  const activeW = item.sets.length && item.sets.every(s => Number(s.weightKg) === opt.kg);
+                  return `<button type="button" class="fb-pill ${activeW ? 'active' : ''}" data-action="set-all-kb" data-ex-id="${ex.id}" data-kg="${opt.kg}">${opt.kg === 8 ? '8 kg (góra)' : opt.kg + ' kg'}</button>`;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
           <div class="sets-table">
             <div class="sets-header">
               <span>Seria</span>
-              ${ex.type === 'weight_reps' ? '<span>Kettlebell (kg)</span>' : ''}
+              ${ex.type === 'weight_reps' ? '<span>Kettlebell</span>' : ''}
               <span>${ex.type === 'time' ? 'Czas (sek.)' : escapeHtml(ex.unitNote || 'Powtórzenia')}</span>
               <span>Gotowe</span>
             </div>
@@ -291,12 +303,10 @@ export function renderTodayView(container, app) {
               <div class="set-row ${s.done ? 'done' : ''}">
                 <span class="set-num">${sIdx + 1}</span>
                 ${ex.type === 'weight_reps' ? `
-                  <div class="num-stepper">
-                    <button class="step-btn" data-action="step-set" data-ex-id="${ex.id}" data-set="${sIdx}" data-field="weightKg" data-delta="-2">−</button>
-                    <input type="number" inputmode="numeric" class="set-input" value="${s.weightKg}" min="0" max="60"
-                      data-action="input-set" data-ex-id="${ex.id}" data-set="${sIdx}" data-field="weightKg">
-                    <button class="step-btn" data-action="step-set" data-ex-id="${ex.id}" data-set="${sIdx}" data-field="weightKg" data-delta="2">+</button>
-                  </div>
+                  <select class="kb-select" data-action="input-set" data-ex-id="${ex.id}" data-set="${sIdx}" data-field="weightKg">
+                    ${KB_WEIGHT_OPTIONS.map(opt => `<option value="${opt.kg}" ${Number(s.weightKg) === opt.kg ? 'selected' : ''}>${opt.kg === 8 ? '8kg (góra)' : opt.kg + ' kg'}</option>`).join('')}
+                    ${!KB_WEIGHT_OPTIONS.some(o => o.kg === Number(s.weightKg)) ? `<option value="${s.weightKg}" selected>${s.weightKg} kg</option>` : ''}
+                  </select>
                 ` : ''}
 
                 ${ex.type === 'time' ? `
@@ -516,6 +526,15 @@ function bindTodayEvents(container, app, session) {
       return;
     }
 
+    if (action === 'set-all-kb') {
+      const kg = Number(el.dataset.kg) || 8;
+      const item = session?.items.find(i => i.exerciseId === exId);
+      if (item) {
+        item.sets.forEach((_, idx) => store.updateSessionSet(exId, idx, { weightKg: kg }));
+      }
+      return;
+    }
+
     if (action === 'set-ease') {
       const item = session?.items.find(i => i.exerciseId === exId);
       const val = el.dataset.ease;
@@ -557,8 +576,8 @@ function bindTodayEvents(container, app, session) {
     }
   };
 
-  // Bezpośrednia edycja liczb w polach input oraz uwag per ćwiczenie
-  container.querySelectorAll('input[data-action="input-set"]').forEach(inp => {
+  // Bezpośrednia edycja liczb i wyborów KB w polach input/select oraz uwag per ćwiczenie
+  container.querySelectorAll('[data-action="input-set"]').forEach(inp => {
     inp.addEventListener('change', () => {
       const exId = inp.dataset.exId;
       const setIdx = Number(inp.dataset.set);

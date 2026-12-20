@@ -322,7 +322,7 @@ export const DEFAULT_EXERCISES = [
     defaultSets: 3,
     defaultReps: 10,
     defaultDurationSec: 0,
-    defaultWeightKg: 10,
+    defaultWeightKg: 12,
     defaultRestSec: 75,
     unitNote: 'powt. / rękę',
     safetyNote: 'SUPER BEZPIECZNE. Leżysz na plecach (zero nacisku na lewą stopę). Podnoś KB z podłogi oburącz przetaczając się na bok, żeby chronić bark!',

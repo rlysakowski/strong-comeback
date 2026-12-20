@@ -43,6 +43,16 @@ export const SATISFACTION_SCALE = [
   { val: 5, emoji: '🏆', label: 'Jestem bardzo zadowolony!' }
 ];
 
+// Realne konfiguracje wagowe regulowanego kettlebella (Decathlon: 12 kg baza + odważniki 2 kg, oraz rozłożona góra ~8 kg)
+export const KB_WEIGHT_OPTIONS = [
+  { kg: 8,  label: '8 kg (góra — rozłożony)' },
+  { kg: 12, label: '12 kg (baza pusta)' },
+  { kg: 14, label: '14 kg (baza + 2 kg)' },
+  { kg: 16, label: '16 kg (baza + 2×2 kg)' },
+  { kg: 18, label: '18 kg (baza + 3×2 kg)' },
+  { kg: 20, label: '20 kg (maks. zestaw)' }
+];
+
 export function normalizePl(str) {
   return String(str || '')
     .toLowerCase()
@@ -82,7 +92,7 @@ export function daysBetween(dateStrA, dateStrB) {
   return Math.round((b - a) / 86400000);
 }
 
-export const APP_VERSION = '1.9';
+export const APP_VERSION = '1.9.1';
 
 function createInitialState() {
   return {

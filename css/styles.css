@@ -1743,3 +1743,20 @@ h3 { font-size: 1.08rem; font-weight: 700; line-height: 1.3; }
   color: var(--cyan);
   font-weight: 600;
 }
+.kb-quick-bar {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.kb-select {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--gold-bright);
+  font-size: 0.86rem;
+  font-weight: 800;
+  padding: 7px 6px;
+  height: 38px;
+  font-family: inherit;
+}

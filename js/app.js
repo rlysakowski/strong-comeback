@@ -1,5 +1,6 @@
 import { store } from './store.js';
 import { sound } from './audio.js';
+import { getExerciseGuide } from './data/guides.js';
 import { renderTodayView } from './views/todayView.js';
 import { renderPlanView } from './views/planView.js';
 import { renderLibraryView } from './views/libraryView.js';
@@ -116,20 +117,30 @@ class App {
   // GLOBALNY STOPER (Przerwy między seriami + Czas deski / izometrii)
   // Używa Date.now() + Wake Lock + dźwięków WAV (działa pewnie na iPhone 15 Pro Max!)
   // =========================================================================
-  startTimedExerciseSet(exId, setIdx) {
+  startTimedExerciseSet(exId, setIdx, sideNum = 1) {
     const session = store.state.activeSession;
     const item = session?.items.find(i => i.exerciseId === exId);
     const ex = store.getExercise(exId);
     if (!item || !ex || !item.sets[setIdx]) return;
     const sec = Number(item.sets[setIdx].durationSec) || ex.defaultDurationSec || 30;
     const totalSets = item.sets.length;
+    const sides = getExerciseGuide(ex).sides || 1;
+    const sideLabel = sides === 2 ? ` • Strona ${sideNum}/2` : '';
 
     this.startTimer({
       mode: 'work',
-      label: `${ex.name} — Seria ${setIdx + 1}/${totalSets}`,
+      label: `${ex.name} — Seria ${setIdx + 1}/${totalSets}${sideLabel}`,
       seconds: sec,
       exerciseId: ex.id,
+      customPrepLabel: sides === 2 && sideNum === 2 ? `🔄 ZMIEŃ STRONĘ (Strona 2/2)` : null,
       onComplete: () => {
+        // Dla ćwiczeń dwustronnych (np. Figure-4, Deska bokiem): po Stronie 1 automatycznie daj 5s na zmianę strony i odlicz Stronę 2!
+        if (sides === 2 && sideNum === 1) {
+          this.toast('🔄 Zmień stronę — za chwilę Strona 2/2!');
+          setTimeout(() => this.startTimedExerciseSet(ex.id, setIdx, 2), 450);
+          return;
+        }
+
         const curSession = store.state.activeSession;
         const curItem = curSession?.items.find(i => i.exerciseId === ex.id);
         if (!curItem || !curItem.sets[setIdx]) return;
@@ -149,7 +160,7 @@ class App {
               exerciseId: ex.id,
               onComplete: autoChain
                 ? () => {
-                    setTimeout(() => this.startTimedExerciseSet(ex.id, nextIdx), 450);
+                    setTimeout(() => this.startTimedExerciseSet(ex.id, nextIdx, 1), 450);
                   }
                 : null
             });
@@ -161,17 +172,18 @@ class App {
     });
   }
 
-  startTimer({ mode = 'rest', label = 'Przerwa', seconds = 60, exerciseId = null, onComplete = null, skipPrep = false }) {
+  startTimer({ mode = 'rest', label = 'Przerwa', seconds = 60, exerciseId = null, onComplete = null, skipPrep = false, customPrepLabel = null }) {
     this.stopTimer();
     sound.unlock();
     sound.acquireWakeLock();
 
-    const prepSec = (mode === 'work' && !skipPrep) ? (Number(store.state.profile.prepLeadSec ?? 5) || 0) : 0;
+    const prepSec = (mode === 'work' && !skipPrep) ? (Number(store.state.profile.prepLeadSec ?? 5) || (customPrepLabel ? 5 : 0)) : 0;
     const workSec = Math.max(3, Math.round(seconds));
 
     if (prepSec > 0) {
       this.timer = {
         mode: 'prep',
+        customPrepLabel,
         nextWorkSec: workSec,
         label,
         totalSec: prepSec,
@@ -278,7 +290,7 @@ class App {
     const isPrep = this.timer.mode === 'prep';
     const isWork = this.timer.mode === 'work';
     const modeClass = isPrep ? 'mode-prep' : isWork ? 'mode-work' : 'mode-rest';
-    const modeLabel = isPrep ? '⚡ PRZYGOTUJ SIĘ' : isWork ? '⏱ CZAS SERII' : '⏳ PRZERWA';
+    const modeLabel = isPrep ? (this.timer.customPrepLabel || '⚡ PRZYGOTUJ SIĘ') : isWork ? '⏱ CZAS SERII' : '⏳ PRZERWA';
 
     this.timerBarEl.className = `floating-timer visible ${modeClass}`;
     this.timerBarEl.innerHTML = `
