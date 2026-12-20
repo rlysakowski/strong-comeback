@@ -70,25 +70,60 @@ class CloudSync {
   }
 
   async testConnection() {
-    const { owner, repo, token } = this.config;
-    if (!owner || !repo || !token) {
+    const { repo, token } = this.config;
+    const cleanToken = String(token || '').trim();
+    if (!repo || !cleanToken) {
       throw new Error('Wpisz nazwę prywatnego repozytorium i token GitHub.');
     }
-    const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`, {
+
+    // 1. Najpierw sprawdź sam token (i automatycznie odczytaj nazwę konta GitHub!)
+    const userRes = await fetch('https://api.github.com/user', {
       headers: this.headers(),
       cache: 'no-store'
     });
-    if (res.status === 404) {
-      throw new Error(`Nie znaleziono repozytorium ${owner}/${repo}. Utwórz najpierw prywatne repozytorium o tej nazwie na GitHubie.`);
+    if (userRes.status === 401) {
+      throw new Error('Token GitHub jest nieprawidłowy lub wygasł. Wygeneruj nowy Classic Token z zaznaczonym „repo”.');
     }
-    if (res.status === 401 || res.status === 403) {
-      throw new Error('Token GitHub odrzucony — sprawdź czy ma uprawnienie „repo” i czy nie ma spacji.');
+    if (!userRes.ok) {
+      throw new Error(`Nie udało się zweryfikować tokena GitHub (kod ${userRes.status}).`);
+    }
+    const userData = await userRes.json();
+    const detectedOwner = userData.login || this.config.owner || 'rlysakowski';
+    this.saveConfig({ owner: detectedOwner, token: cleanToken });
+
+    // 2. Sprawdź, czy prywatne repozytorium istnieje
+    const repoUrl = `https://api.github.com/repos/${encodeURIComponent(detectedOwner)}/${encodeURIComponent(repo)}`;
+    const res = await fetch(repoUrl, {
+      headers: this.headers(),
+      cache: 'no-store'
+    });
+
+    if (res.status === 404) {
+      // Spróbuj automatycznie utworzyć PRYWATNE repozytorium na koncie użytkownika!
+      const createRes = await fetch('https://api.github.com/user/repos', {
+        method: 'POST',
+        headers: this.headers(),
+        body: JSON.stringify({
+          name: repo,
+          description: 'Prywatny Sejf Savegame dla aplikacji Strong Comeback',
+          private: true,
+          auto_init: false
+        })
+      });
+      if (createRes.ok) {
+        const created = await createRes.json();
+        return { privateRepo: Boolean(created.private), fullName: created.full_name, autoCreated: true };
+      }
+      throw new Error(`Repozytorium ${detectedOwner}/${repo} jeszcze nie istnieje i token nie ma uprawnienia do jego utworzenia (zaznacz „repo” przy generowaniu Classic Tokena lub utwórz prywatne repo ręcznie).`);
+    }
+    if (res.status === 403) {
+      throw new Error('Token GitHub nie ma uprawnienia „repo” do zapisu w prywatnym repozytorium.');
     }
     if (!res.ok) {
       throw new Error(`Błąd GitHub API (${res.status}).`);
     }
     const data = await res.json();
-    return { privateRepo: Boolean(data.private), fullName: data.full_name };
+    return { privateRepo: Boolean(data.private), fullName: data.full_name, autoCreated: false };
   }
 
   async fetchRemoteSha() {

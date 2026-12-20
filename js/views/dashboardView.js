@@ -1,4 +1,12 @@
-import { store, APP_VERSION, ACHILLES_LIGHTS, EASE_LEVELS } from '../store.js';
+import {
+  store,
+  APP_VERSION,
+  ACHILLES_LIGHTS,
+  EASE_LEVELS,
+  MOTIVATION_SCALE,
+  ENERGY_ANIMALS,
+  SATISFACTION_SCALE
+} from '../store.js';
 import { CATEGORIES } from '../data/exercises.js';
 import { sound } from '../audio.js';
 import { cloudSync } from '../cloudSync.js';
@@ -14,6 +22,7 @@ function escapeHtml(str) {
 export function renderDashboardView(container, app) {
   const rpg = store.getRpgSummary();
   const m = rpg.metrics;
+  const wb = store.getWellbeingCorrelations();
   const suggestions = store.getProgressionSuggestions();
   const hist28 = store.getActivityHistory(28);
   const hist7 = hist28.slice(-7);
@@ -52,6 +61,40 @@ export function renderDashboardView(container, app) {
         <div class="kpi-val">${m.totalTonnageKg > 0 ? m.totalTonnageKg + ' kg' : m.totalReps}</div>
         <div class="kpi-lbl">${m.totalTonnageKg > 0 ? 'Łączny tonaż KB' : 'Łączne powtórzenia'}</div>
       </div>
+    </div>
+
+    <!-- Psychologia, Energia i Korelacje -->
+    <div class="card wellbeing-card">
+      <h3>🧠 Psychologia, Energia i Korelacje</h3>
+      <div class="workload-grid" style="margin-top:10px">
+        <div class="wl-stat">
+          <span class="wl-val">${wb.avgMotivation != null ? wb.avgMotivation + '/5' : '—'}</span>
+          <span class="wl-lbl">Ochota PRZED</span>
+        </div>
+        <div class="wl-stat">
+          <span class="wl-val">${wb.avgSatisfaction != null ? wb.avgSatisfaction + '/5' : '—'}</span>
+          <span class="wl-lbl">Zadowolenie PO</span>
+        </div>
+        <div class="wl-stat">
+          <span class="wl-val" style="color:${wb.avgDelta != null && wb.avgDelta >= 0 ? '#10B981' : '#FBBF24'}">${wb.avgDelta != null ? (wb.avgDelta >= 0 ? '+' : '') + wb.avgDelta : '—'}</span>
+          <span class="wl-lbl">Efekt Przełamania</span>
+        </div>
+        <div class="wl-stat">
+          <span class="wl-val">${wb.avgEnergy != null ? ENERGY_ANIMALS[Math.round(wb.avgEnergy)].emoji + ' ' + wb.avgEnergy : '—'}</span>
+          <span class="wl-lbl">Średnia Siła Dnia</span>
+        </div>
+      </div>
+
+      <div class="animal-stats-strip">
+        ${wb.animalCounts.map(a => `
+          <div class="animal-stat-pill ${a.count > 0 ? 'has-val' : ''}" title="${a.name} (${a.val}/5): ${a.count} sesji">
+            <span>${a.emoji}</span>
+            <strong>${a.count}</strong>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="wellbeing-insight">💡 ${escapeHtml(wb.insight)}</div>
     </div>
 
     <!-- Silnik Progresji -->
@@ -170,6 +213,13 @@ export function renderDashboardView(container, app) {
                   ${log.totalTonnageKg > 0 ? `<span>🏋️ ${log.totalTonnageKg} kg</span>` : ''}
                   <span class="pain-pill ${painClass}">${lt.emoji} Achilles: ${lt.short}</span>
                 </div>
+                ${(log.preMotivation != null || log.preEnergy != null || log.postSatisfaction != null) ? `
+                  <div class="history-mood-row">
+                    ${log.preMotivation != null ? `<span>${MOTIVATION_SCALE[log.preMotivation]?.emoji || ''} Ochota: ${log.preMotivation}/5</span>` : ''}
+                    ${log.preEnergy != null ? `<span>${ENERGY_ANIMALS[log.preEnergy]?.emoji || ''} ${ENERGY_ANIMALS[log.preEnergy]?.name || ''} (${log.preEnergy}/5)</span>` : ''}
+                    ${log.postSatisfaction != null ? `<span>${SATISFACTION_SCALE[log.postSatisfaction]?.emoji || ''} Zadowolenie: ${log.postSatisfaction}/5</span>` : ''}
+                  </div>
+                ` : ''}
                 ${(log.entries || []).length > 0 ? `
                   <div class="hist-ex-list">
                     ${log.entries.map(en => {
@@ -458,7 +508,13 @@ export function renderDashboardView(container, app) {
       `,
       onBind(modalEl, close) {
         modalEl.querySelector('#btnApplySaveCode').addEventListener('click', () => {
-          const val = modalEl.querySelector('#pasteSaveCodeInp').value;
+          const val = modalEl.querySelector('#pasteSaveCodeInp').value.trim();
+          if (val.startsWith('ghp_') || val.startsWith('github_pat_')) {
+            close();
+            app.toast('To jest token GitHub! Otwieram konfigurację Chmury GitHub.');
+            openCloudSyncModal(app);
+            return;
+          }
           try {
             store.importSaveCode(val);
             close();
@@ -561,6 +617,32 @@ function openEditLogModal(app, log) {
         <div>
           <label class="field-label">💪 Ogólne RPE (1–10)</label>
           <input type="number" inputmode="numeric" id="editLogRpe" class="text-input" min="1" max="10" value="${log.rpe}" />
+        </div>
+      </div>
+
+      <!-- Ocena Psychologii i Energii dla tej sesji -->
+      <div class="log-edit-card" style="border-color:rgba(56,189,248,0.35)">
+        <div class="log-edit-title">🧠 Nastawienie i Energia tego dnia</div>
+        <div style="margin-top:8px">
+          <label class="field-label">🔥 Ochota PRZED treningiem (0–5)</label>
+          <select id="editLogMot" class="text-input">
+            <option value="">— nie oceniono —</option>
+            ${MOTIVATION_SCALE.map(m => `<option value="${m.val}" ${log.preMotivation === m.val ? 'selected' : ''}>${m.emoji} ${m.val}/5 — ${m.label}</option>`).join('')}
+          </select>
+        </div>
+        <div style="margin-top:8px">
+          <label class="field-label">⚡ Siła / Energia dnia (0–5)</label>
+          <select id="editLogEnergy" class="text-input">
+            <option value="">— nie oceniono —</option>
+            ${ENERGY_ANIMALS.map(a => `<option value="${a.val}" ${log.preEnergy === a.val ? 'selected' : ''}>${a.emoji} ${a.name} (${a.val}/5) — ${a.desc}</option>`).join('')}
+          </select>
+        </div>
+        <div style="margin-top:8px">
+          <label class="field-label">😊 Zadowolenie PO treningu (0–5)</label>
+          <select id="editLogSat" class="text-input">
+            <option value="">— nie oceniono —</option>
+            ${SATISFACTION_SCALE.map(s => `<option value="${s.val}" ${log.postSatisfaction === s.val ? 'selected' : ''}>${s.emoji} ${s.val}/5 — ${s.label}</option>`).join('')}
+          </select>
         </div>
       </div>
 
@@ -667,11 +749,24 @@ function openEditLogModal(app, log) {
         });
         const durationMinutes = Number(modalEl.querySelector('#editLogDur').value) || log.durationMinutes;
         const rpe = Number(modalEl.querySelector('#editLogRpe').value) || log.rpe;
+        const motVal = modalEl.querySelector('#editLogMot').value;
+        const energyVal = modalEl.querySelector('#editLogEnergy').value;
+        const satVal = modalEl.querySelector('#editLogSat').value;
         const notes = modalEl.querySelector('#editLogNotes').value;
         const addExerciseId = modalEl.querySelector('#editLogAddEx')?.value || null;
         const deactivateRed = modalEl.querySelector('#cbEditHideRed')?.checked || false;
 
-        store.updateWorkoutLog(log.id, { durationMinutes, rpe, notes, entriesPatch, addExerciseId, deactivateRed });
+        store.updateWorkoutLog(log.id, {
+          durationMinutes,
+          rpe,
+          preMotivation: motVal === '' ? null : Number(motVal),
+          preEnergy: energyVal === '' ? null : Number(energyVal),
+          postSatisfaction: satVal === '' ? null : Number(satVal),
+          notes,
+          entriesPatch,
+          addExerciseId,
+          deactivateRed
+        });
         close();
         app.toast('✅ Zapisano oceny treningu!');
       });

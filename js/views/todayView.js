@@ -1,4 +1,12 @@
-import { store, ACHILLES_LIGHTS, EASE_LEVELS, normalizePl } from '../store.js';
+import {
+  store,
+  ACHILLES_LIGHTS,
+  EASE_LEVELS,
+  MOTIVATION_SCALE,
+  ENERGY_ANIMALS,
+  SATISFACTION_SCALE,
+  normalizePl
+} from '../store.js';
 import { CATEGORIES, DAY_NAMES } from '../data/exercises.js';
 import { RPG_STATS } from '../data/rpg.js';
 import { sound } from '../audio.js';
@@ -175,6 +183,22 @@ export function renderTodayView(container, app) {
       <div class="session-progress-wrap">
         <div class="session-progress-bar" style="width:${progressPct}%"></div>
       </div>
+
+      ${session.items.length > 0 ? (
+        session.started ? `
+          <div class="session-active-strip">
+            <span>🟢 <strong>Trening w toku</strong>${session.startedAt ? ` • start ${new Date(session.startedAt).toTimeString().slice(0, 5)}` : ''}</span>
+            <span class="session-mood-chips">
+              ${session.preMotivation != null ? `<span>${MOTIVATION_SCALE[session.preMotivation]?.emoji || ''} Ochota ${session.preMotivation}/5</span>` : ''}
+              ${session.preEnergy != null ? `<span>${ENERGY_ANIMALS[session.preEnergy]?.emoji || ''} ${ENERGY_ANIMALS[session.preEnergy]?.name || ''}</span>` : ''}
+            </span>
+          </div>
+        ` : `
+          <button class="btn btn-start-cycle btn-lg btn-block" style="margin-top:14px" data-action="start-session">
+            ▶ START TRENINGU (Check-in & start czasu)
+          </button>
+        `
+      ) : ''}
     </div>
   `;
 
@@ -205,12 +229,16 @@ export function renderTodayView(container, app) {
       const showRestPrompt = restChanged && !item.restPromptDismissed;
       const dur = store.estimateExerciseDuration(ex, item.sets, item.restSec);
       const durMin = Math.max(1, Math.round(dur.totalSec / 60));
+      const isWarmup = idx < 2 && ex.category === 'mobility';
+      const isCooldown = idx >= session.items.length - 2 && idx >= 2 && ex.category === 'mobility';
 
       html += `
         <div class="card ex-run-card ${allDone ? 'is-completed' : ''}" data-ex-id="${ex.id}" style="--cat-c:${cat.color}">
           <div class="ex-run-head">
             <div class="ex-run-title-block">
               <div class="ex-meta-tags">
+                ${isWarmup ? '<span class="tag-warmup">🔥 Rozgrzewka</span>' : ''}
+                ${isCooldown ? '<span class="tag-cooldown">🌿 Wyciszenie</span>' : ''}
                 <span class="tag-stat" style="color:${stat.color}">${stat.icon} ${stat.id}</span>
                 <span class="tag-cat">${cat.short}</span>
                 <span class="tag-idx">#${idx + 1} • ~${durMin} min</span>
@@ -374,6 +402,11 @@ function bindTodayEvents(container, app, session) {
 
     if (action === 'start-extra-session') {
       store.ensureTodaySession(new Date().getDay());
+      return;
+    }
+
+    if (action === 'start-session') {
+      openStartSessionModal(app);
       return;
     }
 
@@ -682,7 +715,78 @@ function openPickDayPlanModal(app) {
   });
 }
 
-// Modal: zakończenie treningu + Światełka Achillesa + trwałe zmiany
+// Modal: START TRENINGU — Check-in przed startem (Ochota 0–5 + Siła/Zwierzęta 0–5)
+function openStartSessionModal(app) {
+  app.openModal({
+    title: '▶ Start Treningu — Check-in',
+    bodyHtml: `
+      <div class="finish-section">
+        <label class="field-label">🔥 Jaką masz dziś ochotę do ćwiczeń? (0–5)</label>
+        <div class="scale-6-grid" id="motScale">
+          ${MOTIVATION_SCALE.map(m => `
+            <button type="button" class="mood-btn ${m.val === 3 ? 'active' : ''}" data-mot="${m.val}">
+              <span class="mood-ico">${m.emoji}</span>
+              <span class="mood-num">${m.val}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div id="motDesc" class="mood-desc-box">🙂 <strong>3/5</strong> — W porządku, mogę zacząć</div>
+      </div>
+
+      <div class="finish-section">
+        <label class="field-label">⚡ Twój poziom siły i energii dzisiaj (0–5)</label>
+        <div class="animal-grid" id="energyScale">
+          ${ENERGY_ANIMALS.map(a => `
+            <button type="button" class="animal-btn ${a.val === 3 ? 'active' : ''}" data-energy="${a.val}">
+              <span class="animal-ico">${a.emoji}</span>
+              <span class="animal-name">${a.name}</span>
+              <span class="animal-val">${a.val}/5</span>
+            </button>
+          `).join('')}
+        </div>
+        <div id="energyDesc" class="mood-desc-box">🐺 <strong>Wilk (3/5)</strong> — Solidna moc i skupienie</div>
+      </div>
+
+      <button class="btn btn-start-cycle btn-lg btn-block" id="btnConfirmStart">⚔️ START — Zaczynamy trening!</button>
+    `,
+    onBind(modalEl, close) {
+      let mot = 3;
+      let energy = 3;
+      const motDesc = modalEl.querySelector('#motDesc');
+      const energyDesc = modalEl.querySelector('#energyDesc');
+
+      modalEl.querySelectorAll('[data-mot]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          mot = Number(btn.dataset.mot);
+          modalEl.querySelectorAll('[data-mot]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const m = MOTIVATION_SCALE[mot];
+          motDesc.innerHTML = `${m.emoji} <strong>${m.val}/5</strong> — ${m.label}${mot <= 2 ? ' <span style="color:#FBBF24">(+30 XP Zwycięstwo Woli po ukończeniu!)</span>' : ''}`;
+        });
+      });
+
+      modalEl.querySelectorAll('[data-energy]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          energy = Number(btn.dataset.energy);
+          modalEl.querySelectorAll('[data-energy]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const a = ENERGY_ANIMALS[energy];
+          energyDesc.innerHTML = `${a.emoji} <strong>${a.name} (${a.val}/5)</strong> — ${a.desc}`;
+        });
+      });
+
+      modalEl.querySelector('#btnConfirmStart').addEventListener('click', () => {
+        sound.unlock();
+        sound.playStartGo();
+        store.startTodaySession({ preMotivation: mot, preEnergy: energy });
+        close();
+        app.toast('⚔️ Trening rozpoczęty! Zaczynamy od rozgrzewki.');
+      });
+    }
+  });
+}
+
+// Modal: zakończenie treningu + Zadowolenie (0–5) + Światełka Achillesa + trwałe zmiany
 function openFinishWorkoutModal(app) {
   const candidates = store.getSessionPermanentChangeCandidates();
   const session = store.state.activeSession;
@@ -693,6 +797,19 @@ function openFinishWorkoutModal(app) {
   app.openModal({
     title: 'Zakończ trening',
     bodyHtml: `
+      <div class="finish-section">
+        <label class="field-label">😊 Jak bardzo jesteś zadowolony, że ćwiczyłeś? (0–5)</label>
+        <div class="scale-6-grid" id="satScale">
+          ${SATISFACTION_SCALE.map(s => `
+            <button type="button" class="mood-btn ${s.val === 4 ? 'active' : ''}" data-sat="${s.val}">
+              <span class="mood-ico">${s.emoji}</span>
+              <span class="mood-num">${s.val}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div id="satDesc" class="mood-desc-box">😄 <strong>4/5</strong> — Bardzo udana sesja!</div>
+      </div>
+
       <div class="finish-section">
         <label class="field-label">🩺 Ogólny wpływ na ścięgno Achillesa (domyślnie zielone)</label>
         <div class="traffic-grid" id="lightScale">
@@ -757,7 +874,19 @@ function openFinishWorkoutModal(app) {
     onBind(modalEl, close) {
       let chosenLight = defaultLight;
       let rpe = 6;
+      let sat = 4;
       const lightAlert = modalEl.querySelector('#lightAlertBox');
+      const satDesc = modalEl.querySelector('#satDesc');
+
+      modalEl.querySelectorAll('[data-sat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sat = Number(btn.dataset.sat);
+          modalEl.querySelectorAll('[data-sat]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const s = SATISFACTION_SCALE[sat];
+          satDesc.innerHTML = `${s.emoji} <strong>${s.val}/5</strong> — ${s.label}`;
+        });
+      });
 
       modalEl.querySelectorAll('[data-light]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -793,6 +922,7 @@ function openFinishWorkoutModal(app) {
         const result = store.completeTodaySession({
           achillesLight: chosenLight,
           rpe,
+          postSatisfaction: sat,
           notes,
           permanentExerciseIds: permIds,
           deactivateRedIds
@@ -815,6 +945,7 @@ function showVictoryModal(app, result) {
     bodyHtml: `
       <div class="victory-box">
         <div class="victory-xp">+${log.xpEarned} XP</div>
+        ${log.willpowerBonus > 0 ? `<div class="willpower-pill">🔥 Zwycięstwo Woli: +${log.willpowerBonus} XP Dyscypliny za przełamanie oporu!</div>` : ''}
         ${leveledUp ? `
           <div class="levelup-banner">
             <div class="lvl-big">POZIOM ${newLevel}</div>

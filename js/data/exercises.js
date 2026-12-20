@@ -540,6 +540,57 @@ export const DEFAULT_EXERCISES = [
     safetyNote: 'UWAGA NA BUT (LEWA NOGA U GÓRY): Rób obie strony w każdej serii. Gdy lewa noga w bucie leży u góry na prawym udzie, opieraj goleń POWYŻEJ skorupy buta i nie ciągnij na siłę — jeśli czujesz nacisk na okolice buta/ścięgna, zmniejsz zakres lub przełącz światełko na 🟠.',
     instructions: 'Leżąc na plecach, oprzyj goleń jednej nogi na udzie drugiej (tworząc cyfrę 4). Chwyć dłońmi (lub ręcznikiem) za udo dolnej nogi i delikatnie przyciągnij do klatki. W jednej serii zrób 30s na prawą i 30s na lewą stronę.'
   },
+  {
+    id: 'ex-sphinx',
+    name: 'Pozycja Sfinksa (Sphinx Pose)',
+    category: 'mobility',
+    phase: 1,
+    active: true,
+    equipment: ['mat'],
+    type: 'time',
+    defaultSets: 2,
+    defaultReps: 0,
+    defaultDurationSec: 40,
+    defaultWeightKg: 0,
+    defaultRestSec: 20,
+    unitNote: 'sek.',
+    safetyNote: 'BEZPIECZNE W BUCIE. Podłóż zwinięty ręcznik lub poduszkę pod lewą goleń, żeby but leżał luźno bez wyginania palców. Zero nacisku na ścięgno.',
+    instructions: 'Leżąc na brzuchu, podeprzyj się na przedramionach (łokcie dokładnie pod barkami). Opuść barki daleko od uszu, otwórz delikatnie klatkę piersiową i oddychaj głęboko przeponą. Znakomicie rozgrzewa kręgosłup przed ćwiczeniami siłowymi!'
+  },
+  {
+    id: 'ex-cobra',
+    name: 'Pozycja Kobry (Cobra Stretch)',
+    category: 'mobility',
+    phase: 1,
+    active: true,
+    equipment: ['mat'],
+    type: 'time',
+    defaultSets: 2,
+    defaultReps: 0,
+    defaultDurationSec: 30,
+    defaultWeightKg: 0,
+    defaultRestSec: 25,
+    unitNote: 'sek.',
+    safetyNote: 'BEZPIECZNE W BUCIE. Podłóż poduszkę pod lewą goleń. Biodra zostają na macie — nie prostuj łokci na siłę, jeśli poczujesz ucisk w lędźwiach.',
+    instructions: 'Leżąc na brzuchu, ustaw dłonie na wysokości klatki piersiowej. Na wdechu powoli unieś klatkę w górę, prostując łokcie tylko do komfortowego zakresu (biodra przyklejone do maty). Ściągnij łopatki i oddychaj spokojnie.'
+  },
+  {
+    id: 'ex-childs-pose',
+    name: 'Pozycja Dziecka (Child\'s Pose — Modyfikacja w Bucie)',
+    category: 'mobility',
+    phase: 1,
+    active: true,
+    equipment: ['mat'],
+    type: 'time',
+    defaultSets: 2,
+    defaultReps: 0,
+    defaultDurationSec: 40,
+    defaultWeightKg: 0,
+    defaultRestSec: 20,
+    unitNote: 'sek.',
+    safetyNote: 'WAŻNA MODYFIKACJA W BUCIE: Włóż grubą poduszkę / zwinięty koc między uda a łydki (lub wysuń lewą goleń bokiem), żeby NIE siadać ciężarem na pięcie w bucie i NIE naciskać na ścięgno Achillesa!',
+    instructions: 'Z klęku (z poduszką pod pośladkami i miękkim podparciem pod lewą golenią) cofnij powoli biodra w tył, wyciągnij ręce daleko przed siebie na macie i oprzyj czoło. Głębokie rozluźnienie lędźwi, barków i klatki po treningu!'
+  },
 
   // =========================================================================
   // FAZA 2 — WCZESNA REHABILITACJA (DOMYŚLNIE NIEAKTYWNE — PO ZGODZIE LEKARZA!)
@@ -755,31 +806,57 @@ export const DAY_NAMES = [
 
 export const DEFAULT_WEEKLY_PLAN = {
   1: {
-    title: 'Siła Push + Core + Lewa Noga',
-    exercises: ['ex-pushups-3pt', 'ex-kb-floor-press', 'ex-dead-bug', 'ex-quad-sets', 'ex-slr-left', 'ex-open-book']
+    title: 'Rozgrzewka → Siła Push + Core + Lewa Noga',
+    exercises: [
+      'ex-cat-cow', 'ex-shoulder-dislocates', // Rozgrzewka kręgosłupa i barków
+      'ex-pushups-3pt', 'ex-kb-floor-press', 'ex-dead-bug', 'ex-quad-sets', 'ex-slr-left',
+      'ex-childs-pose' // Wyciszenie
+    ]
   },
   2: {
-    title: 'Plecy/Barki + Deska + Biodro',
-    exercises: ['ex-band-row', 'ex-band-pull-aparts', 'ex-kb-halo', 'ex-plank-3pt', 'ex-side-hip-abd', 'ex-clamshells', 'ex-shoulder-dislocates']
+    title: 'Rozgrzewka → Plecy/Barki + Deska + Biodro',
+    exercises: [
+      'ex-open-book', 'ex-shoulder-dislocates', // Rozgrzewka barków i piersiowego
+      'ex-band-pull-aparts', 'ex-band-row', 'ex-kb-halo', 'ex-plank-3pt', 'ex-side-hip-abd',
+      'ex-sphinx' // Wyciszenie
+    ]
   },
   3: {
     title: 'Mobilność + Ochrona Mięśni Nogi',
-    exercises: ['ex-cat-cow', 'ex-figure-4', 'ex-hamstring-safe', 'ex-quad-sets', 'ex-adductor-squeeze', 'ex-pallof-press']
+    exercises: [
+      'ex-cat-cow', 'ex-sphinx',
+      'ex-quad-sets', 'ex-adductor-squeeze', 'ex-pallof-press',
+      'ex-cobra', 'ex-childs-pose'
+    ]
   },
   4: {
-    title: 'Kettlebell + Core + Lewa Noga',
-    exercises: ['ex-pushups-3pt', 'ex-kb-z-press', 'ex-kb-pullover', 'ex-side-plank-knees', 'ex-band-knee-ext', 'ex-cross-glute-bridge']
+    title: 'Rozgrzewka → Kettlebell + Core + Lewa Noga',
+    exercises: [
+      'ex-cat-cow', 'ex-shoulder-dislocates', // Rozgrzewka przed Z-Press i pompkami!
+      'ex-pushups-3pt', 'ex-kb-z-press', 'ex-kb-pullover', 'ex-side-plank-knees', 'ex-band-knee-ext',
+      'ex-cobra' // Wyciszenie
+    ]
   },
   5: {
-    title: 'Ramiona/Plecy + Brzuch + Rozciąganie',
-    exercises: ['ex-band-row', 'ex-kb-biceps', 'ex-kb-triceps', 'ex-hollow-bent', 'ex-superman', 'ex-slr-left', 'ex-open-book']
+    title: 'Rozgrzewka → Ramiona/Plecy + Brzuch + Rozciąganie',
+    exercises: [
+      'ex-open-book', 'ex-band-pull-aparts', // Rozgrzewka góry ciała
+      'ex-band-row', 'ex-kb-biceps', 'ex-kb-triceps', 'ex-hollow-bent', 'ex-slr-left',
+      'ex-childs-pose' // Wyciszenie
+    ]
   },
   6: {
-    title: 'Odrdzewianie Całego Ciała',
-    exercises: ['ex-kb-halo', 'ex-band-pull-aparts', 'ex-dead-bug', 'ex-clamshells', 'ex-prone-hip-ext', 'ex-figure-4', 'ex-cat-cow']
+    title: 'Rozgrzewka → Odrdzewianie Całego Ciała',
+    exercises: [
+      'ex-cat-cow', 'ex-sphinx', 'ex-band-pull-aparts', // Rozgrzewka PRZED Kettlebell Halo!
+      'ex-kb-halo', 'ex-dead-bug', 'ex-clamshells', 'ex-prone-hip-ext',
+      'ex-childs-pose' // Wyciszenie
+    ]
   },
   0: {
     title: 'Aktywna Regeneracja i Rozruch (Lekki)',
-    exercises: ['ex-cat-cow', 'ex-open-book', 'ex-shoulder-dislocates', 'ex-figure-4', 'ex-quad-sets']
+    exercises: [
+      'ex-cat-cow', 'ex-sphinx', 'ex-cobra', 'ex-open-book', 'ex-childs-pose', 'ex-quad-sets'
+    ]
   }
 };

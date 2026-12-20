@@ -16,6 +16,33 @@ export const EASE_LEVELS = {
   too_hard: { id: 'too_hard', emoji: '🥵', label: 'Za ciężkie' }
 };
 
+export const MOTIVATION_SCALE = [
+  { val: 0, emoji: '😴', label: 'Najchętniej bym odpuścił' },
+  { val: 1, emoji: '😑', label: 'Bardzo mi się nie chce' },
+  { val: 2, emoji: '😐', label: 'Lekki opór przed startem' },
+  { val: 3, emoji: '🙂', label: 'W porządku, mogę zacząć' },
+  { val: 4, emoji: '💪', label: 'Mam ochotę na trening' },
+  { val: 5, emoji: '🔥', label: 'Nie mogę się doczekać!' }
+];
+
+export const ENERGY_ANIMALS = [
+  { val: 0, emoji: '🐌', name: 'Ślimak',     desc: 'Tryb przetrwania, brak mocy' },
+  { val: 1, emoji: '🐢', name: 'Żółw',       desc: 'Powoli, ale do przodu' },
+  { val: 2, emoji: '🦊', name: 'Lis',        desc: 'Umiarkowana energia, spryt' },
+  { val: 3, emoji: '🐺', name: 'Wilk',       desc: 'Solidna moc i skupienie' },
+  { val: 4, emoji: '🐻', name: 'Niedźwiedź', desc: 'Duża siła, świetna forma' },
+  { val: 5, emoji: '🐆', name: 'Gepard',     desc: 'Pełna moc i dynamika!' }
+];
+
+export const SATISFACTION_SCALE = [
+  { val: 0, emoji: '😞', label: 'Żałuję, że ćwiczyłem' },
+  { val: 1, emoji: '😕', label: 'Słabo to dziś wyszło' },
+  { val: 2, emoji: '😐', label: 'Taki sobie trening' },
+  { val: 3, emoji: '🙂', label: 'Dobrze, że się ruszyłem' },
+  { val: 4, emoji: '😄', label: 'Bardzo udany trening!' },
+  { val: 5, emoji: '🏆', label: 'Jestem bardzo zadowolony!' }
+];
+
 export function normalizePl(str) {
   return String(str || '')
     .toLowerCase()
@@ -55,13 +82,14 @@ export function daysBetween(dateStrA, dateStrB) {
   return Math.round((b - a) / 86400000);
 }
 
-export const APP_VERSION = '1.8';
+export const APP_VERSION = '1.9';
 
 function createInitialState() {
   return {
-    version: 2,
+    version: 3,
     migrations: {
-      sundayActiveRecoveryV1: true
+      sundayActiveRecoveryV1: true,
+      warmupPlanV2: true
     },
     profile: {
       heroName: 'Wojownik',
@@ -126,6 +154,20 @@ class Store {
         }
       });
       merged.migrations.sundayActiveRecoveryV1 = true;
+    }
+
+    // Jednorazowa migracja v1.9: ułożenie rozgrzewki przed siłą + dodanie Kobry, Sfinksa i Pozycji Dziecka
+    if (!merged.migrations.warmupPlanV2) {
+      merged.weeklyPlan = structuredClone(DEFAULT_WEEKLY_PLAN);
+      ['ex-figure-4', 'ex-clamshells'].forEach(id => {
+        const cur = merged.exercises.find(e => e.id === id);
+        const def = DEFAULT_EXERCISES.find(e => e.id === id);
+        if (cur && def) {
+          cur.safetyNote = def.safetyNote;
+          cur.instructions = def.instructions;
+        }
+      });
+      merged.migrations.warmupPlanV2 = true;
     }
     return merged;
   }
@@ -531,11 +573,24 @@ class Store {
       date: todayStr,
       sourceDayId: dayId,
       title: plan.title,
-      startedAt: Date.now(),
+      started: false,
+      startedAt: null,
+      preMotivation: null,
+      preEnergy: null,
       items
     };
     this.save();
     return this.state.activeSession;
+  }
+
+  startTodaySession({ preMotivation = 3, preEnergy = 3 } = {}) {
+    const session = this.ensureTodaySession();
+    session.started = true;
+    session.startedAt = Date.now();
+    session.preMotivation = Number(preMotivation);
+    session.preEnergy = Number(preEnergy);
+    this.save();
+    return session;
   }
 
   resetTodaySessionFromDay(dayId) {
@@ -710,6 +765,7 @@ class Store {
     achillesLight = null,
     achillesPain = null,
     rpe = 6,
+    postSatisfaction = 4,
     notes = '',
     permanentExerciseIds = [],
     deactivateRedIds = []
@@ -815,12 +871,20 @@ class Store {
     if (finalLight === 'green') {
       statXp.REC += 15;
     }
+    // Bonus RPG „Zwycięstwo Woli” (+30 XP WIL) za ukończenie treningu mimo niskiej ochoty (≤ 2/5)!
+    const preMotivation = session.preMotivation != null ? Number(session.preMotivation) : null;
+    const preEnergy = session.preEnergy != null ? Number(session.preEnergy) : null;
+    const willpowerBonus = (preMotivation !== null && preMotivation <= 2) ? 30 : 0;
+    if (willpowerBonus > 0) {
+      totalXp += willpowerBonus;
+      statXp.WIL += willpowerBonus;
+    }
 
-    // Mierzymy czas od 1. odhaczonej serii (nie od otwarcia strony rano!)
-    const startTs = session.firstSetAt || session.startedAt || Date.now();
+    // Mierzymy czas od kliknięcia START (lub 1. odhaczonej serii)
+    const startTs = session.startedAt || session.firstSetAt || Date.now();
     const rawMin = Math.round((Date.now() - startTs) / 60000);
     const estMin = Math.max(5, Math.round(totalSets * 1.8));
-    const durationMinutes = (rawMin >= 3 && rawMin <= 120) ? rawMin : estMin;
+    const durationMinutes = (rawMin >= 2 && rawMin <= 150) ? rawMin : estMin;
 
     const log = {
       id: 'log-' + Date.now().toString(36),
@@ -831,6 +895,10 @@ class Store {
       achillesLight: finalLight,
       achillesPain: mappedPain,
       rpe: Number(rpe),
+      preMotivation,
+      preEnergy,
+      postSatisfaction: postSatisfaction != null ? Number(postSatisfaction) : null,
+      willpowerBonus,
       notes: notes.trim(),
       totalSets,
       totalReps,
@@ -857,13 +925,26 @@ class Store {
     };
   }
 
-  // Edycja już zapisanego treningu (np. dzisiejszego!) — oceny per ćwiczenie, światełka, ciężar KB, notatki
-  updateWorkoutLog(logId, { durationMinutes, rpe, notes, entriesPatch = [], addExerciseId = null, deactivateRed = false } = {}) {
+  // Edycja już zapisanego treningu (np. dzisiejszego!) — oceny per ćwiczenie, światełka, ciężar KB, psychologia, notatki
+  updateWorkoutLog(logId, {
+    durationMinutes,
+    rpe,
+    preMotivation,
+    preEnergy,
+    postSatisfaction,
+    notes,
+    entriesPatch = [],
+    addExerciseId = null,
+    deactivateRed = false
+  } = {}) {
     const log = this.state.workoutLogs.find(l => l.id === logId);
     if (!log) return null;
 
     if (durationMinutes != null) log.durationMinutes = Math.max(1, Number(durationMinutes) || log.durationMinutes);
     if (rpe != null) log.rpe = Number(rpe);
+    if (preMotivation !== undefined) log.preMotivation = preMotivation === null || preMotivation === '' ? null : Number(preMotivation);
+    if (preEnergy !== undefined) log.preEnergy = preEnergy === null || preEnergy === '' ? null : Number(preEnergy);
+    if (postSatisfaction !== undefined) log.postSatisfaction = postSatisfaction === null || postSatisfaction === '' ? null : Number(postSatisfaction);
     if (notes != null) log.notes = String(notes).trim();
 
     entriesPatch.forEach(ep => {
@@ -934,6 +1015,61 @@ class Store {
     this.save();
     cloudSync.pushSavegame(this.state, `edit-log-${log.date}`).catch(() => {});
     return log;
+  }
+
+  // Korelacje Psychologii i Energii (Ochota PRZED vs Zadowolenie PO + Skala Zwierząt Siły)
+  getWellbeingCorrelations() {
+    const logs = this.state.workoutLogs;
+    const withMot = logs.filter(l => l.preMotivation != null);
+    const withSat = logs.filter(l => l.postSatisfaction != null);
+    const withBoth = logs.filter(l => l.preMotivation != null && l.postSatisfaction != null);
+    const withEnergy = logs.filter(l => l.preEnergy != null);
+
+    const avg = arr => arr.length ? Math.round((arr.reduce((a, b) => a + b, 0) / arr.length) * 10) / 10 : null;
+    const avgMotivation = avg(withMot.map(l => l.preMotivation));
+    const avgSatisfaction = avg(withSat.map(l => l.postSatisfaction));
+    const avgDelta = withBoth.length
+      ? Math.round((withBoth.reduce((a, l) => a + (l.postSatisfaction - l.preMotivation), 0) / withBoth.length) * 10) / 10
+      : null;
+
+    const lowMotLogs = withBoth.filter(l => l.preMotivation <= 2);
+    const lowMotSatAvg = avg(lowMotLogs.map(l => l.postSatisfaction));
+
+    const avgEnergy = avg(withEnergy.map(l => l.preEnergy));
+    const lowEnergyLogs = withEnergy.filter(l => l.preEnergy <= 2);
+    const highEnergyLogs = withEnergy.filter(l => l.preEnergy >= 3);
+    const lowEnergyAvgSets = avg(lowEnergyLogs.map(l => l.totalSets || 0));
+    const highEnergyAvgSets = avg(highEnergyLogs.map(l => l.totalSets || 0));
+
+    // Rozkład zwierząt (0..5)
+    const animalCounts = ENERGY_ANIMALS.map(a => ({
+      ...a,
+      count: withEnergy.filter(l => l.preEnergy === a.val).length
+    }));
+
+    let insight = 'Oceń swoją ochotę i siłę przy kolejnych treningach (lub uzupełnij ostatnie sesje poniżej), a zobaczysz tutaj korelację między nastawieniem, energią i zadowoleniem!';
+    if (lowMotLogs.length > 0 && lowMotSatAvg >= 3.5) {
+      insight = `Efekt Przełamania: nawet gdy przed startem masz słabą ochotę (≤2/5), po treningu oceniasz zadowolenie średnio na ${lowMotSatAvg}/5! Wystarczy nacisnąć START — reszta dzieje się sama.`;
+    } else if (avgDelta !== null && avgDelta > 0) {
+      insight = `Trening systematycznie podnosi Twój nastrój średnio o +${avgDelta} pkt (z ${avgMotivation}/5 przed startem do ${avgSatisfaction}/5 po zakończeniu)!`;
+    } else if (withEnergy.length >= 2) {
+      const avgAn = ENERGY_ANIMALS[Math.round(avgEnergy)] || ENERGY_ANIMALS[3];
+      insight = `Twoja średnia moc przed treningiem to ${avgAn.emoji} ${avgAn.name} (${avgEnergy}/5). W dni wysokiej mocy (Wilk–Gepard) możesz śmiało dokładać ciężar KB, a w dni Żółwia skup się na płynnej technice!`;
+    }
+
+    return {
+      ratedCount: Math.max(withMot.length, withSat.length, withEnergy.length),
+      avgMotivation,
+      avgSatisfaction,
+      avgDelta,
+      lowMotCount: lowMotLogs.length,
+      lowMotSatAvg,
+      avgEnergy,
+      lowEnergyAvgSets,
+      highEnergyAvgSets,
+      animalCounts,
+      insight
+    };
   }
 
   buildCoachReport() {

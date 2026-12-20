@@ -266,6 +266,33 @@ export const EXERCISE_GUIDES = {
     execution: 'Chwyć oburącz (lub za pomocą ręcznika) tylną stronę uda dolnej nogi i delikatnie przyciągaj w stronę klatki, aż poczujesz łagodne rozciąganie w pośladku (skala 5/10). Zrób 30s na prawą stronę i 30s na lewą.',
     mistakes: 'Nie przyciągaj nogi na siłę, gdy lewa noga w bucie jest u góry — większy wysiłek potrafi wywołać wyczuwalny nacisk w bucie w okolicy ścięgna. Wtedy zmniejsz zakres albo oznacz ćwiczenie pomarańczowym światełkiem 🟠.'
   },
+  'ex-sphinx': {
+    diagram: 'prone',
+    sides: 1,
+    secPerRep: 1,
+    ytQuery: 'sphinx pose stretch lower back mobility proper form',
+    setup: 'Połóż się na brzuchu na karimacie. Pod lewą goleń (tuż nad butem) podłóż zwinięty ręcznik lub poduszkę, żeby lewa stopa/but leżały swobodnie. Łokcie ustaw dokładnie pod barkami, przedramiona równolegle na macie.',
+    execution: 'Odepchnij się łagodnie przedramionami, opuść barki daleko od uszu i wyciągnij czubek głowy w górę, delikatnie otwierając klatkę piersiową. Oddychaj spokojnie brzuchem przez 40 sekund.',
+    mistakes: 'Nie zapadaj się głową między barki (nie garb się) i nie napinaj mocno pośladków — ma to być przyjemne, łagodne rozciągnięcie przodu tułowia i rozruszanie kręgosłupa.'
+  },
+  'ex-cobra': {
+    diagram: 'prone',
+    sides: 1,
+    secPerRep: 1,
+    ytQuery: 'cobra pose stretch proper form lower back chest',
+    setup: 'Połóż się na brzuchu (poduszka pod lewą golenią dla swobody buta). Dłonie ustaw na macie po bokach klatki piersiowej, łokcie przytulone blisko żeber.',
+    execution: 'Na spokojnym wdechu powoli unoś klatkę piersiową, prostując łokcie tylko do komfortowego zakresu (biodra i spojenie łonowe zostają na macie!). Opuść barki w dół, oddychaj spokojnie przez 30s.',
+    mistakes: 'Nie prostuj rąk na siłę, jeśli czujesz kłucie w lędźwiach (lepiej zostać w połowie kobry albo wrócić do Sfinksa) i nie zadzieraj głowy mocno w tył.'
+  },
+  'ex-childs-pose': {
+    diagram: 'cat_cow',
+    sides: 1,
+    secPerRep: 1,
+    ytQuery: 'modified childs pose pillow under knees hips physical therapy',
+    setup: 'Uklęknij na karimacie z kolanami nieco szerzej niż biodra. WAŻNE W BUCIE: połóż grubą poduszkę/złożony koc między pośladkami a łydkami (lub wysuń lewą stopę na zewnątrz maty na poduszce), żeby NIE siadać ciężarem bezpośrednio na bucie ani pięcie!',
+    execution: 'Cofnij powoli biodra w stronę poduszki, wyciągnij ręce daleko przed siebie na podłodze i rozluźnij kark (czoło oprzyj na macie lub złożonej poduszce). Z każdym wydechem rozluźniaj plecy i barki przez 40s.',
+    mistakes: 'Nigdy nie dociskaj ciężarem ciała tylnej części buta ani pięty lewej nogi — poduszka między udami a łydkami daje pełen komfort rozciągania pleców przy zerowym ryzyku dla Achillesa.'
+  },
 
   // =========================================================================
   // FAZY 2–4 (PRZYSZŁE — PO ZGODZIE LEKARZA / FIZJOTERAPEUTY)
