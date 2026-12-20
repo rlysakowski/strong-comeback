@@ -92,7 +92,7 @@ export function daysBetween(dateStrA, dateStrB) {
   return Math.round((b - a) / 86400000);
 }
 
-export const APP_VERSION = '1.9.3';
+export const APP_VERSION = '1.9.4';
 
 function createInitialState() {
   return {
@@ -111,6 +111,7 @@ function createInitialState() {
       soundVolume: 'loud',
       prepLeadSec: 5,
       autoChainTimedSets: true,
+      keepScreenAwake: true,
       fontScale: 'lg',
       rehabBannerDismissed: false,
       lastBackupAt: null
@@ -662,8 +663,12 @@ class Store {
     const session = this.ensureTodaySession();
     const item = session.items.find(it => it.exerciseId === exId);
     if (!item || !item.sets[setIdx]) return null;
-    if (patch.done && !session.firstSetAt) {
-      session.firstSetAt = Date.now();
+    if (patch.done) {
+      if (!session.firstSetAt) session.firstSetAt = Date.now();
+      if (!session.started) {
+        session.started = true;
+        session.startedAt = session.startedAt || Date.now();
+      }
     }
     item.sets[setIdx] = { ...item.sets[setIdx], ...patch };
     this.save();

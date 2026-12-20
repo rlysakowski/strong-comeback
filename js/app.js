@@ -35,18 +35,51 @@ class App {
 
     this.bindNav();
     this.bindModalClose();
+    this.bindWakeLockLifecycle();
     store.subscribe(() => {
       this.syncAudioSettings();
       this.applyFontScale();
+      this.syncWakeLock();
       this.render();
     });
     this.registerServiceWorker();
     this.render();
+    this.syncWakeLock();
     store.initVaultRecovery().then(res => {
       if (res && res.recovered) {
         this.toast(`🛡️ Odzyskano Twój Savegame (${res.workouts} sesji) z sejfu!`);
       }
     }).catch(() => {});
+  }
+
+  shouldKeepScreenAwake() {
+    if (store.state.profile.keepScreenAwake === false) return false;
+    const activeWorkout = Boolean(store.state.activeSession && store.state.activeSession.started);
+    return activeWorkout || Boolean(this.timer);
+  }
+
+  syncWakeLock() {
+    if (this.shouldKeepScreenAwake()) {
+      sound.acquireWakeLock();
+    } else {
+      sound.releaseWakeLock();
+    }
+  }
+
+  bindWakeLockLifecycle() {
+    if (typeof document !== 'undefined' && document.addEventListener) {
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          this.syncWakeLock();
+        }
+      });
+      // iOS czasem wymaga ponownego gestu użytkownika do odnowienia Wake Lock
+      document.addEventListener('pointerdown', () => {
+        if (this.shouldKeepScreenAwake() && !sound.isWakeLockActive()) {
+          sound.acquireWakeLock();
+        }
+      }, { passive: true });
+    }
   }
 
   syncAudioSettings() {
@@ -275,7 +308,8 @@ class App {
       this.timerInterval = null;
     }
     this.timer = null;
-    sound.releaseWakeLock();
+    // NIE zwalniaj Wake Lock, jeśli trening nadal trwa (ćwiczenia na powtórzenia!)
+    this.syncWakeLock();
     this.timerBarEl.classList.remove('visible');
     this.timerBarEl.innerHTML = '';
   }

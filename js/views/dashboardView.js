@@ -324,6 +324,17 @@ export function renderDashboardView(container, app) {
 
       <div class="setting-row">
         <div>
+          <strong>💡 Nie wygaszaj ekranu podczas treningu</strong>
+          <div class="muted" style="font-size:0.86rem">Utrzymuje ekran iPhone'a wybudzony przez całą aktywną sesję (również w ćwiczeniach bez timera). Uwaga: wyłącz żółty Tryb niskiego zużycia energii!</div>
+        </div>
+        <label class="ios-switch">
+          <input type="checkbox" id="toggleWakeLock" ${profile.keepScreenAwake !== false ? 'checked' : ''} />
+          <span class="ios-slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div>
           <strong>🔔 Alarmy dźwiękowe stopera</strong>
           <div class="muted" style="font-size:0.86rem">Sygnał 10s przed, 3-2-1 i głośny gong na koniec przerwy / deski</div>
         </div>
@@ -426,6 +437,14 @@ export function renderDashboardView(container, app) {
     } catch {}
     window.location.reload();
   });
+
+  const wakeLockCb = container.querySelector('#toggleWakeLock');
+  if (wakeLockCb) {
+    wakeLockCb.addEventListener('change', () => {
+      store.updateProfile({ keepScreenAwake: wakeLockCb.checked });
+      app.toast(wakeLockCb.checked ? '💡 Ekran pozostanie wybudzony podczas treningu!' : 'Wyłączono podtrzymywanie ekranu.');
+    });
+  }
 
   const soundCb = container.querySelector('#toggleSound');
   soundCb.addEventListener('change', () => {

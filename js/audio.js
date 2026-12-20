@@ -245,17 +245,23 @@ class SoundEngine {
     });
   }
 
-  // Utrzymuje ekran iPhone'a wybudzony podczas aktywnego stopera (żeby iOS nie uśpił alarmu!)
+  // Utrzymuje ekran iPhone'a wybudzony podczas całego treningu (nie tylko podczas stopera!)
+  isWakeLockActive() {
+    return Boolean(this.wakeLock && !this.wakeLock.released);
+  }
+
   async acquireWakeLock() {
     try {
       if (navigator.wakeLock && typeof navigator.wakeLock.request === 'function') {
-        if (this.wakeLock) return;
+        if (this.wakeLock && !this.wakeLock.released) return true;
         this.wakeLock = await navigator.wakeLock.request('screen');
         this.wakeLock.addEventListener('release', () => { this.wakeLock = null; });
+        return true;
       }
     } catch {
-      // brak wsparcia lub bateria w trybie niskiego zużycia — ignoruj
+      // np. Tryb niskiego zużycia energii (Low Power Mode) na iOS
     }
+    return false;
   }
 
   releaseWakeLock() {

@@ -188,7 +188,7 @@ export function renderTodayView(container, app) {
       ${session.items.length > 0 ? (
         session.started ? `
           <div class="session-active-strip">
-            <span>🟢 <strong>Trening w toku</strong>${session.startedAt ? ` • start ${new Date(session.startedAt).toTimeString().slice(0, 5)}` : ''}</span>
+            <span>🟢 <strong>Trening w toku</strong>${session.startedAt ? ` • start ${new Date(session.startedAt).toTimeString().slice(0, 5)}` : ''} ${profile.keepScreenAwake !== false ? '• 💡 Ekran aktywny' : ''}</span>
             <span class="session-mood-chips">
               ${session.preMotivation != null ? `<span>${MOTIVATION_SCALE[session.preMotivation]?.emoji || ''} Ochota ${session.preMotivation}/5</span>` : ''}
               ${session.preEnergy != null ? `<span>${ENERGY_ANIMALS[session.preEnergy]?.emoji || ''} ${ENERGY_ANIMALS[session.preEnergy]?.name || ''}</span>` : ''}
