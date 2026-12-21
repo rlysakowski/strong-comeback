@@ -1827,3 +1827,158 @@ h3 { font-size: 1.08rem; font-weight: 700; line-height: 1.3; }
 .floating-timer.mode-relax { border-color: var(--cyan); }
 .floating-timer.mode-relax .ft-progress { background: var(--cyan); }
 .floating-timer.mode-relax .ft-mode { color: var(--cyan); }
+
+/* =========================================================================
+   v2.1: MIEJSCA (GABINET / SALON), PULA BONUSOWA, OPORY 4FIZJO/KUDDA & FAZA 2
+   ========================================================================= */
+.location-banner {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.location-banner.loc-gabinet {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.1);
+}
+.location-banner.loc-salon {
+  border-color: rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.1);
+}
+.loc-banner-title {
+  font-size: 0.94rem;
+  color: var(--text);
+}
+.loc-banner-hint {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+  line-height: 1.38;
+}
+.loc-mini-pill {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-left: 5px;
+  vertical-align: middle;
+}
+.loc-mini-pill.loc-gabinet {
+  background: rgba(245, 158, 11, 0.2);
+  color: #FCD34D;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+.loc-mini-pill.loc-salon {
+  background: rgba(56, 189, 248, 0.2);
+  color: #7DD3FC;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+}
+.dt-loc {
+  font-size: 0.85rem;
+  line-height: 1;
+}
+.tag-bonus {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.22);
+  color: #FDE68A;
+  border: 1px solid rgba(245, 158, 11, 0.5);
+}
+.ex-resist-mini {
+  font-size: 0.82rem;
+  color: #7DD3FC;
+  margin-top: 4px;
+  line-height: 1.38;
+}
+.bonus-intro-box {
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 0.86rem;
+  color: var(--text);
+  line-height: 1.45;
+}
+.picker-bonus-item {
+  border-color: rgba(245, 158, 11, 0.38);
+  background: linear-gradient(155deg, rgba(245, 158, 11, 0.08), var(--surface-2));
+}
+.picker-resist {
+  font-size: 0.78rem;
+  color: #7DD3FC;
+  margin-top: 4px;
+  line-height: 1.35;
+}
+.bonus-victory-pill {
+  margin: 8px 0 4px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.48);
+  color: #FDE68A;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+.resistance-callout {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+}
+.resistance-callout-head {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #7DD3FC;
+  margin-bottom: 4px;
+}
+.resistance-callout-body {
+  font-size: 0.9rem;
+  color: var(--text);
+  line-height: 1.45;
+}
+.yt-meta-caption {
+  margin-top: 8px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.35;
+}
+.yt-fallback-link {
+  display: block;
+  text-align: center;
+  margin-top: 8px;
+  font-size: 0.82rem;
+  color: var(--cyan);
+  text-decoration: none;
+  font-weight: 700;
+}
+.detail-criteria-card {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.08);
+}
+.detail-redflags-card {
+  border-color: rgba(244, 63, 94, 0.5);
+  background: rgba(244, 63, 94, 0.1);
+}
+.detail-why-card {
+  border-color: rgba(167, 139, 250, 0.4);
+  background: rgba(167, 139, 250, 0.08);
+}
+.variant-row {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  margin-top: 8px;
+}
+.variant-row.variant-easy { border-left: 3px solid var(--emerald); }
+.variant-row.variant-hard { border-left: 3px solid var(--gold); }

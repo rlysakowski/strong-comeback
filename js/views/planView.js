@@ -1,5 +1,5 @@
 import { store, normalizePl } from '../store.js';
-import { CATEGORIES, DAY_NAMES } from '../data/exercises.js';
+import { CATEGORIES, DAY_NAMES, LOCATIONS } from '../data/exercises.js';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -26,6 +26,7 @@ export function renderPlanView(container, app) {
   const dayId = app.uiState.selectedPlanDay;
   const dayMeta = DAY_NAMES.find(d => d.id === dayId) || DAY_NAMES[0];
   const dayPlan = store.getDayPlan(dayId);
+  const loc = LOCATIONS[dayPlan.location] || LOCATIONS.salon;
   const wl = store.calculateDayWorkload(dayId);
   const rpg = store.getRpgSummary();
   const wm = rpg.weekMetrics;
@@ -49,16 +50,19 @@ export function renderPlanView(container, app) {
       <p class="muted">Ustal ćwiczenia na każdy dzień i kontroluj dzienny workload.</p>
     </div>
 
-    <!-- Pasek 7 dni z mini-wskaźnikiem obciążenia -->
+    <!-- Pasek 7 dni z mini-wskaźnikiem miejsca (Gabinet/Salon) i obciążenia -->
     <div class="day-tabs">
       ${DAY_NAMES.map(d => {
+        const dp = store.getDayPlan(d.id);
+        const dLoc = LOCATIONS[dp.location] || LOCATIONS.salon;
         const dwl = store.calculateDayWorkload(d.id);
         const isSel = d.id === dayId;
         const isToday = d.id === todayId;
         return `
           <button class="day-tab ${isSel ? 'active' : ''} ${isToday ? 'is-today' : ''}" data-select-day="${d.id}">
             <span class="dt-name">${d.short}</span>
-            <span class="dt-sets">${dwl.totalSets > 0 ? dwl.totalSets + 's' : '—'}</span>
+            <span class="dt-loc">${dLoc.icon}</span>
+            <span class="dt-sets">${dwl.estimatedMinutes > 0 ? dwl.estimatedMinutes + 'm' : '—'}</span>
             <span class="dt-dot" style="background:${dwl.totalSets > 0 ? dwl.intensityColor : '#334155'}"></span>
           </button>
         `;
@@ -73,6 +77,14 @@ export function renderPlanView(container, app) {
           <h2 class="day-title">${escapeHtml(dayPlan.title)}</h2>
         </div>
         <button class="btn btn-ghost btn-sm" data-action="edit-day-title">✏️ Nazwa</button>
+      </div>
+
+      <div class="location-banner loc-${loc.id}">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px">
+          <div class="loc-banner-title">${loc.icon} Miejsce: <strong>${loc.name}</strong></div>
+          <button type="button" class="chip-btn" data-action="toggle-day-loc">Zmień pokój</button>
+        </div>
+        <div class="loc-banner-hint">${escapeHtml(loc.hint)}</div>
       </div>
 
       <div class="workload-badge-row">
@@ -148,6 +160,35 @@ export function renderPlanView(container, app) {
       }).join('')}
     </div>
 
+    ${(dayPlan.bonusExercises || []).length > 0 ? `
+      <div class="card" style="border-color:rgba(245,158,11,0.35)">
+        <div class="card-header-row" style="margin-bottom:6px">
+          <h3>⭐ Pula bonusowa dnia (+25 XP / ćw.)</h3>
+          <span class="tag-idx">${loc.icon} ${loc.name}</span>
+        </div>
+        <p class="muted" style="font-size:0.86rem; margin-bottom:10px">
+          Opcjonalne ćwiczenia pod przyciskiem <strong>„➕ Dodaj ćwiczenia”</strong>, gdy masz więcej czasu niż 35 min i ochotę na dokładkę:
+        </p>
+        <div style="display:flex; flex-direction:column; gap:7px">
+          ${dayPlan.bonusExercises.map(bid => {
+            const bex = store.getExercise(bid);
+            if (!bex) return '';
+            const bcat = CATEGORIES[bex.category] || CATEGORIES.core;
+            const bdur = Math.max(1, Math.round(store.estimateExerciseDuration(bex).totalSec / 60));
+            return `
+              <button type="button" class="picker-item" style="padding:9px 11px" data-action="open-guide" data-ex-id="${bex.id}">
+                <div>
+                  <div class="picker-name" style="font-size:0.92rem">${escapeHtml(bex.name)}</div>
+                  <div class="picker-sub"><span style="color:${bcat.color}">${bcat.short}</span> • +~${bdur} min • ${formatTarget(bex)}</div>
+                </div>
+                <span style="font-size:1rem">📖</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    ` : ''}
+
     <!-- Podsumowanie całego tygodnia (PLAN vs REALIZACJA) -->
     <div class="card week-summary-card">
       <h3>📅 Planowany workload tygodnia</h3>
@@ -202,6 +243,13 @@ export function renderPlanView(container, app) {
 
     if (action === 'open-guide') {
       app.openExerciseDetail(el.dataset.exId, `Wróć do planu (${dayMeta.short})`);
+      return;
+    }
+
+    if (action === 'toggle-day-loc') {
+      const nextLoc = dayPlan.location === 'gabinet' ? 'salon' : 'gabinet';
+      store.setDayLocation(dayId, nextLoc);
+      app.toast(`Zmieniono miejsce: ${LOCATIONS[nextLoc].icon} ${LOCATIONS[nextLoc].name}`);
       return;
     }
 

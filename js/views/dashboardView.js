@@ -8,7 +8,7 @@ import {
   SATISFACTION_SCALE,
   KB_WEIGHT_OPTIONS
 } from '../store.js';
-import { CATEGORIES } from '../data/exercises.js';
+import { CATEGORIES, LOCATIONS } from '../data/exercises.js';
 import { sound } from '../audio.js';
 import { cloudSync } from '../cloudSync.js';
 
@@ -199,12 +199,16 @@ export function renderDashboardView(container, app) {
             const lightKey = log.achillesLight || (log.achillesPain >= 3 ? 'red' : log.achillesPain >= 1 ? 'orange' : 'green');
             const lt = ACHILLES_LIGHTS[lightKey] || ACHILLES_LIGHTS.green;
             const painClass = lightKey === 'red' ? 'pain-high' : lightKey === 'orange' ? 'pain-mid' : 'pain-ok';
+            const locObj = log.location && LOCATIONS[log.location] ? LOCATIONS[log.location] : null;
             return `
               <div class="history-item">
                 <div class="history-top">
                   <div>
-                    <div class="history-title">${escapeHtml(log.title)}</div>
-                    <div class="muted" style="font-size:0.86rem">${log.date} • ~${log.durationMinutes} min • RPE ${log.rpe}/10</div>
+                    <div class="history-title">
+                      ${escapeHtml(log.title)}
+                      ${locObj ? `<span class="loc-mini-pill loc-${locObj.id}">${locObj.icon} ${locObj.name}</span>` : ''}
+                    </div>
+                    <div class="muted" style="font-size:0.86rem">${log.date} • ~${log.durationMinutes} min • RPE ${log.rpe}/10${log.bonusCount > 0 ? ` • ⭐ ${log.bonusCount} bonus (+${log.bonusXp || log.bonusCount * 25} XP)` : ''}</div>
                   </div>
                   <span class="xp-pill small">+${log.xpEarned} XP</span>
                 </div>
@@ -232,9 +236,10 @@ export function renderDashboardView(container, app) {
                         ? ' (' + (en.sets || []).map(s => `${s.repsR}P/${s.repsL}L`).join(', ') + ')'
                         : '';
                       const holdTag = en.holdSec > 0 ? ` • ⏳ ${en.holdSec}s` : '';
+                      const bonusBadge = en.isBonus ? ' <span class="tag-bonus">⭐ Bonus</span>' : '';
                       return `
                         <div class="hist-ex-mini">
-                          <span>${eLt.emoji} <strong>${escapeHtml(en.exerciseName)}</strong>${plSummary}${kbW > 0 ? ` <span class="hist-kb">${kbW} kg</span>` : ''}${holdTag}${eEase ? ` • ${eEase.emoji} ${eEase.label}` : ''}</span>
+                          <span>${eLt.emoji} <strong>${escapeHtml(en.exerciseName)}</strong>${bonusBadge}${plSummary}${kbW > 0 ? ` <span class="hist-kb">${kbW} kg</span>` : ''}${holdTag}${eEase ? ` • ${eEase.emoji} ${eEase.label}` : ''}</span>
                           ${en.note ? `<div class="hist-ex-note">„${escapeHtml(en.note)}”</div>` : ''}
                         </div>
                       `;

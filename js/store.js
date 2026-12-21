@@ -1,4 +1,4 @@
-import { DEFAULT_EXERCISES, DEFAULT_WEEKLY_PLAN, CATEGORIES } from './data/exercises.js';
+import { DEFAULT_EXERCISES, DEFAULT_WEEKLY_PLAN, CATEGORIES, LOCATIONS } from './data/exercises.js';
 import { getExerciseGuide } from './data/guides.js';
 import { vault } from './vault.js';
 import { cloudSync } from './cloudSync.js';
@@ -92,15 +92,16 @@ export function daysBetween(dateStrA, dateStrB) {
   return Math.round((b - a) / 86400000);
 }
 
-export const APP_VERSION = '2.0';
+export const APP_VERSION = '2.1';
 
 function createInitialState() {
   return {
-    version: 4,
+    version: 5,
     migrations: {
       sundayActiveRecoveryV1: true,
       warmupPlanV2: true,
-      v2Upgrades: true
+      v2Upgrades: true,
+      v21ComplementaryPack: true
     },
     profile: {
       heroName: 'Wojownik',
@@ -203,6 +204,25 @@ class Store {
         }
       });
       merged.migrations.v2Upgrades = true;
+    }
+
+    // Jednorazowa migracja v2.1: 36 komplementarnych ćwiczeń (4FIZJO + KUDDA + Cross-Ed + Faza 2)
+    // oraz plan 35 min z podziałem na Gabinet (KB) / Salon (krzesła + gumy) i pulą bonusów
+    if (!merged.migrations.v21ComplementaryPack) {
+      merged.exercises.forEach(cur => {
+        const def = DEFAULT_EXERCISES.find(d => d.id === cur.id);
+        if (!def) return;
+        if (def.recommendedResistance) cur.recommendedResistance = def.recommendedResistance;
+        if (def.entryCriteria) cur.entryCriteria = def.entryCriteria;
+        if (def.redFlags) cur.redFlags = def.redFlags;
+        if (def.aliases) cur.aliases = def.aliases;
+        if (def.type === 'time') cur.bilateralReps = false;
+      });
+      merged.weeklyPlan = structuredClone(DEFAULT_WEEKLY_PLAN);
+      if (merged.activeSession && !merged.activeSession.started) {
+        merged.activeSession = null;
+      }
+      merged.migrations.v21ComplementaryPack = true;
     }
     return merged;
   }
@@ -364,7 +384,19 @@ class Store {
   // PLAN TYGODNIOWY
   // =========================================================================
   getDayPlan(dayId) {
-    return this.state.weeklyPlan[dayId] || { title: 'Dzień treningowy', exercises: [] };
+    const def = DEFAULT_WEEKLY_PLAN[dayId] || { location: 'salon', title: 'Dzień treningowy', exercises: [], bonusExercises: [] };
+    const plan = this.state.weeklyPlan[dayId];
+    if (!plan) return { ...def, exercises: [...def.exercises], bonusExercises: [...(def.bonusExercises || [])] };
+    if (!plan.location) plan.location = def.location || 'salon';
+    if (!Array.isArray(plan.bonusExercises)) plan.bonusExercises = [...(def.bonusExercises || [])];
+    return plan;
+  }
+
+  setDayLocation(dayId, location) {
+    const plan = this.getDayPlan(dayId);
+    plan.location = location === 'gabinet' ? 'gabinet' : 'salon';
+    this.state.weeklyPlan[dayId] = plan;
+    this.save();
   }
 
   setDayTitle(dayId, title) {
@@ -637,7 +669,14 @@ class Store {
       this.state.activeSession.date === todayStr &&
       forceDayId === null
     ) {
-      // Usuń ewentualne usunięte ćwiczenia i uzupełnij nowe pola v2.0 (holdSec, P/L, brak 10kg)
+      // Usuń ewentualne usunięte ćwiczenia i uzupełnij nowe pola v2.0/v2.1
+      const dayPlan = this.getDayPlan(this.state.activeSession.sourceDayId ?? dayId);
+      if (!this.state.activeSession.location) {
+        this.state.activeSession.location = dayPlan.location || 'salon';
+      }
+      if (!Array.isArray(this.state.activeSession.bonusExercises)) {
+        this.state.activeSession.bonusExercises = [...(dayPlan.bonusExercises || [])];
+      }
       this.state.activeSession.items = this.state.activeSession.items.filter(it => this.getExercise(it.exerciseId));
       this.state.activeSession.items.forEach(it => {
         const ex = this.getExercise(it.exerciseId);
@@ -664,7 +703,9 @@ class Store {
     this.state.activeSession = {
       date: todayStr,
       sourceDayId: dayId,
+      location: plan.location || 'salon',
       title: plan.title,
+      bonusExercises: [...(plan.bonusExercises || [])],
       started: false,
       startedAt: null,
       preMotivation: null,
@@ -689,12 +730,14 @@ class Store {
     return this.ensureTodaySession(dayId);
   }
 
-  addExerciseToTodaySession(exId) {
+  addExerciseToTodaySession(exId, { isBonus = false } = {}) {
     const session = this.ensureTodaySession();
     const ex = this.getExercise(exId);
     if (!ex) return;
     if (session.items.some(it => it.exerciseId === exId)) return;
-    session.items.push(this.buildSessionItem(ex));
+    const item = this.buildSessionItem(ex);
+    item.isBonus = Boolean(isBonus);
+    session.items.push(item);
     this.save();
   }
 
@@ -954,6 +997,7 @@ class Store {
         exerciseName: ex.name,
         category: ex.category,
         type: ex.type,
+        isBonus: Boolean(item.isBonus),
         restSec: item.restSec,
         holdSec: item.holdSec || 0,
         ease: item.ease || null,
@@ -971,6 +1015,14 @@ class Store {
     });
 
     if (completedEntries.length === 0) return null;
+
+    // Premia za ukończone ćwiczenia bonusowe (+25 XP WIL za każdy ukończony bonus z puli dnia!)
+    const bonusCount = completedEntries.filter(e => e.isBonus && (e.sets || []).length > 0).length;
+    const bonusXp = bonusCount * 25;
+    if (bonusXp > 0) {
+      totalXp += bonusXp;
+      statXp.WIL += bonusXp;
+    }
 
     const finalLight = achillesLight || worstLight || 'green';
     const mappedPain = achillesPain !== null
@@ -1007,6 +1059,7 @@ class Store {
       id: 'log-' + Date.now().toString(36),
       date: session.date,
       completedAt: new Date().toISOString(),
+      location: session.location || 'salon',
       title: session.title,
       durationMinutes,
       achillesLight: finalLight,
@@ -1016,6 +1069,8 @@ class Store {
       preEnergy,
       postSatisfaction: postSatisfaction != null ? Number(postSatisfaction) : null,
       willpowerBonus,
+      bonusCount,
+      bonusXp,
       notes: notes.trim(),
       totalSets,
       totalReps,
@@ -1207,7 +1262,9 @@ class Store {
       lines.push('## Ostatnie treningi:');
       recent.forEach(log => {
         const lightObj = ACHILLES_LIGHTS[log.achillesLight || (log.achillesPain >= 3 ? 'red' : log.achillesPain >= 1 ? 'orange' : 'green')];
-        lines.push(`### ${log.date} — ${log.title} (${log.durationMinutes} min, RPE ${log.rpe}/10, Achilles: ${lightObj.emoji} ${lightObj.short})`);
+        const locObj = log.location && LOCATIONS[log.location] ? ` [${LOCATIONS[log.location].name}]` : '';
+        const bonusSummary = log.bonusCount > 0 ? `, bonusy: +${log.bonusCount} (+${log.bonusXp || log.bonusCount * 25} XP)` : '';
+        lines.push(`### ${log.date}${locObj} — ${log.title} (${log.durationMinutes} min, RPE ${log.rpe}/10, Achilles: ${lightObj.emoji} ${lightObj.short}${bonusSummary})`);
         if (log.notes) lines.push(`Notatka ogólna: "${log.notes}"`);
         (log.entries || []).forEach(en => {
           const eLight = ACHILLES_LIGHTS[en.achillesLight || 'green'];
@@ -1220,10 +1277,11 @@ class Store {
             return s.weightKg > 0 ? `${repLabel}×${s.weightKg}kg` : repLabel;
           }).join('/');
           const holdStr = en.holdSec > 0 ? `, przytrzymanie ${en.holdSec}s` : '';
+          const bonusTag = en.isBonus ? ' ⭐BONUS' : '';
           const kbStr = en.weightKg > 0 ? ` | KB: ${en.weightKg}kg` : '';
           const easeStr = easeObj ? ` | ${easeObj.emoji} ${easeObj.label}` : '';
           const noteStr = en.note ? ` | Uwaga: "${en.note}"` : '';
-          lines.push(`- ${en.exerciseName}: ${setsStr} (przerwa ${en.restSec}s${holdStr})${kbStr}${easeStr} | Achilles: ${eLight.emoji}${noteStr}`);
+          lines.push(`- ${en.exerciseName}${bonusTag}: ${setsStr} (przerwa ${en.restSec}s${holdStr})${kbStr}${easeStr} | Achilles: ${eLight.emoji}${noteStr}`);
         });
         lines.push('');
       });

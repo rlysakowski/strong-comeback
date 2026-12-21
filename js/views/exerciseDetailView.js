@@ -468,6 +468,270 @@ function renderDiagramSvg(type) {
       `;
       break;
 
+    case 'banded_knee_abd':
+      caption = 'Odwodzenie kolan NA ZEWNĄTRZ przeciw gumie 4FIZJO (guma NAD kolanami!)';
+      body = `
+        <ellipse cx="140" cy="112" rx="34" ry="12" fill="#475569"/>
+        <!-- Mini-band rozciągany nad kolanami -->
+        <line x1="96" y1="68" x2="184" y2="68" stroke="#F59E0B" stroke-width="4.5" stroke-dasharray="6 3"/>
+        <line x1="104" y1="108" x2="98" y2="54" stroke="#10B981" stroke-width="10" stroke-linecap="round"/>
+        <line x1="176" y1="108" x2="182" y2="54" stroke="#10B981" stroke-width="10" stroke-linecap="round"/>
+        <!-- Strzałki rozpychania NA ZEWNĄTRZ -->
+        <line x1="88" y1="64" x2="58" y2="64" stroke="#FBBF24" stroke-width="3.5" stroke-linecap="round"/>
+        <polygon points="52,64 62,58 62,70" fill="#FBBF24"/>
+        <line x1="192" y1="64" x2="222" y2="64" stroke="#FBBF24" stroke-width="3.5" stroke-linecap="round"/>
+        <polygon points="228,64 218,58 218,70" fill="#FBBF24"/>
+        <text x="140" y="28" text-anchor="middle" fill="#6EE7B7" font-size="11" font-weight="800">ROZSUŃ KOLANA NA BOKI</text>
+      `;
+      break;
+
+    case 'mcgill_curlup':
+      caption = 'Brzuszek McGilla: dłonie pod lędźwiami, mikro-uniesienie głowy i łopatek (2–3 cm)';
+      body = `
+        <g class="anim-bob-small">
+          <circle cx="54" cy="105" r="10" fill="#CBD5E1"/>
+          <line x1="64" y1="109" x2="108" y2="117" stroke="#38BDF8" stroke-width="9" stroke-linecap="round"/>
+        </g>
+        <line x1="108" y1="117" x2="148" y2="118" stroke="#38BDF8" stroke-width="9" stroke-linecap="round"/>
+        <!-- Dłoń wsunięta pod naturalny łuk lędźwi -->
+        <ellipse cx="118" cy="123" rx="14" ry="4" fill="#FBBF24"/>
+        <!-- Prawa noga ugięta, lewa prosta w bucie -->
+        <polyline points="148,118 180,88 202,124" fill="none" stroke="#CBD5E1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="148" y1="120" x2="232" y2="120" stroke="#10B981" stroke-width="7" stroke-linecap="round"/>
+        <rect x="224" y="103" width="15" height="20" rx="4" fill="#38BDF8"/>
+        <text x="90" y="72" text-anchor="middle" fill="#FBBF24" font-size="10" font-weight="800">UNIEŚ 2–3 CM • 8s</text>
+      `;
+      break;
+
+    case 'bird_dog':
+      caption = 'Ptak-Pies: prosta ręka w przód + przeciwna noga w tył, gruba poduszka pod lewą golenią';
+      body = `
+        <circle cx="96" cy="70" r="10" fill="#CBD5E1"/>
+        <!-- Podporowa ręka i kolano na poduszce -->
+        <line x1="108" y1="80" x2="108" y2="124" stroke="#CBD5E1" stroke-width="7" stroke-linecap="round"/>
+        <line x1="176" y1="84" x2="176" y2="122" stroke="#CBD5E1" stroke-width="7" stroke-linecap="round"/>
+        <rect x="164" y="117" width="40" height="9" rx="4" fill="#10B981" opacity="0.8"/>
+        <!-- Tułów w neutralnym poziomie -->
+        <line x1="108" y1="80" x2="176" y2="84" stroke="#38BDF8" stroke-width="9" stroke-linecap="round"/>
+        <!-- Wyciągnięta ręka i przeciwna noga -->
+        <g class="anim-bob-small">
+          <line x1="108" y1="78" x2="48" y2="74" stroke="#FBBF24" stroke-width="7" stroke-linecap="round"/>
+          <line x1="176" y1="84" x2="244" y2="82" stroke="#10B981" stroke-width="7" stroke-linecap="round"/>
+        </g>
+        <text x="144" y="48" text-anchor="middle" fill="#38BDF8" font-size="10" font-weight="800">NIE PRZEKRĘCAJ BIODER</text>
+      `;
+      break;
+
+    case 'band_woodchop':
+      caption = 'Drwal w siadzie: skośny ruch z góry do przeciwnego biodra przy nieruchomej miednicy';
+      body = `
+        <rect x="26" y="18" width="12" height="108" rx="3" fill="#475569"/>
+        <polyline points="146,72 146,126 M 146,98 198,98 198,126" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="168" cy="46" r="11" fill="#CBD5E1"/>
+        <line x1="168" y1="58" x2="168" y2="96" stroke="#38BDF8" stroke-width="11" stroke-linecap="round"/>
+        <!-- Długa guma ze skosu z góry -->
+        <line x1="38" y1="26" x2="134" y2="76" stroke="#FBBF24" stroke-width="3.5" stroke-dasharray="5 3"/>
+        <line x1="166" y1="68" x2="134" y2="76" stroke="#F59E0B" stroke-width="7" stroke-linecap="round"/>
+        <path d="M 118 52 L 154 102" stroke="#10B981" stroke-width="2.5" stroke-dasharray="4 3"/>
+        <polygon points="158,107 148,103 156,96" fill="#10B981"/>
+      `;
+      break;
+
+    case 'kb_bottoms_up':
+      caption = 'Bottoms-Up KB Hold w siadzie: kula dnem do góry, prosty nadgarstek, aktywny brzuch';
+      body = `
+        <polyline points="104,72 104,126 M 104,100 158,100 158,126" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="128" cy="48" r="10" fill="#CBD5E1"/>
+        <line x1="128" y1="58" x2="128" y2="96" stroke="#38BDF8" stroke-width="10" stroke-linecap="round"/>
+        <!-- Ramię 90° + KB dnem do góry -->
+        <polyline points="128,70 156,74 160,50" fill="none" stroke="#F59E0B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="anim-bob-small">
+          <rect x="153" y="38" width="14" height="10" rx="3" fill="none" stroke="#FBBF24" stroke-width="3"/>
+          <circle cx="160" cy="28" r="11" fill="#FBBF24"/>
+        </g>
+        <text x="208" y="36" text-anchor="middle" fill="#FBBF24" font-size="10" font-weight="800">DNEM DO GÓRY</text>
+      `;
+      break;
+
+    case 'band_chest_press':
+      caption = 'Wyciskanie długiej gumy KUDDA w siadzie: łokcie ~45°, zero nacisku na lewą stopę!';
+      body = `
+        <polyline points="84,54 84,126 M 84,94 142,94 142,126" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="108" cy="42" r="10" fill="#CBD5E1"/>
+        <line x1="108" y1="52" x2="108" y2="92" stroke="#F59E0B" stroke-width="10" stroke-linecap="round"/>
+        <g class="anim-row-pull">
+          <line x1="112" y1="66" x2="188" y2="66" stroke="#FBBF24" stroke-width="7" stroke-linecap="round"/>
+          <line x1="84" y1="68" x2="188" y2="68" stroke="#38BDF8" stroke-width="3.5" stroke-dasharray="5 3"/>
+        </g>
+        <polygon points="204,66 192,60 192,72" fill="#FBBF24"/>
+      `;
+      break;
+
+    case 'serratus_punch':
+      caption = 'Serratus Punch leżąc: łokieć ZABLOKOWANY, wypychasz samą łopatkę 5 cm w sufit';
+      body = `
+        <circle cx="64" cy="114" r="10" fill="#CBD5E1"/>
+        <line x1="74" y1="118" x2="156" y2="118" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>
+        <polyline points="156,118 190,94 214,124" fill="none" stroke="#64748B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="anim-bob-small">
+          <line x1="104" y1="114" x2="104" y2="48" stroke="#F59E0B" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="104" cy="42" r="8" fill="#FBBF24"/>
+          <line x1="126" y1="74" x2="126" y2="42" stroke="#10B981" stroke-width="3"/>
+          <polygon points="126,34 120,44 132,44" fill="#10B981"/>
+        </g>
+        <text x="174" y="54" text-anchor="middle" fill="#6EE7B7" font-size="10" font-weight="800">+5 CM ŁOPATKĄ</text>
+      `;
+      break;
+
+    case 'band_triceps_pushdown':
+      caption = 'Triceps Pushdown w siadzie: łokcie przyklejone do tułowia, prostujesz przedramiona w dół';
+      body = `
+        <rect x="196" y="14" width="12" height="112" rx="3" fill="#475569"/>
+        <polyline points="86,62 86,126 M 86,98 138,98 138,126" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="110" cy="44" r="10" fill="#CBD5E1"/>
+        <line x1="110" y1="54" x2="110" y2="94" stroke="#CBD5E1" stroke-width="10" stroke-linecap="round"/>
+        <line x1="110" y1="64" x2="116" y2="86" stroke="#F59E0B" stroke-width="7" stroke-linecap="round"/>
+        <line x1="116" y1="86" x2="148" y2="104" stroke="#FBBF24" stroke-width="7" stroke-linecap="round"/>
+        <line x1="196" y1="22" x2="148" y2="104" stroke="#38BDF8" stroke-width="3.5" stroke-dasharray="5 3"/>
+        <polygon points="154,114 146,105 157,102" fill="#FBBF24"/>
+      `;
+      break;
+
+    case 'band_lat_pulldown':
+      caption = 'Ściąganie gumy z góry w siadzie: łokcie w dół do żeber (litera W), schowane dolne żebra';
+      body = `
+        <line x1="88" y1="18" x2="192" y2="18" stroke="#475569" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="140" cy="52" r="12" fill="#CBD5E1"/>
+        <line x1="140" y1="66" x2="140" y2="124" stroke="#FB923C" stroke-width="14" stroke-linecap="round"/>
+        <g class="anim-bob-small">
+          <polyline points="140,74 102,68 94,42" fill="none" stroke="#FBBF24" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="140,74 178,68 186,42" fill="none" stroke="#FBBF24" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="140" y1="18" x2="94" y2="42" stroke="#38BDF8" stroke-width="3" stroke-dasharray="5 3"/>
+          <line x1="140" y1="18" x2="186" y2="42" stroke="#38BDF8" stroke-width="3" stroke-dasharray="5 3"/>
+        </g>
+        <polygon points="94,88 88,78 100,78" fill="#10B981"/>
+        <polygon points="186,88 180,78 192,78" fill="#10B981"/>
+      `;
+      break;
+
+    case 'band_face_pull':
+      caption = 'Face Pull w siadzie: ciągniesz gumę KUDDA do czoła/uszu z rotacją dłoni na zewnątrz';
+      body = `
+        <rect x="26" y="34" width="12" height="92" rx="3" fill="#475569"/>
+        <polyline points="196,62 196,126 M 148,98 196,98 148,126" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="172" cy="46" r="10" fill="#CBD5E1"/>
+        <line x1="172" y1="56" x2="172" y2="96" stroke="#FB923C" stroke-width="10" stroke-linecap="round"/>
+        <g class="anim-row-pull">
+          <polyline points="170,66 142,60 134,42" fill="none" stroke="#FBBF24" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="38" y1="54" x2="134" y2="46" stroke="#38BDF8" stroke-width="3.5" stroke-dasharray="5 3"/>
+        </g>
+        <polygon points="154,38 142,33 142,44" fill="#10B981"/>
+      `;
+      break;
+
+    case 'mini_band_ext_rot':
+      caption = 'Rotacja zewnętrzna z Mini-Band 4FIZJO: łokcie przyklejone do żeber, rozsuwasz nadgarstki';
+      body = `
+        <circle cx="140" cy="42" r="12" fill="#CBD5E1"/>
+        <line x1="140" y1="56" x2="140" y2="124" stroke="#FB923C" stroke-width="14" stroke-linecap="round"/>
+        <!-- Łokcie przy tułowiu, przedramiona rozsuwane na boki -->
+        <polyline points="122,68 114,94 84,94" fill="none" stroke="#CBD5E1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="158,68 166,94 196,94" fill="none" stroke="#CBD5E1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Czerwony Mini-Band 4FIZJO -->
+        <line x1="84" y1="94" x2="196" y2="94" stroke="#F43F5E" stroke-width="4.5" stroke-dasharray="6 3"/>
+        <polygon points="66,94 78,88 78,100" fill="#FBBF24"/>
+        <polygon points="214,94 202,88 202,100" fill="#FBBF24"/>
+        <text x="140" y="22" text-anchor="middle" fill="#FDA4AF" font-size="10" font-weight="800">ŁOKCIE PRZY ŻEBRACH</text>
+      `;
+      break;
+
+    case 'seated_iyt':
+      caption = 'Unoszenia łopatkowe I-Y-T w siadzie: prosty tułów pochylony 30°, kciuki w górę';
+      body = `
+        <circle cx="140" cy="60" r="11" fill="#CBD5E1"/>
+        <line x1="140" y1="72" x2="140" y2="124" stroke="#FB923C" stroke-width="13" stroke-linecap="round"/>
+        <!-- Litery T, Y i I -->
+        <line x1="72" y1="80" x2="208" y2="80" stroke="#64748B" stroke-width="5" stroke-linecap="round" stroke-dasharray="4 3"/>
+        <line x1="140" y1="78" x2="92" y2="34" stroke="#FBBF24" stroke-width="7" stroke-linecap="round"/>
+        <line x1="140" y1="78" x2="188" y2="34" stroke="#FBBF24" stroke-width="7" stroke-linecap="round"/>
+        <text x="74" y="68" fill="#94A3B8" font-size="11" font-weight="800">T</text>
+        <text x="90" y="26" fill="#FBBF24" font-size="11" font-weight="800">Y</text>
+        <text x="140" y="22" text-anchor="middle" fill="#38BDF8" font-size="11" font-weight="800">I</text>
+      `;
+      break;
+
+    case 'seated_thoracic_ext':
+      caption = 'Wyprost piersiowy na krześle: oparcie pod łopatkami, dłonie za głową, łagodne otwarcie';
+      body = `
+        <polyline points="104,64 104,126 M 104,96 158,96 158,126" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+        <path d="M 118 94 Q 112 72 94 50" fill="none" stroke="#A78BFA" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="86" cy="40" r="10" fill="#CBD5E1"/>
+        <polyline points="108,66 122,42 96,38" fill="none" stroke="#FBBF24" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 74 58 Q 68 38 84 26" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="4 3"/>
+      `;
+      break;
+
+    case 'wall_slides':
+      caption = 'Ślizgi po ścianie z Mini-Band 4FIZJO: przedramiona w górę po ścianie bez unoszenia barków';
+      body = `
+        <line x1="186" y1="16" x2="186" y2="126" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="118" cy="48" r="10" fill="#CBD5E1"/>
+        <line x1="118" y1="58" x2="118" y2="118" stroke="#A78BFA" stroke-width="10" stroke-linecap="round"/>
+        <g class="anim-bob-small">
+          <polyline points="122,72 162,72 180,38" fill="none" stroke="#FBBF24" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="178" cy="44" r="5" fill="#F43F5E"/>
+          <line x1="204" y1="74" x2="204" y2="34" stroke="#10B981" stroke-width="3"/>
+          <polygon points="204,26 198,36 210,36" fill="#10B981"/>
+        </g>
+      `;
+      break;
+
+    case 'wall_angels':
+      caption = 'Aniołki przy ścianie w siadzie: plecy, łokcie i nadgarstki blisko ściany, płynny ślizg W → Y';
+      body = `
+        <rect x="64" y="18" width="152" height="108" rx="8" fill="#1E293B" opacity="0.55" stroke="#334155"/>
+        <circle cx="140" cy="48" r="12" fill="#CBD5E1"/>
+        <line x1="140" y1="62" x2="140" y2="122" stroke="#A78BFA" stroke-width="14" stroke-linecap="round"/>
+        <g class="anim-bob-small">
+          <polyline points="140,74 102,74 96,40" fill="none" stroke="#FBBF24" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="140,74 178,74 184,40" fill="none" stroke="#FBBF24" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <text x="140" y="29" text-anchor="middle" fill="#C4B5FD" font-size="10" font-weight="800">ŚLIZG W ↔ Y PO ŚCIANIE</text>
+      `;
+      break;
+
+    case 'calf_raise':
+      caption = 'Praca łydki / stopy: kontrolowane wspięcie lub docisk przodostopia (Faza 1: WYŁĄCZNIE prawa noga!)';
+      body = `
+        <polyline points="82,58 82,126 M 82,94 140,94 140,126" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="104" cy="42" r="10" fill="#CBD5E1"/>
+        <line x1="104" y1="52" x2="104" y2="90" stroke="#CBD5E1" stroke-width="9" stroke-linecap="round"/>
+        <line x1="104" y1="90" x2="152" y2="90" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>
+        <!-- KB opcjonalnie na kolanie + podnoszona pięta -->
+        <g class="anim-bob-small">
+          <circle cx="148" cy="74" r="10" fill="#FBBF24"/>
+          <line x1="152" y1="90" x2="152" y2="116" stroke="#10B981" stroke-width="8" stroke-linecap="round"/>
+          <line x1="152" y1="116" x2="174" y2="124" stroke="#10B981" stroke-width="7" stroke-linecap="round"/>
+        </g>
+        <line x1="196" y1="118" x2="196" y2="86" stroke="#FBBF24" stroke-width="3"/>
+        <polygon points="196,78 190,88 202,88" fill="#FBBF24"/>
+      `;
+      break;
+
+    case 'kb_hinge':
+      caption = 'Zawias biodrowy / Box Squat: proste plecy, biodra cofane w tył, kolana stabilne';
+      body = `
+        <circle cx="106" cy="46" r="10" fill="#CBD5E1"/>
+        <line x1="112" y1="56" x2="152" y2="84" stroke="#F59E0B" stroke-width="9" stroke-linecap="round"/>
+        <line x1="152" y1="84" x2="136" y2="124" stroke="#10B981" stroke-width="8" stroke-linecap="round"/>
+        <line x1="116" y1="62" x2="116" y2="104" stroke="#CBD5E1" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="116" cy="112" r="9" fill="#FBBF24"/>
+        <path d="M 164 82 L 194 82" stroke="#38BDF8" stroke-width="3" stroke-dasharray="4 3"/>
+        <polygon points="200,82 190,76 190,88" fill="#38BDF8"/>
+        <text x="196" y="70" text-anchor="middle" fill="#38BDF8" font-size="10" font-weight="800">BIODRA W TYŁ</text>
+      `;
+      break;
+
     default:
       caption = 'Kontrolowany ruch z pełnym oddechem i napięciem core';
       body = `
@@ -504,7 +768,11 @@ export function renderExerciseDetailView(container, app) {
   const stat = RPG_STATS[cat.stat] || RPG_STATS.STR;
   const guide = getExerciseGuide(ex);
   const dur = store.estimateExerciseDuration(ex);
-  const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(guide.ytQuery)}`;
+  const ytSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(guide.ytQuery || ex.name)}`;
+  const ytUrl = guide.ytUrl || ytSearchUrl;
+  const resistanceText = ex.recommendedResistance || guide.recommendedResistance || '';
+  const entryCriteria = ex.entryCriteria || guide.entryCriteria || '';
+  const redFlags = ex.redFlags || guide.redFlags || '';
 
   const targetText = ex.type === 'time'
     ? `${ex.defaultSets} serie × ${ex.defaultDurationSec}s${guide.sides === 2 ? ' (obie strony w 1 serii)' : ''}`
@@ -531,12 +799,25 @@ export function renderExerciseDetailView(container, app) {
         ${(ex.equipment || []).map(eq => `<span class="eq-tag">🧰 ${EQUIPMENT[eq] || eq}</span>`).join('')}
       </div>
 
+      ${resistanceText ? `
+        <div class="resistance-callout">
+          <div class="resistance-callout-head">🎯 Zalecany opór / guma / ciężar</div>
+          <div class="resistance-callout-body">${escapeHtml(resistanceText)}</div>
+        </div>
+      ` : ''}
+
       <!-- Czas setu i całego ćwiczenia -->
       <div class="detail-time-box">
         <div class="detail-time-row">
           <span>🎯 Domyślny zakres:</span>
           <strong>${escapeHtml(targetText)}</strong>
         </div>
+        ${ex.defaultHoldSec > 0 ? `
+          <div class="detail-time-row">
+            <span>⏳ Przytrzymanie powtórzenia:</span>
+            <strong>${ex.defaultHoldSec}s napięcia / ${ex.defaultRelaxSec || 2}s luzu</strong>
+          </div>
+        ` : ''}
         <div class="detail-time-row">
           <span>⏱ Czas 1 serii (praca):</span>
           <strong>ok. ${formatMinSec(dur.perSetWorkSec)}</strong>
@@ -552,13 +833,28 @@ export function renderExerciseDetailView(container, app) {
       </div>
     </div>
 
-    <!-- Animowany schemat + przycisk wideo YouTube -->
+    <!-- Animowany schemat + zweryfikowane wideo YouTube -->
     <div class="card">
       <h3>🎬 Podgląd pozycji i wideo</h3>
       ${renderDiagramSvg(guide.diagram)}
       <a href="${ytUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-yt btn-block" style="margin-top:12px">
-        ▶ Obejrzyj wykonanie na YouTube
+        ▶ ${guide.ytUrl ? 'Obejrzyj zweryfikowany film (YouTube)' : 'Obejrzyj wykonanie na YouTube'}
       </a>
+      ${guide.ytTitle ? `
+        <div class="yt-meta-caption">
+          🎥 <strong>${escapeHtml(guide.ytTitle)}</strong>${guide.ytChannel ? ` • ${escapeHtml(guide.ytChannel)}` : ''}
+        </div>
+      ` : ''}
+      ${guide.ytUrl2 ? `
+        <a href="${guide.ytUrl2}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm btn-block" style="margin-top:8px">
+          ▶ Film uzupełniający: ${escapeHtml(guide.ytTitle2 || 'YouTube')}
+        </a>
+      ` : ''}
+      ${guide.ytUrl ? `
+        <a href="${ytSearchUrl}" target="_blank" rel="noopener noreferrer" class="yt-fallback-link">
+          🔍 Szukaj innych filmów na YouTube
+        </a>
+      ` : ''}
     </div>
 
     <!-- Bezpieczeństwo Achillesa / Buta -->
@@ -566,6 +862,20 @@ export function renderExerciseDetailView(container, app) {
       <h3>🛡️ Bezpieczeństwo (But orto / Achilles)</h3>
       <p class="detail-body-text" style="margin-top:8px">${escapeHtml(ex.safetyNote)}</p>
     </div>
+
+    ${entryCriteria ? `
+      <div class="card detail-criteria-card">
+        <h3>🟢 Kiedy wolno włączyć (Faza ${ex.phase})</h3>
+        <p class="detail-body-text" style="margin-top:8px">${escapeHtml(entryCriteria)}</p>
+      </div>
+    ` : ''}
+
+    ${redFlags ? `
+      <div class="card detail-redflags-card">
+        <h3>🔴 Czerwone flagi — kiedy natychmiast przerwać</h3>
+        <p class="detail-body-text" style="margin-top:8px">${escapeHtml(redFlags)}</p>
+      </div>
+    ` : ''}
 
     <!-- Instrukcja krok po kroku -->
     <div class="card">
@@ -595,6 +905,29 @@ export function renderExerciseDetailView(container, app) {
         </div>
       </div>
     </div>
+
+    ${guide.variants && (guide.variants.easier || guide.variants.harder) ? `
+      <div class="card">
+        <h3>🎚️ Warianty trudności</h3>
+        ${guide.variants.easier ? `
+          <div class="variant-row variant-easy">
+            <strong>🟢 Łatwiejszy:</strong> ${escapeHtml(guide.variants.easier)}
+          </div>
+        ` : ''}
+        ${guide.variants.harder ? `
+          <div class="variant-row variant-hard">
+            <strong>🔥 Trudniejszy / Progresja:</strong> ${escapeHtml(guide.variants.harder)}
+          </div>
+        ` : ''}
+      </div>
+    ` : ''}
+
+    ${guide.whyForProfile ? `
+      <div class="card detail-why-card">
+        <h3>💡 Dlaczego to ćwiczenie jest dla Ciebie</h3>
+        <p class="detail-body-text" style="margin-top:8px">${escapeHtml(guide.whyForProfile)}</p>
+      </div>
+    ` : ''}
 
     <button class="btn btn-primary btn-lg btn-block" data-action="back">← ${escapeHtml(backLabel || 'Wróć do treningu')}</button>
   `;

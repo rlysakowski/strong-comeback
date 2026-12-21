@@ -13,14 +13,16 @@ export function renderLibraryView(container, app) {
   const all = store.getExercises();
   const activeCount = all.filter(e => e.active).length;
   const f = app.uiState.libraryFilter;
+  if (!f.equipment) f.equipment = 'all';
 
   const filtered = all.filter(ex => {
     if (f.status === 'active' && !ex.active) return false;
     if (f.status === 'inactive' && ex.active) return false;
     if (f.phase !== 'all' && ex.phase !== Number(f.phase)) return false;
     if (f.category !== 'all' && ex.category !== f.category) return false;
+    if (f.equipment !== 'all' && !(ex.equipment || []).includes(f.equipment)) return false;
     if (f.query) {
-      const hay = normalizePl(`${ex.name} ${ex.aliases || ''} ${ex.safetyNote || ''} ${ex.instructions || ''}`);
+      const hay = normalizePl(`${ex.name} ${ex.aliases || ''} ${ex.recommendedResistance || ''} ${ex.safetyNote || ''} ${ex.instructions || ''}`);
       if (!hay.includes(normalizePl(f.query))) return false;
     }
     return true;
@@ -59,6 +61,19 @@ export function renderLibraryView(container, app) {
         <button class="filter-chip ${f.category === 'all' ? 'active' : ''}" data-filter-cat="all">Wszystkie partie</button>
         ${Object.values(CATEGORIES).map(c => `
           <button class="filter-chip ${f.category === c.id ? 'active' : ''}" data-filter-cat="${c.id}">${c.short}</button>
+        `).join('')}
+      </div>
+
+      <div class="filter-scroll" style="margin-top:8px">
+        <button class="filter-chip ${f.equipment === 'all' ? 'active' : ''}" data-filter-eq="all">Każdy sprzęt</button>
+        ${[
+          ['mini_band', '4FIZJO Mini'],
+          ['power_band', 'KUDDA 208'],
+          ['kb', 'Kettlebell'],
+          ['chair', 'Krzesło'],
+          ['mat', 'Karimata']
+        ].map(([k, lbl]) => `
+          <button class="filter-chip ${f.equipment === k ? 'active' : ''}" data-filter-eq="${k}">${lbl}</button>
         `).join('')}
       </div>
     </div>
@@ -114,6 +129,7 @@ export function renderLibraryView(container, app) {
             </div>
 
             <div class="lib-safety-mini">🛡️ ${escapeHtml(ex.safetyNote)}</div>
+            ${ex.recommendedResistance ? `<div class="ex-resist-mini" style="margin-top:6px">🎯 ${escapeHtml(ex.recommendedResistance)}</div>` : ''}
 
             <div class="lib-card-foot">
               <div class="eq-tags">
@@ -153,6 +169,9 @@ export function renderLibraryView(container, app) {
   });
   container.querySelectorAll('[data-filter-cat]').forEach(b => {
     b.addEventListener('click', () => { app.uiState.libraryFilter.category = b.dataset.filterCat; app.render(); });
+  });
+  container.querySelectorAll('[data-filter-eq]').forEach(b => {
+    b.addEventListener('click', () => { app.uiState.libraryFilter.equipment = b.dataset.filterEq; app.render(); });
   });
 
   container.onchange = e => {

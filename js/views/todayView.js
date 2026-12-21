@@ -8,7 +8,7 @@ import {
   KB_WEIGHT_OPTIONS,
   normalizePl
 } from '../store.js';
-import { CATEGORIES, DAY_NAMES } from '../data/exercises.js';
+import { CATEGORIES, DAY_NAMES, LOCATIONS } from '../data/exercises.js';
 import { RPG_STATS } from '../data/rpg.js';
 import { sound } from '../audio.js';
 
@@ -138,6 +138,11 @@ export function renderTodayView(container, app) {
   const wl = store.calculateWorkloadForExerciseList(workloadItems);
   const doneSetsCount = session.items.reduce((acc, it) => acc + it.sets.filter(s => s.done).length, 0);
   const progressPct = wl.totalSets > 0 ? Math.round((doneSetsCount / wl.totalSets) * 100) : 0;
+  const loc = LOCATIONS[session.location] || LOCATIONS.salon;
+  const existingSessionIds = new Set(session.items.map(i => i.exerciseId));
+  const availBonusCount = (session.bonusExercises || [])
+    .filter(id => !existingSessionIds.has(id) && store.getExercise(id)?.active)
+    .length;
 
   // Karta Workloadu Dnia
   html += `
@@ -148,6 +153,11 @@ export function renderTodayView(container, app) {
           <h2 class="day-title">${escapeHtml(session.title)}</h2>
         </div>
         <button class="btn btn-ghost btn-sm" data-action="pick-day-plan">Zmień dzień</button>
+      </div>
+
+      <div class="location-banner loc-${loc.id}">
+        <div class="loc-banner-title">${loc.icon} Miejsce: <strong>${loc.name}</strong></div>
+        <div class="loc-banner-hint">${escapeHtml(loc.hint)}</div>
       </div>
 
       <div class="workload-badge-row">
@@ -246,14 +256,16 @@ export function renderTodayView(container, app) {
           <div class="ex-run-head">
             <div class="ex-run-title-block">
               <div class="ex-meta-tags">
-                ${isWarmup ? '<span class="tag-warmup">🔥 Rozgrzewka</span>' : ''}
-                ${isCooldown ? '<span class="tag-cooldown">🌿 Wyciszenie</span>' : ''}
+                ${item.isBonus ? '<span class="tag-bonus">⭐ Bonus +25 XP</span>' : ''}
+                ${isWarmup && !item.isBonus ? '<span class="tag-warmup">🔥 Rozgrzewka</span>' : ''}
+                ${isCooldown && !item.isBonus ? '<span class="tag-cooldown">🌿 Wyciszenie</span>' : ''}
                 <span class="tag-stat" style="color:${stat.color}">${stat.icon} ${stat.id}</span>
                 <span class="tag-cat">${cat.short}</span>
                 <span class="tag-idx">#${idx + 1} • ~${durMin} min</span>
               </div>
               <h3 class="ex-run-name ex-name-link" data-action="open-guide" data-ex-id="${ex.id}">${escapeHtml(ex.name)}</h3>
               <div class="ex-last-perf">${escapeHtml(formatLastPerf(lastPerf))}</div>
+              ${ex.recommendedResistance ? `<div class="ex-resist-mini">🎯 ${escapeHtml(ex.recommendedResistance)}</div>` : ''}
             </div>
             <div class="ex-run-head-actions">
               <button class="btn-guide-pill" data-action="open-guide" data-ex-id="${ex.id}" title="Otwórz pełny opis i film">📖 Opis</button>
@@ -434,10 +446,12 @@ export function renderTodayView(container, app) {
     });
     html += `</div>`;
 
-    // 7. Przyciski dolne (Dodaj ćwiczenie + Zakończ trening)
+    // 7. Przyciski dolne (Dodaj ćwiczenia z kontrolowanej puli + Zakończ trening)
     html += `
       <div class="today-bottom-actions">
-        <button class="btn btn-secondary btn-block" data-action="add-today-exercise">➕ Dodaj aktywne ćwiczenie na dziś</button>
+        <button class="btn btn-secondary btn-block" data-action="add-today-exercise">
+          ➕ Dodaj ćwiczenia${availBonusCount > 0 ? ` (${availBonusCount} polecane na dziś • +25 XP)` : ''}
+        </button>
         <button class="btn btn-primary btn-lg btn-block" data-action="finish-workout" ${doneSetsCount === 0 ? 'disabled' : ''}>
           ⚔️ Zakończ trening (${doneSetsCount}/${wl.totalSets} serii)
         </button>
@@ -735,21 +749,49 @@ function openEditRestModal(app, ex, currentRestSec) {
   });
 }
 
-// Modal: dodaj aktywne ćwiczenie na dziś (pogrupowane wg partii + wyszukiwanie bez polskich znaków!)
+// Modal: kontrolowana pula ćwiczeń bonusowych dopasowana do dzisiejszego miejsca (Gabinet / Salon) + opcjonalnie pełna baza
 function openAddExerciseToTodayModal(app, session) {
   const existingIds = new Set((session?.items || []).map(i => i.exerciseId));
-  const activeList = store.getActiveExercises().filter(e => !existingIds.has(e.id));
+  const loc = LOCATIONS[session?.location] || LOCATIONS.salon;
+  const bonusIds = (session?.bonusExercises || []).filter(id => !existingIds.has(id));
+  const bonusList = bonusIds
+    .map(id => store.getExercise(id))
+    .filter(ex => ex && ex.active);
+  const bonusSet = new Set(bonusList.map(e => e.id));
+
+  const otherActive = store.getActiveExercises().filter(e => !existingIds.has(e.id) && !bonusSet.has(e.id));
   const catOrder = ['upper_push', 'upper_pull', 'core', 'rehab_leg', 'mobility'];
 
-  const groupedHtml = catOrder.map(catId => {
-    const items = activeList.filter(e => e.category === catId);
+  const renderBonusCards = bonusList.map(ex => {
+    const cat = CATEGORIES[ex.category] || CATEGORIES.core;
+    const dur = store.estimateExerciseDuration(ex);
+    const durMin = Math.max(1, Math.round(dur.totalSec / 60));
+    return `
+      <button type="button" class="picker-item picker-bonus-item" data-pick-ex="${ex.id}" data-is-bonus="1">
+        <div style="flex:1; min-width:0">
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:3px">
+            <span class="tag-bonus">⭐ Bonus +25 XP</span>
+            <span class="tag-cat" style="color:${cat.color}">${cat.short}</span>
+            <span class="tag-idx">+~${durMin} min</span>
+          </div>
+          <div class="picker-name">${escapeHtml(ex.name)}</div>
+          <div class="picker-sub">${ex.defaultSets} ser.${ex.type === 'weight_reps' ? ` • ${ex.defaultWeightKg}kg` : ''} • przerwa ${ex.defaultRestSec}s</div>
+          ${ex.recommendedResistance ? `<div class="picker-resist">🎯 ${escapeHtml(ex.recommendedResistance)}</div>` : ''}
+        </div>
+        <span class="picker-plus">+</span>
+      </button>
+    `;
+  }).join('');
+
+  const groupedOtherHtml = catOrder.map(catId => {
+    const items = otherActive.filter(e => e.category === catId);
     if (items.length === 0) return '';
     const cat = CATEGORIES[catId];
     return `
       <div class="picker-group" data-group="${catId}">
         <div class="picker-group-head" style="color:${cat.color}">${cat.label} (${items.length})</div>
         ${items.map(ex => `
-          <button type="button" class="picker-item" data-pick-ex="${ex.id}" data-search="${escapeHtml(normalizePl(ex.name + ' ' + (ex.aliases || '') + ' ' + cat.label))}">
+          <button type="button" class="picker-item" data-pick-ex="${ex.id}" data-is-bonus="0" data-search="${escapeHtml(normalizePl(ex.name + ' ' + (ex.aliases || '') + ' ' + cat.label))}">
             <div>
               <div class="picker-name">${escapeHtml(ex.name)}</div>
               <div class="picker-sub">${ex.defaultSets} ser.${ex.type === 'weight_reps' ? ` • ${ex.defaultWeightKg}kg` : ''} • przerwa ${ex.defaultRestSec}s</div>
@@ -762,33 +804,65 @@ function openAddExerciseToTodayModal(app, session) {
   }).join('');
 
   app.openModal({
-    title: 'Dodaj ćwiczenie na dziś',
+    title: `➕ Dodaj ćwiczenia — ${loc.icon} ${loc.name}`,
     bodyHtml: `
-      <p class="muted" style="margin-bottom:10px">Wpisz np. <strong>kobra</strong>, <strong>sfinks</strong>, <strong>pompki</strong>, <strong>deska</strong>, <strong>kettle</strong> lub wybierz z kategorii poniżej:</p>
-      <input type="search" id="todayExSearch" class="text-input" placeholder="Szukaj ćwiczenia..." style="margin-bottom:12px" />
-      <div class="picker-list" id="todayExPickerList">
-        ${activeList.length === 0 ? '<p class="muted">Wszystkie aktywne ćwiczenia są już na dzisiejszej liście.</p>' : groupedHtml}
+      <div class="bonus-intro-box">
+        <strong>Masz dziś więcej czasu i energii?</strong> Poniżej masz <strong>kontrolowaną pulę</strong> dopasowaną do pokoju <strong>${loc.name}</strong> (bez noszenia sprzętu!). Za każdy ukończony bonus wpada <strong>+25 XP (WIL)</strong>, a po treningu widzę, co wykorzystałeś, żeby dopasować kolejny dzień.
       </div>
+
+      <div class="picker-list" style="margin-top:10px">
+        ${bonusList.length > 0
+          ? renderBonusCards
+          : '<p class="muted" style="text-align:center; padding:10px 0">Wszystkie zaplanowane bonusy na dziś zostały już dodane! 🔥</p>'}
+      </div>
+
+      ${otherActive.length > 0 ? `
+        <div style="margin-top:14px; border-top:1px solid var(--border); padding-top:12px">
+          <button type="button" class="btn btn-ghost btn-sm btn-block" id="btnToggleAllActive">
+            🔍 Inne ćwiczenie z pełnej bazy (${otherActive.length})
+          </button>
+          <div id="allActiveWrap" style="display:none; margin-top:10px">
+            <input type="search" id="todayExSearch" class="text-input" placeholder="Szukaj np. kobra, sfinks, pompki..." style="margin-bottom:10px" />
+            <div class="picker-list" id="todayExPickerList">${groupedOtherHtml}</div>
+          </div>
+        </div>
+      ` : ''}
     `,
     onBind(modalEl, close) {
-      const search = modalEl.querySelector('#todayExSearch');
-      search.addEventListener('input', () => {
-        const q = normalizePl(search.value);
-        modalEl.querySelectorAll('.picker-group').forEach(grp => {
-          let vis = 0;
-          grp.querySelectorAll('.picker-item').forEach(item => {
-            const match = !q || item.dataset.search.includes(q);
-            item.style.display = match ? '' : 'none';
-            if (match) vis++;
-          });
-          grp.style.display = vis > 0 ? '' : 'none';
+      const toggleBtn = modalEl.querySelector('#btnToggleAllActive');
+      const allWrap = modalEl.querySelector('#allActiveWrap');
+      if (toggleBtn && allWrap) {
+        toggleBtn.addEventListener('click', () => {
+          const open = allWrap.style.display !== 'none';
+          allWrap.style.display = open ? 'none' : 'block';
+          toggleBtn.textContent = open
+            ? `🔍 Inne ćwiczenie z pełnej bazy (${otherActive.length})`
+            : '▲ Ukryj pełną bazę';
         });
-      });
+      }
+
+      const search = modalEl.querySelector('#todayExSearch');
+      if (search) {
+        search.addEventListener('input', () => {
+          const q = normalizePl(search.value);
+          modalEl.querySelectorAll('.picker-group').forEach(grp => {
+            let vis = 0;
+            grp.querySelectorAll('.picker-item').forEach(item => {
+              const match = !q || item.dataset.search.includes(q);
+              item.style.display = match ? '' : 'none';
+              if (match) vis++;
+            });
+            grp.style.display = vis > 0 ? '' : 'none';
+          });
+        });
+      }
+
       modalEl.querySelectorAll('[data-pick-ex]').forEach(btn => {
         btn.addEventListener('click', () => {
-          store.addExerciseToTodaySession(btn.dataset.pickEx);
+          const isBonus = btn.dataset.isBonus === '1';
+          store.addExerciseToTodaySession(btn.dataset.pickEx, { isBonus });
           close();
-          app.toast('Dodano ćwiczenie na dziś!');
+          app.toast(isBonus ? '⭐ Dodano bonusowe ćwiczenie (+25 XP po wykonaniu)!' : 'Dodano ćwiczenie na dziś!');
         });
       });
     }
@@ -800,16 +874,18 @@ function openPickDayPlanModal(app) {
   app.openModal({
     title: 'Wczytaj plan innego dnia',
     bodyHtml: `
-      <p class="muted" style="margin-bottom:12px">Opuściłeś wcześniejszy dzień lub chcesz dziś zrobić inny zestaw? Wybierz dzień z planu tygodniowego:</p>
+      <p class="muted" style="margin-bottom:12px">Wybierz dzień z planu tygodniowego (z oznaczeniem miejsca: <strong>🖥️ Gabinet</strong> = KB, <strong>🛋️ Salon</strong> = krzesła + gumy):</p>
       <div class="picker-list">
         ${DAY_NAMES.map(d => {
           const plan = store.getDayPlan(d.id);
           const wl = store.calculateDayWorkload(d.id);
+          const loc = LOCATIONS[plan.location] || LOCATIONS.salon;
           return `
             <button type="button" class="picker-item" data-load-day="${d.id}">
               <div>
-                <div class="picker-name">${d.full}: ${escapeHtml(plan.title)}</div>
-                <div class="picker-sub">${wl.exerciseCount} ćw. • ${wl.totalSets} serii • ~${wl.estimatedMinutes} min • +${wl.estimatedXp} XP</div>
+                <div class="picker-name">${d.full} <span class="loc-mini-pill loc-${loc.id}">${loc.icon} ${loc.name}</span></div>
+                <div class="picker-sub">${escapeHtml(plan.title)}</div>
+                <div class="picker-sub">${wl.exerciseCount} ćw. • ${wl.totalSets} serii • ~${wl.estimatedMinutes} min • +${(plan.bonusExercises || []).length} bonusy</div>
               </div>
               <span class="picker-plus">→</span>
             </button>
@@ -1061,6 +1137,7 @@ function showVictoryModal(app, result) {
       <div class="victory-box">
         <div class="victory-xp">+${log.xpEarned} XP</div>
         ${log.willpowerBonus > 0 ? `<div class="willpower-pill">🔥 Zwycięstwo Woli: +${log.willpowerBonus} XP Dyscypliny za przełamanie oporu!</div>` : ''}
+        ${log.bonusCount > 0 ? `<div class="bonus-victory-pill">⭐ Bonusy nadprogramowe (${log.bonusCount}): +${log.bonusXp || log.bonusCount * 25} XP WIL!</div>` : ''}
         ${leveledUp ? `
           <div class="levelup-banner">
             <div class="lvl-big">POZIOM ${newLevel}</div>

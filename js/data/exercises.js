@@ -19,11 +19,30 @@ export const PHASES = {
 };
 
 export const EQUIPMENT = {
-  mat:   'Karimata',
-  kb:    'Kettlebell (8–20 kg)',
-  band:  'Gumy oporowe',
-  chair: 'Krzesło / Kanapa',
-  none:  'Masa ciała'
+  mat:        'Karimata',
+  kb:         'Kettlebell (8–20 kg)',
+  mini_band:  'Mini Band 4FIZJO (60 cm)',
+  power_band: 'Power Band KUDDA (208 cm)',
+  band:       'Gumy oporowe',
+  chair:      'Krzesło / Kanapa',
+  none:       'Masa ciała'
+};
+
+export const LOCATIONS = {
+  gabinet: {
+    id: 'gabinet',
+    icon: '🖥️',
+    name: 'Gabinet',
+    short: '🖥️ Gabinet (KB)',
+    hint: 'Kettlebell 8–20 kg + taboret + karimata + gumy (bez ćwiczeń z oparciem krzesła)'
+  },
+  salon: {
+    id: 'salon',
+    icon: '🛋️',
+    name: 'Salon',
+    short: '🛋️ Salon (Gumy/Krzesło)',
+    hint: 'Stabilne krzesła + kanapa + gumy 4FIZJO/KUDDA + karimata (bez Kettlebella!)'
+  }
 };
 
 export const DEFAULT_EXERCISES = [
@@ -811,6 +830,933 @@ export const DEFAULT_EXERCISES = [
     unitNote: 'sek.',
     safetyNote: 'Faza 4 — pełne obciążenie chodu + chwyt + stabilizacja core.',
     instructions: 'Chwyć ciężki KB w jedną lub obie ręce, wyprostowana sylwetka, barki ściągnięte, stabilny marsz.'
+  },
+  // =========================================================================
+  // KOMPLEMENTARNA BAZA v2.1 (4FIZJO Mini Band + KUDDA Power Band + Cross-Ed + Faza 2)
+  // =========================================================================
+  {
+    "id": "ex-c1-leg-hooklying-band-abd",
+    "name": "Odwodzenie Kolan Leżąc z Mini-Bandem (Hooklying Banded Hip Abduction)",
+    "aliases": "odwodzenie kolan lezac mini band posladki posladkowy sredni hooklying hip abduction guma nad kolanami",
+    "category": "rehab_leg",
+    "phase": 1,
+    "active": true,
+    "equipment": [
+      "mat",
+      "mini_band"
+    ],
+    "recommendedResistance": "4FIZJO Mini Power Band: start niebieska (3–5 kg) lub żółta (5–10 kg), progresja zielona (10–15 kg) — założona ZAWSZE nad kolanami",
+    "type": "reps",
+    "bilateralReps": false,
+    "defaultSets": 3,
+    "defaultReps": 15,
+    "defaultHoldSec": 2,
+    "defaultRelaxSec": 2,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 45,
+    "unitNote": "powt.",
+    "safetyNote": "100% BEZPIECZNE W BUCIE. Guma 4FIZJO znajduje się WYŁĄCZNIE nad kolanami (na dolnej części ud) — ZERO kontaktu z łydką, piętą i ścięgnem Achillesa. Pod lewą łydkę/goleń podłóż niską, miękką poduszkę lub pozwól sztywnej podeszwie buta spoczywać luźno bez dociskania stopy w matę.",
+    "instructions": "Leżąc na plecach z ugiętymi kolanami i mini-bandem nad kolanami, utrzymuj neutralny kręgosłup i powoli rozsuwaj oba kolana na boki przeciw oporowi gumy. Zatrzymaj napięcie na 2 sekundy i spokojnie wróć do pozycji wyjściowej."
+  },
+  {
+    "id": "ex-c1-leg-seated-hip-flex",
+    "name": "Marsz Biodrowy w Siadzie z Mini-Bandem (Seated Banded Hip Flexion — Lewa)",
+    "aliases": "marsz biodrowy zginacze biodra biodrowo ledzwiowy psoas march seated hip flexion mini band lewa noga",
+    "category": "rehab_leg",
+    "phase": 1,
+    "active": true,
+    "equipment": [
+      "chair",
+      "mini_band"
+    ],
+    "recommendedResistance": "4FIZJO Mini Power Band: start bez gumy (sam ciężar buta ok. 1–1,5 kg) lub czerwona (1–3 kg), progresja niebieska (3–5 kg) — założona ZAWSZE nad kolanami",
+    "type": "reps",
+    "bilateralReps": false,
+    "defaultSets": 3,
+    "defaultReps": 12,
+    "defaultHoldSec": 2,
+    "defaultRelaxSec": 2,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 60,
+    "unitNote": "powt. (lewa)",
+    "safetyNote": "BEZPIECZNE W BUCIE. Guma 4FIZJO idzie WYŁĄCZNIE nad kolana (na dolne uda) — NIGDY na stopy! Prawa (zdrowa) stopa stoi stabilnie na podłodze jako kotwica, a pracujesz lewym biodrem. Nie używaj lewej stopy jako kotwicy do unoszenia prawej nogi i nie stawiaj gwałtownie buta na podłodze przy opuszczaniu.",
+    "instructions": "Usiądź prosto na stabilnym krześle z mini-bandem założonym nad kolanami. Prawą stopę dociśnij stabilnie do podłogi, napnij brzuch i powoli unieś lewe kolano pionowo w górę przeciw oporowi gumy. Zatrzymaj na 2 sekundy i bardzo powoli opuść bez uderzania butem o podłogę."
+  },
+  {
+    "id": "ex-c1-leg-side-hip-add",
+    "name": "Unoszenie Dolnej Nogi na Boku (Przywodziciele — Side-Lying Hip Adduction)",
+    "aliases": "przywodziciele wewnetrzna strona uda side lying hip adduction unoszenie dolnej nogi na boku",
+    "category": "rehab_leg",
+    "phase": 1,
+    "active": true,
+    "equipment": [
+      "mat"
+    ],
+    "recommendedResistance": "Masa ciała + naturalny ciężar buta ortopedycznego (przy 191 cm długa dźwignia zapewnia solidny opór; opcjonalnie 4FIZJO czerwona 1–3 kg nad kolanami)",
+    "type": "reps",
+    "bilateralReps": true,
+    "defaultSets": 3,
+    "defaultReps": 12,
+    "defaultHoldSec": 2,
+    "defaultRelaxSec": 2,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 45,
+    "unitNote": "powt. / str.",
+    "safetyNote": "BEZPIECZNE W BUCIE. Gdy ćwiczysz LEWĄ nogę (leżąc na lewym boku), zdrową prawą stopę postaw płasko na macie przed lewym kolanem. Gdy ćwiczysz PRAWĄ nogę (leżąc na prawym boku), oprzyj lewą nogę w bucie miękko na grubej poduszce przed sobą — NIGDY nie przenoś ciężaru na lewą stopę!",
+    "instructions": "Połóż się na boku z dolną nogą całkowicie prostą, a górną nogą ugiętą i przełożoną do przodu (na macie dla prawej lub na grubej poduszce dla lewej w bucie). Powoli unoś prostą dolną nogę w górę pracując wewnętrzną stroną uda, zatrzymaj 2 s i opuść. Wykonaj obie strony."
+  },
+  {
+    "id": "ex-c1-leg-quadruped-fire-hydrant",
+    "name": "Odwodzenie Biodra w Klęku Podpartym z Poduszką (Quadruped Fire Hydrant — Lewa)",
+    "aliases": "fire hydrant hydrant odwodzenie biodra w kleku podpartym posladek mini band stabilizacja miednicy",
+    "category": "rehab_leg",
+    "phase": 1,
+    "active": true,
+    "equipment": [
+      "mat",
+      "mini_band"
+    ],
+    "recommendedResistance": "Start bez gumy (sam ciężar buta), progresja 4FIZJO Mini Power Band czerwona (1–3 kg) lub niebieska (3–5 kg) założona ZAWSZE nad kolanami",
+    "type": "reps",
+    "bilateralReps": false,
+    "defaultSets": 3,
+    "defaultReps": 10,
+    "defaultHoldSec": 2,
+    "defaultRelaxSec": 2,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 60,
+    "unitNote": "powt. (lewa)",
+    "safetyNote": "KLUCZOWE ZABEZPIECZENIE BUTA: Podłóż grubą poduszkę / zwinięty koc pod lewe kolano i górną część goleni, aby lewy but wisiał całkowicie swobodnie i NIGDY nie naciskał palcami ani podeszwą o podłogę. Guma WYŁĄCZNIE nad kolanami. Kolano pozostaje nieruchome w kącie ok. 90° (brak aktywnego zginania kolana pod oporem chroni brzuchaty łydki i Achillesa!).",
+    "instructions": "W klęku podpartym (z grubą poduszką pod lewym kolanem/golenią i opcjonalnym mini-bandem nad kolanami) usztywnij brzuch i bez skręcania lędźwi unieś ugięte lewe kolano bokiem w górę. Zatrzymaj 2 s i powoli wróć. Z filmu instruktażowego wykonuj wyłącznie ćwiczenie nr 7 (Quadruped Fire Hydrant) z poduszką pod golenią."
+  },
+  {
+    "id": "ex-c1-leg-cross-seated-kb-calf",
+    "name": "Wspięcia Łydki Prawej Nogi Siedząc z KB (Cross-Education Soleus)",
+    "aliases": "cross education wspiecia lydki siedzac kettlebell prawa noga plaszczkowaty soleus seated calf raise",
+    "category": "rehab_leg",
+    "phase": 1,
+    "active": true,
+    "equipment": [
+      "chair",
+      "kb"
+    ],
+    "recommendedResistance": "Kettlebell regulowany na prawym kolanie (przez złożony ręcznik): start 8–12 kg, progresja 16–20 kg (ciężka praca na zdrowej nodze maksymalizuje efekt cross-education!)",
+    "type": "weight_reps",
+    "bilateralReps": false,
+    "defaultSets": 3,
+    "defaultReps": 15,
+    "defaultHoldSec": 2,
+    "defaultRelaxSec": 3,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 12,
+    "defaultRestSec": 60,
+    "unitNote": "powt. (prawa)",
+    "safetyNote": "WYŁĄCZNIE PRAWA (ZDROWA) NOGA! Lewa noga w bucie spoczywa zupełnie luźno z boku lub na niskim podnóżku (ZERO ciężaru i ZERO ruchu w lewej stopie!). Wykonywanie na siedząco eliminuje ryzyko utraty równowagi. Pięta prawej nogi wraca na płaską podłogę (nie musisz używać podwyższenia).",
+    "instructions": "Usiądź prosto na stabilnym krześle, połóż złożony ręcznik i kettlebell na prawym (zdrowym) kolanie, przytrzymując uchwyt dłońmi. Wykonuj wolne, pełne wspięcia na palce prawej stopy (2 s w górę, 2 s pauza u góry, 3 s powolne opuszczanie). Lewa noga pozostaje całkowicie rozluźniona."
+  },
+  {
+    "id": "ex-c1-leg-cross-band-calf-press",
+    "name": "Wyciskanie Gumy KUDDA Prawą Stopą (Cross-Education Brzuchaty Łydki)",
+    "aliases": "cross education guma kudda prawa stopa lydka brzuchaty gastrocnemius plantarflexion wyciskanie gazu",
+    "category": "rehab_leg",
+    "phase": 1,
+    "active": true,
+    "equipment": [
+      "mat",
+      "power_band"
+    ],
+    "recommendedResistance": "KUDDA Power Band 208 cm: start czerwona (5–15 kg, ~10 kg), progresja czarna (10–25 kg, ~20 kg) lub fioletowa (15–40 kg, ~27 kg) — WYŁĄCZNIE na prawej (zdrowej) stopie!",
+    "type": "reps",
+    "bilateralReps": false,
+    "defaultSets": 3,
+    "defaultReps": 15,
+    "defaultHoldSec": 2,
+    "defaultRelaxSec": 3,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 60,
+    "unitNote": "powt. (prawa)",
+    "safetyNote": "KRYTYCZNA ZASADA FAZY 1: Gumę KUDDA zakładaj WYŁĄCZNIE na PRAWĄ (zdrową) stopę! NIGDY nie zakładaj gumy na lewą stopę w Fazie 1. Lewa noga w bucie leży całkowicie nieruchomo i swobodnie obok. Ćwiczenie na macie ma ZERO ryzyka upadku!",
+    "instructions": "Usiądź na karimacie z wyprostowaną prawą nogą (oprzyj plecy o ścianę lub kanapę dla ochrony lędźwi przy 191 cm). Załóż pętlę KUDDA na przodostopie PRAWEJ stopy (w bucie sportowym lub boso, pewnie zabezpieczoną przed zsunięciem), chwyć drugi koniec oburącz i mocno wciskaj stopę jak pedał gazu (2 s spięcia, 3 s powolnego powrotu)."
+  },
+  {
+    "id": "ex-c1-leg-cross-band-ham-curl",
+    "name": "Uginanie Dwugłowego Prawej Nogi z Gumą KUDDA w Siadzie (Cross-Education Hamstring Curl)",
+    "aliases": "cross education dwuglowy uda hamstring curl uginanie kolana siedzac guma kudda prawa noga",
+    "category": "rehab_leg",
+    "phase": 1,
+    "active": true,
+    "equipment": [
+      "chair",
+      "power_band"
+    ],
+    "recommendedResistance": "KUDDA Power Band 208 cm: start żółta (2–10 kg, ~4 kg) lub czerwona (5–15 kg, ~10 kg), progresja czarna (10–25 kg, ~20 kg) — WYŁĄCZNIE na prawej (zdrowej) nodze!",
+    "type": "reps",
+    "bilateralReps": false,
+    "defaultSets": 3,
+    "defaultReps": 12,
+    "defaultHoldSec": 2,
+    "defaultRelaxSec": 3,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 60,
+    "unitNote": "powt. (prawa)",
+    "safetyNote": "WYŁĄCZNIE PRAWA (ZDROWA) NOGA! W Fazie 1 (szczególnie przy wcześniejszym podejrzeniu ponownego naderwania Achillesa!) NIE wykonujemy uginania kolana z oporem gumy na lewej nodze — aktywne uginanie kolana pod obciążeniem napina mięsień brzuchaty łydki i ciągnie za ścięgno! Trening zdrowej prawej nogi bezpiecznie chroni tylną taśmę lewego uda przez efekt cross-education.",
+    "instructions": "Zaczep gumę KUDDA o stabilny punkt nisko przed sobą (ciężka noga stołu / kotwica drzwiowa). Usiądź prosto na krześle, przełóż pętlę za PRAWĄ kostkę i uginaj prawe kolano pod krzesło przeciw oporowi gumy (2 s spięcia, 3 s powolnego wyprostu). Lewa noga w bucie odpoczywa obok bez napięcia."
+  },
+  {
+    "id": "ex-c1-leg-cross-sit-to-stand",
+    "name": "Wstawanie z Krzesła na Prawej Nodze z Asekuracją (Cross-Education Sit-to-Stand)",
+    "aliases": "cross education wstawanie z krzesla przysiad jednonoz prawa noga single leg sit to stand squat",
+    "category": "rehab_leg",
+    "phase": 1,
+    "active": false,
+    "equipment": [
+      "chair"
+    ],
+    "recommendedResistance": "Masa ciała (start z wyższego siedziska/poduszki i lekką asekuracją ręki); progresja bez asekuracji lub z Kettlebellem 8 kg przy klatce",
+    "type": "reps",
+    "bilateralReps": false,
+    "defaultSets": 3,
+    "defaultReps": 8,
+    "defaultHoldSec": 1,
+    "defaultRelaxSec": 3,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 75,
+    "unitNote": "powt. (prawa)",
+    "safetyNote": "BEZWZGLĘDNY PRIORYTET RÓWNOWAGI! 1) Dosuń stabilne krzesło oparciem do ściany (nie może się odsunąć!). 2) Obok (w zasięgu ręki) ustaw stabilny stół, blat lub ścianę do lekkiej asekuracji dłonią! 3) LEWA noga w bucie pozostaje cały czas wysunięta przed siebie w powietrzu — w razie utraty równowagi USIĄDŹ z powrotem na krzesło lub podeprzyj się ręką, NIGDY nie ratuj się nagłym postawieniem lewej stopy na podłodze! Jeśli czujesz niepewność — zamień na wariant łatwiejszy z wyższą poduszką lub pomiń.",
+    "instructions": "Usiądź na przedniej krawędzi stabilnego krzesła dosuniętego do ściany (z blatem lub ścianą pod ręką do asekuracji). Prawą stopę postaw pewnie na podłodze, lewą nogę w bucie unieś przed siebie. Pochyl lekko tułów w przód, wstań płynnie wyłącznie z prawej nogi i przez 3 sekundy kontrolowanie usiądź z powrotem."
+  },
+  {
+    "id": "ex-c1-mcgill-curlup",
+    "name": "Brzuszek McGilla (McGill Curl-Up)",
+    "aliases": "mcgill curl up brzuszek mcgilla big 3 core brzuch stabilizacja ledzwia",
+    "category": "core",
+    "phase": 1,
+    "active": true,
+    "equipment": [
+      "mat",
+      "none"
+    ],
+    "recommendedResistance": "Masa ciała (izometria 8–10 s; bez dodatkowego obciążenia)",
+    "type": "reps",
+    "bilateralReps": false,
+    "defaultSets": 3,
+    "defaultReps": 6,
+    "defaultHoldSec": 8,
+    "defaultRelaxSec": 3,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 60,
+    "unitNote": "powt. (8s izometrii)",
+    "safetyNote": "BEZPIECZNE W BUCIE. Lewa noga w bucie leży cały czas prosto i całkowicie luźno na macie, prawa noga jest ugięta w kolanie (stopa płasko) — zero obciążenia lewej stopy i zero zginania lędźwi! Złoty standard dla wzrostu 191 cm i słabego core.",
+    "instructions": "Leżąc na plecach, ugnij prawą nogę (stopa na macie), a lewą w bucie pozostaw wyprostowaną. Wsuń obie dłonie wnętrzem w dół pod naturalną krzywiznę lędźwi (nie spłaszczaj pleców!). Napnij brzuch jak pancerz, unieś głowę i łopatki jako jeden sztywny blok zaledwie o 2–3 cm nad matę, utrzymaj 8 sekund swobodnie oddychając i powoli opuść."
+  },
+  {
+    "id": "ex-c1-bird-dog",
+    "name": "Ptak-Pies z Podparciem Goleni (Bird-Dog)",
+    "aliases": "bird dog ptak pies klek podparty mcgill core plecy stabilizacja",
+    "category": "core",
+    "phase": 1,
+    "active": true,
+    "equipment": [
+      "mat",
+      "none"
+    ],
+    "recommendedResistance": "Masa ciała (progresja: Mini Power Band 4FIZJO czerwona 1–3 kg wokół nadgarstków)",
+    "type": "reps",
+    "bilateralReps": true,
+    "defaultSets": 3,
+    "defaultReps": 8,
+    "defaultHoldSec": 4,
+    "defaultRelaxSec": 2,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 60,
+    "unitNote": "powt. / str. (4s pauzy)",
+    "safetyNote": "WAŻNE PODPARCIE W BUCIE: Podłóż grubą poduszkę lub zwinięty koc pod lewe kolano i górną część goleni tak, aby lewy but wisiał całkowicie swobodnie za krawędzią poduszki — ZERO nacisku palców o matę! Gdy prostujesz lewą nogę do tyłu, ciężar buta zwiększa dźwignię: unoś ją niżej i wolniej, aby nie zapadać się w lędźwiach.",
+    "instructions": "W klęku podpartym (dłonie pod barkami, kolana pod biodrami, gruba poduszka pod lewą golenią) usztywnij brzuch w neutralnym kręgosłupie. Powoli wyciągnij przed siebie prawą rękę i wyprostuj w tył lewą nogę (nie wyżej niż linia biodra), zatrzymaj 4 sekundy bez przekręcania miednicy, wróć powoli i zmień stronę."
+  },
+  {
+    "id": "ex-c1-band-woodchop",
+    "name": "Drwal z Długą Gumą w Siadzie (Seated Band Woodchop)",
+    "aliases": "drwal woodchop woodchopper guma power band skosne brzucha rotacja badminton core",
+    "category": "core",
+    "phase": 1,
+    "active": true,
+    "equipment": [
+      "power_band",
+      "chair"
+    ],
+    "recommendedResistance": "Power Band KUDDA 208 cm: żółta (2–10 kg, ~4 kg) na start; progresja: czerwona (5–15 kg, ~10 kg)",
+    "type": "reps",
+    "bilateralReps": true,
+    "defaultSets": 3,
+    "defaultReps": 10,
+    "defaultHoldSec": 1,
+    "defaultRelaxSec": 2,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 60,
+    "unitNote": "powt. / str.",
+    "safetyNote": "BEZPIECZNE W BUCIE NA KRZEŚLE. Całe ćwiczenie wykonujesz siedząc — lewa stopa spoczywa luźno na podłodze bez odpychania się i bez skręcania kolana/stopy. Rotacja ma zachodzić w odcinku piersiowym i skośnych brzucha, NIE w lędźwiach (miednica nieruchoma na siedzisku).",
+    "instructions": "Zaczep długą gumę KUDDA wysoko (góra drzwi/stabilny uchwyt). Usiądź bokiem na stabilnym krześle z wyprostowanymi plecami. Chwyć gumę oburącz na prawie prostych rękach i na wydechu płynnie ściągnij ją po skosie od górnego barku w stronę przeciwnego biodra, utrzymując biodra nieruchomo. Wolno (3 s) wróć, stawiając opór gumie. Zrób obie strony."
+  },
+  {
+    "id": "ex-c1-kb-bottoms-up-hold",
+    "name": "Trzymanie Kettlebella Dnem do Góry w Siadzie (Seated Bottoms-Up KB Hold)",
+    "aliases": "bottoms up kettlebell dnem do gory chwyt stabilizacja barku core stozek rotatorow badminton",
+    "category": "core",
+    "phase": 1,
+    "active": true,
+    "equipment": [
+      "kb",
+      "chair"
+    ],
+    "recommendedResistance": "Kettlebell regulowany 8 kg (zacznij zawsze od najniższego ciężaru — kluczowa jest stabilizacja, nie masa)",
+    "type": "time",
+    "bilateralReps": false,
+    "defaultSets": 3,
+    "defaultReps": 0,
+    "defaultHoldSec": 0,
+    "defaultRelaxSec": 0,
+    "defaultDurationSec": 20,
+    "defaultWeightKg": 8,
+    "defaultRestSec": 60,
+    "unitNote": "sek. / stronę",
+    "safetyNote": "BEZPIECZNE W SIADZIE NA KRZEŚLE. Trzymaj KB 8 kg nad udem/z boku (NIE nad lewą stopą!), najlepiej mając pod spodem karimatę lub poduszkę na wypadek utraty równowagi kuli. Utrzymuj nadgarstek idealnie prosty i aktywnie oddychaj.",
+    "instructions": "Siedząc prosto na krześle (bez opierania pleców o oparcie), ustaw kettlebell 8 kg dnem do góry (kula skierowana w sufit) w pozycji „rack”: łokieć zgięty pod kątem 90° lekko przed tułowiem, nadgarstek całkowicie prosty. Ściśnij rączkę z całej siły, opuść bark w dół, napnij brzuch przeciw przechylaniu na bok i utrzymaj równowagę przez 20 sekund na każdą rękę."
+  },
+  {
+    "id": "ex-c1-band-chest-press",
+    "name": "Wyciskanie Długiej Gumy w Siadzie (Seated Band Chest Press)",
+    "aliases": "wyciskanie klatka guma power band chest press siedząc push",
+    "category": "upper_push",
+    "phase": 1,
+    "active": true,
+    "equipment": [
+      "power_band",
+      "chair"
+    ],
+    "recommendedResistance": "Power Band KUDDA 208 cm: czerwona (5–15 kg, ~10 kg) na start; progresja: czarna (10–25 kg, ~20 kg)",
+    "type": "reps",
+    "bilateralReps": false,
+    "defaultSets": 3,
+    "defaultReps": 12,
+    "defaultHoldSec": 1,
+    "defaultRelaxSec": 2,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 75,
+    "unitNote": "powt.",
+    "safetyNote": "100% ZERO OBCIĄŻENIA LEWEJ STOPY (w przeciwieństwie do pompek w bucie!). Idealna alternatywa lub uzupełnienie pompek w dni, gdy chcesz całkowicie oszczędzić nogę w bucie i chronić stawy barkowe.",
+    "instructions": "Przełóż długą gumę KUDDA za stabilnym oparciem krzesła (lub kotwą na wysokości klatki piersiowej za plecami). Usiądź prosto, chwyć pętle gumy na wysokości klatki z łokciami ustawionymi pod kątem ok. 45° od tułowia. Na wydechu wyciśnij ręce prosto przed siebie, dopnij klatkę przez 1 s i powoli (3 s) wróć, nie pozwalając barkom uciec do przodu."
+  },
+  {
+    "id": "ex-c1-serratus-punch",
+    "name": "Protrakcja Łopatek Leżąc (Supine Serratus Punch z KB / Gumą)",
+    "aliases": "serratus punch zebaty przedni protrakcja lopatek bark badminton lezac",
+    "category": "upper_push",
+    "phase": 1,
+    "active": true,
+    "equipment": [
+      "mat",
+      "kb",
+      "power_band"
+    ],
+    "recommendedResistance": "Kettlebell 8 kg (jednorącz) LUB Power Band KUDDA żółta (2–10 kg) przełożona pod plecami (oburącz)",
+    "type": "reps",
+    "bilateralReps": true,
+    "defaultSets": 3,
+    "defaultReps": 12,
+    "defaultHoldSec": 2,
+    "defaultRelaxSec": 2,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 45,
+    "unitNote": "powt. / stronę (2s pauzy)",
+    "safetyNote": "SUPER BEZPIECZNE LEŻĄC NA PLECACH. Prawa noga ugięta ze stopą na macie (chroni lędźwia przy 191 cm), lewa noga w bucie leży prosto i luźno. Kettlebell podnoś i odkładaj ZAWSZE oburącz przetaczając się przez bok.",
+    "instructions": "Leżąc na plecach na macie, wyprostuj rękę z kettlebellem 8 kg (lub obiema rękami z żółtą gumą KUDDA pod łopatkami) pionowo w sufit. Utrzymując łokieć całkowicie zablokowany i prosty, wypchnij pięść o 4–6 cm wyżej w stronę sufitu samym ruchem wysunięcia łopatki po żebrach (protrakcja). Zatrzymaj 2 s i powoli opuść łopatkę z powrotem na matę."
+  },
+  {
+    "id": "ex-c1-band-triceps-pushdown",
+    "name": "Prostowanie Ramion z Długą Gumą w Siadzie (Seated Band Triceps Pushdown)",
+    "aliases": "triceps pushdown prostowanie ramion guma power band siedząc łokiec",
+    "category": "upper_push",
+    "phase": 1,
+    "active": true,
+    "equipment": [
+      "power_band",
+      "chair"
+    ],
+    "recommendedResistance": "Power Band KUDDA 208 cm: żółta (2–10 kg, ~4 kg) na start; progresja: czerwona (5–15 kg, ~10 kg)",
+    "type": "reps",
+    "bilateralReps": false,
+    "defaultSets": 3,
+    "defaultReps": 15,
+    "defaultHoldSec": 1,
+    "defaultRelaxSec": 2,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 60,
+    "unitNote": "powt.",
+    "safetyNote": "BEZPIECZNE W SIADZIE NA KRZEŚLE. Ręce przy tułowiu oznaczają zero przeciążenia stawu barkowego (w przeciwieństwie do ciężkich ćwiczeń nad głową) oraz 100% odciążenia lewej stopy w bucie.",
+    "instructions": "Zaczep długą gumę KUDDA wysoko nad sobą (góra drzwi/hak). Usiądź prosto przodem do zaczepu, chwyć pętlę gumy oburącz i przyklej łokcie nieruchomo do boków tułowia. Na wydechu wyprostuj przedramiona w dół aż do pełnego napięcia tricepsów, lekko rozsuwając dłonie na dole. Zatrzymaj 1 s i powoli (3 s) wróć do kąta 90° w łokciach."
+  },
+  {
+    "id": "ex-c1-band-lat-pulldown",
+    "name": "Ściąganie Gumy z Góry w Siadzie (Seated Band Lat Pulldown)",
+    "aliases": "lat pulldown sciaganie z gory guma power band mini band najszerszy plecy pull",
+    "category": "upper_pull",
+    "phase": 1,
+    "active": true,
+    "equipment": [
+      "power_band",
+      "mini_band",
+      "chair"
+    ],
+    "recommendedResistance": "Z zaczepem górnym: Power Band KUDDA czerwona (5–15 kg) lub czarna (10–25 kg); wersja bez zaczepu (nad głową): Mini Power Band 4FIZJO żółta (5–10 kg) lub zielona (10–15 kg)",
+    "type": "reps",
+    "bilateralReps": false,
+    "defaultSets": 3,
+    "defaultReps": 12,
+    "defaultHoldSec": 2,
+    "defaultRelaxSec": 2,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 75,
+    "unitNote": "powt. (2s spięcia)",
+    "safetyNote": "BEZPIECZNE W SIADZIE NA KRZEŚLE. Zero obciążenia lewej stopy. Przy 191 cm wzrostu pilnuj, by podczas unoszenia rąk nad głowę NIE wyginać odcinka lędźwiowego w łuk (schowaj dolne żebra i napnij brzuch).",
+    "instructions": "Wersja z zaczepem górnym (KUDDA): usiądź na krześle przodem do wysoko zaczepionej gumy, chwyć ją szerzej niż barki i ściągaj łokcie w dół w stronę bioder, mocno spinając mięśnie najszersze grzbietu przez 2 s. Wersja bez zaczepu (4FIZJO Mini Band): załóż pętlę na nadgarstki nad głową, rozciągnij ją lekko na boki i ściągaj łokcie w dół do litery W za linią uszu."
+  },
+  {
+    "id": "ex-c1-band-face-pull",
+    "name": "Face Pull z Długą Gumą w Siadzie (Seated Band Face Pull)",
+    "aliases": "face pull tylny bark stozek rotatorow lopatki guma power band siedząc prehab badminton",
+    "category": "upper_pull",
+    "phase": 1,
+    "active": true,
+    "equipment": [
+      "power_band",
+      "chair"
+    ],
+    "recommendedResistance": "Power Band KUDDA 208 cm: żółta (2–10 kg, ~4 kg) na start; progresja: czerwona (5–15 kg, ~10 kg)",
+    "type": "reps",
+    "bilateralReps": false,
+    "defaultSets": 3,
+    "defaultReps": 15,
+    "defaultHoldSec": 2,
+    "defaultRelaxSec": 2,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 60,
+    "unitNote": "powt. (2s rotacji)",
+    "safetyNote": "BEZPIECZNE W SIADZIE NA KRZEŚLE. Zero obciążenia lewej stopy. Nie odchylaj się do tyłu w lędźwiach, gdy ciągniesz gumę — przy 191 cm wzrostu trzymaj brzuch lekko spięty i klatkę pionowo.",
+    "instructions": "Zaczep długą gumę KUDDA na wysokości twarzy lub górnej części klatki (klamka/kotwa). Usiądź przodem do zaczepu, chwyć gumę podchwytem lub chwytem neutralnym (kciuki do siebie) i przyciągaj ją w stronę czoła/uszu, jednocześnie rozciągając końce na zewnątrz i rotując dłonie w tył (jak do pozy „podwójnego bicepsa”). Zatrzymaj 2 s i powoli wróć."
+  },
+  {
+    "id": "ex-c1-mini-band-ext-rot",
+    "name": "Rotacja Zewnętrzna Barku z Mini-Bandem w Siadzie (Seated Mini-Band External Rotation)",
+    "aliases": "rotacja zewnetrzna stozek rotatorow infraspinatus mini band 4fizjo bark badminton prehab",
+    "category": "upper_pull",
+    "phase": 1,
+    "active": true,
+    "equipment": [
+      "mini_band",
+      "chair"
+    ],
+    "recommendedResistance": "Mini Power Band 4FIZJO: czerwona (1–3 kg) na start; progresja: niebieska (3–5 kg) — NIGDY zbyt ciężka guma!",
+    "type": "reps",
+    "bilateralReps": false,
+    "defaultSets": 3,
+    "defaultReps": 15,
+    "defaultHoldSec": 2,
+    "defaultRelaxSec": 2,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 45,
+    "unitNote": "powt. (2s spięcia)",
+    "safetyNote": "BEZPIECZNE W SIADZIE NA KRZEŚLE. Kluczowa zasada fizjo: używaj wyłącznie lekkiej gumy (czerwona 1–3 kg lub niebieska 3–5 kg) — mięśnie stożka rotatorów są małe i wymagają precyzji, a nie dużego oporu.",
+    "instructions": "Usiądź prosto na krześle, włóż po małym zwiniętym ręczniku pod oba łokcie (między łokieć a żebra). Załóż Mini Power Band 4FIZJO (czerwoną 1–3 kg) na nadgarstki lub dłonie (kciuki w górę, łokcie zgięte 90°). Trzymając łokcie przyklejone do ręczników, płynnie rozsuwaj przedramiona na zewnątrz, zatrzymaj na 2 s i powoli (3 s) wróć."
+  },
+  {
+    "id": "ex-c1-seated-iyt-scapula",
+    "name": "Unoszenia Łopatkowe I-Y-T w Siadzie (Seated Scapular I-Y-T)",
+    "aliases": "iyt ytw lopatki dolny czworoboczny barki postawa badminton prehab mini band",
+    "category": "upper_pull",
+    "phase": 1,
+    "active": true,
+    "equipment": [
+      "chair",
+      "mini_band",
+      "none"
+    ],
+    "recommendedResistance": "Na start masa ciała (same ramiona w wolnym tempie); progresja: Mini Power Band 4FIZJO czerwona (1–3 kg) na nadgarstkach",
+    "type": "reps",
+    "bilateralReps": false,
+    "defaultSets": 3,
+    "defaultReps": 6,
+    "defaultHoldSec": 2,
+    "defaultRelaxSec": 2,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 60,
+    "unitNote": "cykli I-Y-T (2s pauzy)",
+    "safetyNote": "BEZPIECZNE W SIADZIE NA KRZEŚLE. Pochyl tułów delikatnie w przód ze stawu biodrowego (z prostymi plecami i napiętym brzuchem — ZERO garbienia lędźwi przy 191 cm). Lewa stopa w bucie spoczywa luźno bez nacisku.",
+    "instructions": "Usiądź na przedniej krawędzi krzesła i pochyl prosty tułów o ok. 30–40° do przodu (brzuch napięty, szyja przedłużeniem kręgosłupa). Z wyprostowanymi łokciami i kciukami skierowanymi w górę wykonaj kolejno 3 powolne uniesienia ramion z 2-sekundowym zatrzymaniem w górze: T (szeroko w bok), Y (po skosie 45° nad głowę) oraz I (prosto nad głowę). Te trzy ruchy to 1 pełny cykl."
+  },
+  {
+    "id": "ex-c1-leg-thomas-hip-flexor",
+    "name": "Rozciąganie Zginaczy Biodra na Krawędzi Łóżka/Kanapy (Modified Thomas Stretch)",
+    "aliases": "rozciaganie zginaczy biodra thomas stretch biodrowo ledzwiowy krawedz lozka kanapy mobilnosc biodra",
+    "category": "mobility",
+    "phase": 1,
+    "active": true,
+    "equipment": [
+      "chair"
+    ],
+    "recommendedResistance": "Masa ciała i grawitacja (na lewej nodze naturalny ciężar buta delikatnie pogłębia otwarcie biodra — bez żadnego ciągnięcia za stopę!)",
+    "type": "time",
+    "bilateralReps": false,
+    "defaultSets": 2,
+    "defaultReps": 0,
+    "defaultHoldSec": 0,
+    "defaultRelaxSec": 0,
+    "defaultDurationSec": 35,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 20,
+    "unitNote": "sek. / str.",
+    "safetyNote": "100% BEZPIECZNE W BUCIE — ZERO ROZCIĄGANIA ACHILLESA I ZERO OBCIĄŻANIA STOPY! Podczas zwisu lewej nogi w bucie poza krawędzią łóżka/kanapy grawitacja utrzymuje stopę w luźnym położeniu neutralnym/podeszwowym (zero zgięcia grzbietowego!). Gdy przyciągasz lewe kolano do klatki, trzymaj dłońmi ZA UDO (pod kolanem), nie za goleń/but. Z filmu instruktażowego wykonuj WYŁĄCZNIE wariant zwisu z krawędzi łóżka (pomiń wykrok na kolanie w Fazie 1!).",
+    "instructions": "Usiądź na samej krawędzi stabilnego łóżka lub twardej kanapy. Przyciągnij jedno kolano dłońmi za udo do klatki i bezpiecznie połóż się na plecach, pozwalając drugiej nodze swobodnie zwisać poza krawędzią (lędźwia przyklejone do podłoża!). Oddychaj głęboko przez 35 s i zmień stronę."
+  },
+  {
+    "id": "ex-c1-leg-supine-hip-ir",
+    "name": "Aktywna Rotacja Wewnętrzna Biodra Leżąc (Supine Hip Internal Rotation)",
+    "aliases": "rotacja wewnetrzna biodra mobilnosc bioder supine hip internal rotation capsular mobility lezac",
+    "category": "mobility",
+    "phase": 1,
+    "active": true,
+    "equipment": [
+      "mat"
+    ],
+    "recommendedResistance": "Masa ciała (aktywna kontrola zakresu ruchu w stawie biodrowym bez oporu zewnętrznego)",
+    "type": "reps",
+    "bilateralReps": true,
+    "defaultSets": 2,
+    "defaultReps": 8,
+    "defaultHoldSec": 3,
+    "defaultRelaxSec": 2,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 30,
+    "unitNote": "powt. / str.",
+    "safetyNote": "100% BEZPIECZNE W BUCIE! Ruch odbywa się w powietrzu przy pełnym leżeniu na plecach — ZERO kontaktu lewej stopy z podłogą, ZERO zgięcia grzbietowego i ZERO skręcania stawu skokowego. Z filmu instruktażowego wykonuj WYŁĄCZNIE ćwiczenie nr 2 w leżeniu na plecach (Supine Hip IR) — pomiń ćwiczenia stojące nr 1 i 3 w Fazie 1!",
+    "instructions": "Leżąc na plecach na karimacie (druga noga ugięta ze stopą na macie dla ochrony lędźwi lub prosta, gdy to lewa noga w bucie odpoczywa), unieś udo ćwiczanej nogi pionowo (biodro i kolano 90°). Trzymając udo nieruchomo jak oś, powoli rotuj goleń na zewnątrz (rotacja wewnętrzna biodra), przytrzymaj 3 s i wróć. Zrób obie strony."
+  },
+  {
+    "id": "ex-c1-seated-thoracic-ext",
+    "name": "Wyprost Odcinka Piersiowego na Krześle (Seated Chair Thoracic Extension)",
+    "aliases": "wyprost piersiowy krzeslo thoracic extension mobilnosc plecy klatka garbie",
+    "category": "mobility",
+    "phase": 1,
+    "active": true,
+    "equipment": [
+      "chair",
+      "none"
+    ],
+    "recommendedResistance": "Masa ciała (krzesło ze średnim oparciem + ewentualnie zwinięty ręcznik na górnej krawędzi oparcia)",
+    "type": "reps",
+    "bilateralReps": false,
+    "defaultSets": 2,
+    "defaultReps": 10,
+    "defaultHoldSec": 3,
+    "defaultRelaxSec": 2,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 30,
+    "unitNote": "powt. (3s otwarcia)",
+    "safetyNote": "100% BEZPIECZNE W SIADZIE NA KRZEŚLE. Zadbaj, aby górna krawędź oparcia znajdowała się pod łopatkami (w odcinku piersiowym), a NIE w lędźwiach! Jeśli krzesło ma twardą krawędź, narzuć na nią złożony ręcznik.",
+    "instructions": "Usiądź głęboko na krześle ze średniej wysokości oparciem (krawędź oparcia na wysokości dolnego brzegu łopatek). Zapleć dłonie za potylicą, zbliż lekko łokcie przed siebie i napnij lekko brzuch, aby zablokować lędźwia. Na spokojnym wydechu łagodnie odchyl górną część pleców i klatkę piersiową w tył ponad oparciem, przytrzymaj 3 sekundy i wróć."
+  },
+  {
+    "id": "ex-c1-mini-band-wall-slides",
+    "name": "Ślizgi Przedramion po Ścianie z Mini-Bandem w Siadzie (Seated Mini-Band Serratus Wall Slides)",
+    "aliases": "wall slides slizgi po scianie mini band 4fizjo zebaty przedni bark mobilnosc badminton",
+    "category": "mobility",
+    "phase": 1,
+    "active": true,
+    "equipment": [
+      "mini_band",
+      "chair"
+    ],
+    "recommendedResistance": "Mini Power Band 4FIZJO: czerwona (1–3 kg) na start; progresja: niebieska (3–5 kg)",
+    "type": "reps",
+    "bilateralReps": false,
+    "defaultSets": 2,
+    "defaultReps": 10,
+    "defaultHoldSec": 2,
+    "defaultRelaxSec": 2,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 45,
+    "unitNote": "powt. (2s w górze)",
+    "safetyNote": "WERSJA SIEDZĄCA = ZERO OBCIĄŻENIA LEWEJ STOPY! Ustaw krzesło blisko ściany (twarzą do ściany), tak by lewa noga w bucie miała pełny komfort bez dotykania ściany i bez przenoszenia ciężaru na stopę.",
+    "instructions": "Usiądź na krześle przodem do gładkiej ściany (lub drzwi). Załóż Mini Power Band 4FIZJO (czerwoną 1–3 kg) wokół nadgarstków, ustaw przedramiona równolegle na ścianie (łokcie zgięte 90°), lekko rozciągnij gumę na zewnątrz i delikatnie odepchnij się przedramionami od ściany (protrakcja łopatek). Z napiętym brzuchem powoli ślizgaj przedramiona w górę aż do komfortowego zakresu, zatrzymaj 2 s i wróć."
+  },
+  {
+    "id": "ex-c1-seated-wall-angels",
+    "name": "Aniołki przy Ścianie w Siadzie (Seated Wall Angels — Mobilność Barków)",
+    "aliases": "wall angels aniolki przy scianie floor angels mobilnosc barki klatka postawa",
+    "category": "mobility",
+    "phase": 1,
+    "active": true,
+    "equipment": [
+      "chair",
+      "mat",
+      "none"
+    ],
+    "recommendedResistance": "Masa ciała (ściana + krzesło lub wariant Floor Angels leżąc na karimacie)",
+    "type": "reps",
+    "bilateralReps": false,
+    "defaultSets": 2,
+    "defaultReps": 10,
+    "defaultHoldSec": 2,
+    "defaultRelaxSec": 2,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 30,
+    "unitNote": "powt.",
+    "safetyNote": "ZERO OBCIĄŻENIA LEWEJ STOPY (siedząc na taborecie/krześle plecami do ściany lub leżąc na plecach na karimacie jako Floor Angels). Dla 191 cm kluczowe jest utrzymanie przyklejonych lędźwi/dolnych żeber — nie forsuj dotykania nadgarstkami ściany kosztem bólu barku!",
+    "instructions": "Usiądź tyłem przy samej ścianie (pośladki, górne plecy i tył głowy przy ścianie, dolne żebra schowane). Ułóż ręce jak „kaktus” (łokcie zgięte 90° przy ścianie, grzbiety dłoni możliwie blisko ściany). Powoli przesuwaj ręce po ścianie z pozycji „W” do „Y” (nad głowę), pilnując, by lędźwia nie odrywały się od ściany, po czym wróć powoli do „W”, ściągając łopatki w dół."
+  },
+  {
+    "id": "ex-c2-towel-scrunches",
+    "name": "Zwijanie Ręcznika Palcami Stopy (Towel Scrunches)",
+    "aliases": "towel scrunches curls zwijanie recznika palce stopa luk stopy miesnie krotkie",
+    "category": "rehab_leg",
+    "phase": 2,
+    "active": false,
+    "equipment": [
+      "chair",
+      "none"
+    ],
+    "recommendedResistance": "Mały ręcznik na gładkiej podłodze (masa ciała, bez dodatkowego obciążenia)",
+    "type": "reps",
+    "bilateralReps": false,
+    "defaultSets": 3,
+    "defaultReps": 12,
+    "defaultHoldSec": 2,
+    "defaultRelaxSec": 2,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 45,
+    "unitNote": "powt. (lewa)",
+    "safetyNote": "FAZA 2 — BEZPIECZNE W SIADZIE. Pięta pozostaje płasko na podłodze, staw skokowy w pozycji neutralnej 0° lub lekkiego zgięcia podeszwowego. Zero ciągnięcia ścięgna Achillesa i zero opuszczania pięty.",
+    "instructions": "Usiądź prosto na krześle, połóż mały ręcznik na gładkiej podłodze pod bosą lewą stopą (kolano 90°, goleń lekko cofnięta lub pionowo, bez zgięcia grzbietowego powyżej 0°). Trzymając piętę nieruchomo na ziemi, chwytaj i przyciągaj ręcznik samymi palcami, zatrzymaj na 2 s i rozluźnij.",
+    "entryCriteria": "Zgoda ortopedy i fizjoterapeuty na zdejmowanie buta ortopedycznego do ćwiczeń w siadzie (zwykle po kontrolnym USG i wykluczeniu ponownego naderwania, ok. 6.–8. tydz.), zagojona blizna bez sączenia, brak bólu spoczynkowego.",
+    "redFlags": "Natychmiast przerwij i skonsultuj z fizjo/lekarzem, jeśli pojawi się kłucie lub ból ścięgna Achillesa > 2–3/10, uczucie ciągnięcia wzdłuż blizny, nagły skurcz łydki promieniujący do ścięgna lub narastający obrzęk i sztywność poranna następnego dnia (> 24 h)."
+  },
+  {
+    "id": "ex-c2-short-foot",
+    "name": "Krótka Stopa — Aktywacja Łuku (Short Foot / Foot Doming)",
+    "aliases": "short foot foot doming krotka stopa luk stopy sklepienie miesnie glebokie stopy",
+    "category": "rehab_leg",
+    "phase": 2,
+    "active": false,
+    "equipment": [
+      "chair",
+      "none"
+    ],
+    "recommendedResistance": "Masa ciała w siadzie (izometria mięśni głębokich stopy)",
+    "type": "reps",
+    "bilateralReps": false,
+    "defaultSets": 3,
+    "defaultReps": 10,
+    "defaultHoldSec": 5,
+    "defaultRelaxSec": 3,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 45,
+    "unitNote": "powt. (5s napięcia, lewa)",
+    "safetyNote": "FAZA 2 — BEZPIECZNE W SIADZIE. Staw skokowy w pozycji neutralnej 0° (zero zgięcia grzbietowego!). Napinasz wyłącznie głębokie mięśnie podeszwy bez podwijania palców i bez obciążania Achillesa.",
+    "instructions": "Siedząc na krześle ze stopami płasko na podłodze (kolana 90°), utrzymuj 3 punkty podparcia stopy (pięta, poduszka pod paluchem i małym palcem). Nie podwijając palców, delikatnie „skróć” stopę, przyciągając przodostopie w stronę pięty tak, by uniósł się łuk stopy. Trzymaj 5 s i rozluźnij.",
+    "entryCriteria": "Zgoda lekarza i fizjoterapeuty na ćwiczenia bosej stopy w pozycji siedzącej bez obciążania ciężarem ciała (zwykle po kontrolnym USG i stabilnym gojeniu szwu, ok. 6.–8. tydz.).",
+    "redFlags": "Przerwij natychmiast przy bólu ścięgna Achillesa > 2/10, uczuciu ciągnięcia z tyłu pięty, obrzęku wokół kostki lub nasileniu porannej sztywności ścięgna w ciągu 24 godzin po treningu."
+  },
+  {
+    "id": "ex-c2-toe-yoga",
+    "name": "Joga Palców Stopy — Kontrola Palucha (Toe Yoga)",
+    "aliases": "toe yoga joga palcow izolacja palucha big toe control kontrola stopy",
+    "category": "rehab_leg",
+    "phase": 2,
+    "active": false,
+    "equipment": [
+      "chair",
+      "none"
+    ],
+    "recommendedResistance": "Masa ciała w siadzie (kontrola nerwowo-mięśniowa)",
+    "type": "reps",
+    "bilateralReps": false,
+    "defaultSets": 3,
+    "defaultReps": 10,
+    "defaultHoldSec": 2,
+    "defaultRelaxSec": 2,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 45,
+    "unitNote": "powt. (cykli, lewa)",
+    "safetyNote": "FAZA 2 — BEZPIECZNE W SIADZIE. Staw skokowy nieruchomy w pozycji neutralnej 0°. Ćwiczysz wyłącznie niezależną kontrolę palucha i 4 mniejszych palców — bez zgięcia grzbietowego stopy i bez napięcia Achillesa.",
+    "instructions": "Siedząc na krześle ze stopą płasko na podłodze: najpierw dociśnij 4 mniejsze palce i unieś sam duży paluch na 2 s, opuść. Następnie dociśnij duży paluch do podłogi i unieś same 4 mniejsze palce na 2 s. To stanowi 1 pełny cykl.",
+    "entryCriteria": "Zgoda ortopedy i fizjoterapeuty na ćwiczenia bosej stopy w siadzie (po kontrolnym USG potwierdzającym prawidłowe gojenie ścięgna, ok. 6.–8. tydz.).",
+    "redFlags": "Przerwij przy jakimkolwiek bólu w okolicy ścięgna Achillesa (> 2/10), pieczeniu lub ciągnięciu wzdłuż blizny, drętwieniu stopy lub narastającym obrzęku kostki po sesji."
+  },
+  {
+    "id": "ex-c2-band-plantarflexion",
+    "name": "Zgięcie Podeszwowe z Lekką Gumą (Tylko do 0° — Band Plantarflexion)",
+    "aliases": "ankle plantarflexion band zgiecie podeszwowe guma achilles lydka opor",
+    "category": "rehab_leg",
+    "phase": 2,
+    "active": false,
+    "equipment": [
+      "mat",
+      "power_band",
+      "mini_band"
+    ],
+    "recommendedResistance": "KUDDA żółta (2–10 kg ~4 kg, z dużym luzem) LUB 4FIZJO czerwona (1–3 kg) na przodostopiu",
+    "type": "reps",
+    "bilateralReps": false,
+    "defaultSets": 3,
+    "defaultReps": 15,
+    "defaultHoldSec": 2,
+    "defaultRelaxSec": 0,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 60,
+    "unitNote": "powt. (lewa)",
+    "safetyNote": "KRYTYCZNA ZASADA FAZA 2: Guma ZAWSZE na przodostopiu (nigdy na pięcie!). Powrót stopy zatrzymuj BEZWZGLĘDNIE na kącie neutralnym 0° (albo w lekkim zgięciu podeszwowym 5–10° wg fizjo) — ZAKAZ ciągnięcia palców na siebie w zgięcie grzbietowe i rozciągania Achillesa!",
+    "instructions": "Usiądź na karimacie z wyprostowaną lewą nogą i zwiniętym ręcznikiem pod łydką (pięta luźno w powietrzu). Załóż najlżejszą gumę KUDDA żółtą (lub 4FIZJO czerwoną trzymaną z ręcznikiem) na przodostopie. Powoli wciskaj „pedał gazu” w dół (2 s), zatrzymaj 2 s i bardzo wolno (3 s) wracaj MAKSYMALNIE do kąta neutralnego 0°.",
+    "entryCriteria": "Wyraźna zgoda ortopedy i fizjoterapeuty na wprowadzenie lekkiego oporu izotonicznego na ścięgno Achillesa (zwykle tyg. 7–9, po pomyślnym opanowaniu bezbolesnych `ex-p2-ankle-pumps` i `ex-p2-iso-calf` oraz kontrolnym USG wykluczającym re-rupture).",
+    "redFlags": "Natychmiast przerwij, jeśli poczujesz ostry ból (> 3/10), nagłe „szarpnięcie”/pyknięcie w ścięgnie, ciągnięcie powyżej 0° przy powrocie, widoczny obrzęk lub pogorszenie porannej sztywności następnego ranka."
+  },
+  {
+    "id": "ex-c2-band-inversion-eversion",
+    "name": "Delikatna Inwersja i Ewersja z Gumą (W Pozycji Podeszwowej)",
+    "aliases": "ankle inversion eversion band inwersja ewersja guma strzalkowe piszczelowy tylny kostka",
+    "category": "rehab_leg",
+    "phase": 2,
+    "active": false,
+    "equipment": [
+      "mat",
+      "mini_band",
+      "power_band"
+    ],
+    "recommendedResistance": "4FIZJO czerwona (1–3 kg) jako pętla między stopami LUB KUDDA żółta (2–10 kg ~4 kg) zaczepiona o bok",
+    "type": "reps",
+    "bilateralReps": true,
+    "defaultSets": 3,
+    "defaultReps": 12,
+    "defaultHoldSec": 2,
+    "defaultRelaxSec": 0,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 45,
+    "unitNote": "powt. / kierunek (inw. + ew.)",
+    "safetyNote": "FAZA 2 — W LEKKIM ZGIĘCIU PODESZWOWYM (~10–15°)! Utrzymując stopę lekko skierowaną w dół (NIE w zgięciu grzbietowym!), chronisz ścięgno Achillesa przed rozciąganiem, wzmacniając stabilizatory boczne i przyśrodkowe kostki.",
+    "instructions": "Siedząc na macie (zwinięty ręcznik pod łydką, lewa stopa w lekkim zgięciu podeszwowym ~10–15°): 1) EWERSJA: załóż 4FIZJO czerwoną na oba przodostopia i powoli odchylaj lewą stopę na zewnątrz (2 s trzymania, 3 s powrót); 2) INWERSJA: skrzyżuj prawą stopę lekko z boku (lub zaczep KUDDA żółtą od zewnątrz) i przyciągaj lewą stopę do wewnątrz.",
+    "entryCriteria": "Zgoda ortopedy i fizjoterapeuty na lekkie ćwiczenia oporowe stawu skokowego bez obciążania (zwykle tyg. 7–9, po kontrolnym USG i bezbolesnych ruchach czynnych).",
+    "redFlags": "Natychmiast przerwij przy bólu z tyłu ścięgna Achillesa (> 2/10), ostrym kłuciu pod kostką boczną/przyśrodkową, obrzęku ścięgna lub uczuciu niestabilnego „przeskakiwania” w stawie."
+  },
+  {
+    "id": "ex-c2-weight-shifts",
+    "name": "Kontrolowane Przenoszenie Ciężaru Stojąc (Weight Shifts przy Krześle)",
+    "aliases": "weight shifts standing przenoszenie ciezaru obciazanie stanie but orto waga",
+    "category": "rehab_leg",
+    "phase": 2,
+    "active": false,
+    "equipment": [
+      "chair",
+      "none"
+    ],
+    "recommendedResistance": "Stopniowe obciążanie masą ciała (25% → 50% ciężaru ciała wg zaleceń ortopedy/fizjo)",
+    "type": "reps",
+    "bilateralReps": false,
+    "defaultSets": 3,
+    "defaultReps": 10,
+    "defaultHoldSec": 5,
+    "defaultRelaxSec": 3,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 60,
+    "unitNote": "powt. (5s przeniesienia)",
+    "safetyNote": "WŁĄCZ WYŁĄCZNIE PO ZGODZIE LEKARZA NA CZĘŚCIOWE/PEŁNE OBCIĄŻANIE! Na początku wykonuj w bucie ortopedycznym z klinami (z wyrównaniem wysokości pod prawą stopą!) lub w obuwiu z podkładką pod piętę zaleconą przez fizjo. Obie dłonie na blacie/krześle, zero zgięcia grzbietowego powyżej 0°.",
+    "instructions": "Stań twarzą do stabilnego blatu lub oparcia ciężkiego krzesła, dłonie pewnie oparte. Stopy na szerokość bioder, równolegle. Powoli przenieś biodra w lewo (do dozwolonego % obciążenia — docelowo 50/50 na obie stopy, możesz użyć wagi łazienkowej pod lewą stopą), utrzymaj 5 s z napiętym brzuchem i wróć na środek.",
+    "entryCriteria": "Pisemna/ustna zgoda lekarza prowadzącego i fizjoterapeuty na częściowe (PWB — np. 25–50%) lub pełne (FWB) obciążanie lewej nogi w bucie orto z klinami albo w bucie sportowym z podpiętką, po pozytywnym USG.",
+    "redFlags": "Przerwij natychmiast przy bólu ścięgna > 3/10, uczuciu „zapadania się” lub rozciągania z tyłu kostki, niestabilności kolana/kostki, zawrotach głowy albo narastającym obrzęku i tkliwości ścięgna po sesji."
+  },
+  {
+    "id": "ex-c2-box-squat-chair",
+    "name": "Wspomagane Wstawanie z Krzesła (Sit-to-Stand / Box Squat)",
+    "aliases": "sit to stand box squat chair squat przysiad do krzesla wstawanie z krzesla uda",
+    "category": "rehab_leg",
+    "phase": 2,
+    "active": false,
+    "equipment": [
+      "chair",
+      "none"
+    ],
+    "recommendedResistance": "Masa ciała (wysokie siedzisko + asekuracja rękami wg potrzeby)",
+    "type": "reps",
+    "bilateralReps": false,
+    "defaultSets": 3,
+    "defaultReps": 10,
+    "defaultHoldSec": 1,
+    "defaultRelaxSec": 2,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 75,
+    "unitNote": "powt.",
+    "safetyNote": "WYSOKIE SIEDZISKO I PIONOWE GOLENIE! Przy wzroście 191 cm dodaj grubą poduszkę na krzesło, by kąt w kolanach był ≥ 90°, a golenie pozostały niemal pionowe (staw skokowy ≤ 0°, ZERO głębokiego pochylania kolan nad palce!).",
+    "instructions": "Usiądź na przedniej krawędzi wysokiego, stabilnego krzesła (dosuniętego do ściany!). Stopy rozstaw nieco szerzej niż biodra, lekko z przodu tak, aby golenie były pionowe. Pochyl lekko prosty tułów w przód, napnij brzuch i wstań równomiernie z obu pięt. Usiądź bardzo powoli (3 s) bez opadania.",
+    "entryCriteria": "Zgoda ortopedy i fizjoterapeuty na pełne symetryczne obciążanie obunóż (FWB w bucie orto z wyrównaniem lub w obuwiu sportowym z podpiętką), bezbolesne `ex-c2-weight-shifts` 50/50 i brak obrzęku po chodzeniu.",
+    "redFlags": "Przerwij natychmiast, jeśli czujesz ciągnięcie z przodu lub z tyłu lewej kostki, ból ścięgna > 2–3/10, uciekanie ciężaru na zdrową prawą nogę z bólem lewej pięty albo ból odcinka lędźwiowego."
+  },
+  {
+    "id": "ex-c2-banded-glute-bridge",
+    "name": "Mostek Pośladkowy z Mini-Bandem nad Kolanami (Banded Glute Bridge)",
+    "aliases": "banded glute bridge mostek z guma mini band posladki biodra miednica",
+    "category": "rehab_leg",
+    "phase": 2,
+    "active": false,
+    "equipment": [
+      "mat",
+      "mini_band"
+    ],
+    "recommendedResistance": "4FIZJO niebieska (3–5 kg) lub żółta (5–10 kg) założona NAD kolanami",
+    "type": "reps",
+    "bilateralReps": false,
+    "defaultSets": 3,
+    "defaultReps": 12,
+    "defaultHoldSec": 2,
+    "defaultRelaxSec": 0,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 60,
+    "unitNote": "powt.",
+    "safetyNote": "PROGRESJA PO `ex-p2-double-bridge`: Guma wyłącznie NAD kolanami (zero kontaktu z łydką/ścięgnem!). Postaw stopy nieco dalej od pośladków tak, by golenie w górze były pionowe (0° w lewej kostce — ZERO zgięcia grzbietowego!).",
+    "instructions": "Załóż mini-band 4FIZJO nad kolana. Leżąc na plecach z kolanami ugiętymi i stopami płasko na macie (golenie pionowo), delikatnie rozpychaj kolana na zewnątrz przeciw oporowi gumy. Napnij brzuch (podwiń miednicę), wypchnij biodra w górę równomiernie z obu pięt, zatrzymaj 2 s u góry i powoli opuść.",
+    "entryCriteria": "Zgoda lekarza/fizjo na częściowe obciążanie lewej stopy w leżeniu oraz bezbolesne wykonanie 3×12 klasycznego mostka obunóż (`ex-p2-double-bridge`) z równym dociskiem obu stóp.",
+    "redFlags": "Przerwij natychmiast przy bólu ścięgna Achillesa lub pięty (> 2/10), skurczu łydki, ciągnięciu z tyłu kostki albo przy bólu w odcinku lędźwiowym."
+  },
+  {
+    "id": "ex-c2-semi-tandem-balance",
+    "name": "Równowaga w Staniu Obunóż i Pół-Tandem przy Ścianie (Static Balance)",
+    "aliases": "semi tandem tandem stance balance rownowaga propriocepcja stabilizacja kostki",
+    "category": "rehab_leg",
+    "phase": 2,
+    "active": false,
+    "equipment": [
+      "chair",
+      "none"
+    ],
+    "recommendedResistance": "Masa ciała (progresja bazy podparcia: wąski rozkrok → pół-tandem → tandem)",
+    "type": "time",
+    "bilateralReps": false,
+    "defaultSets": 3,
+    "defaultReps": 0,
+    "defaultHoldSec": 0,
+    "defaultRelaxSec": 0,
+    "defaultDurationSec": 30,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 45,
+    "unitNote": "sek. / ustawienie",
+    "safetyNote": "ASEKURACJA OBOWIĄZKOWA! Ćwicz zawsze w rogu pokoju lub przy stabilnym blacie/krześle, by w ułamku sekundy móc podeprzeć się dłońmi (unikamy nagłego potknięcia i gwałtownego rozciągnięcia Achillesa!). Obie stopy płasko w neutralnym ustawieniu 0°.",
+    "instructions": "Stań przy blacie/ścianie w pozycji PÓŁ-TANDEM: jedna stopa z przodu, druga cofnięta tak, by palce tylnej stopy były na wysokości środka/pięty przedniej, ale z zachowaniem lekkiej szerokości na boki (łatwiejsze niż pełna linia). Napnij brzuch, oderwij lekko dłonie nad blat i utrzymaj stabilną równowagę 30 s, potem zamień nogę z przodu.",
+    "entryCriteria": "Zgoda lekarza i fizjoterapeuty na pełne obciążanie w obuwiu (z podpiętką wg zaleceń) lub boso na twardym podłożu, bezbolesne `ex-c2-weight-shifts` 50/50.",
+    "redFlags": "Natychmiast przerwij, jeśli stracisz kontrolę i szarpniesz ścięgnem, pojawi się ból ścięgna Achillesa > 2/10, gwałtowne zmęczenie/drżenie łydki albo ból po zewnętrznej stronie kostki."
+  },
+  {
+    "id": "ex-c2-wall-hip-hinge",
+    "name": "Zawias Biodrowy przy Ścianie (Wall Hip Hinge — Core i Ochrona Lędźwi)",
+    "aliases": "wall hip hinge zawias biodrowy martwy ciag nauka sciana core ledzwia tyl uda",
+    "category": "core",
+    "phase": 2,
+    "active": false,
+    "equipment": [
+      "none"
+    ],
+    "recommendedResistance": "Masa ciała (opcjonalnie kij od miotły na plecach do kontroli prostej linii kręgosłupa)",
+    "type": "reps",
+    "bilateralReps": false,
+    "defaultSets": 3,
+    "defaultReps": 10,
+    "defaultHoldSec": 2,
+    "defaultRelaxSec": 0,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 60,
+    "unitNote": "powt.",
+    "safetyNote": "IDEALNE DLA 191 CM I ACHILLESA! Golenie przez cały ruch pozostają całkowicie pionowe (0° w lewej kostce — ZERO rozciągania ścięgna Achillesa i ZERO obciążania przodostopia!). Pilnuj idealnie prostych pleców i napiętego brzucha.",
+    "instructions": "Stań tyłem do ściany w odległości ok. 15–20 cm (stopy równolegle na szerokość bioder, miękkie lekko ugięte kolana). Z mocno napiętym brzuchem i prostymi plecami wypychaj same biodra poziomo w tył, aż pośladki delikatnie dotkną ściany (poczujesz pracę tyłu uda, NIE łydki!). Zatrzymaj 2 s i wróć, dopinając pośladki.",
+    "entryCriteria": "Zgoda lekarza/fizjo na pełne, stabilne stanie obunóż (FWB w bucie orto z wyrównaniem lub w obuwiu z podpiętką), bezbolesne `ex-c2-weight-shifts` i `ex-c2-box-squat-chair`.",
+    "redFlags": "Przerwij przy ciągnięciu w łydce/ścięgnie Achillesa (zwykle oznacza zbyt proste kolana lub przeniesienie ciężaru na palce), bólu ścięgna > 2/10 albo kłuciu w odcinku lędźwiowym."
+  },
+  {
+    "id": "ex-c2-standing-band-press",
+    "name": "Wyciskanie Jednorącz Gumą Stojąc (Standing Single-Arm Band Press)",
+    "aliases": "standing single arm band chest press wyciskanie guma stojac antyrotacja core klatka badminton",
+    "category": "upper_push",
+    "phase": 2,
+    "active": false,
+    "equipment": [
+      "power_band"
+    ],
+    "recommendedResistance": "KUDDA żółta (2–10 kg ~4 kg) na start, progresja do KUDDA czerwona (5–15 kg ~10 kg)",
+    "type": "reps",
+    "bilateralReps": true,
+    "defaultSets": 3,
+    "defaultReps": 10,
+    "defaultHoldSec": 1,
+    "defaultRelaxSec": 0,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 60,
+    "unitNote": "powt. / rękę",
+    "safetyNote": "MODYFIKACJA POD ACHILLESA: Wykonuj w pozycji RÓWNOLEGŁEJ (stopy symetrycznie na szerokość bioder, golenie pionowo 0° — NIE rób głębokiego wykroku z rozciągniętą tylną kostką jak na części filmów!). W pełni stabilne obuwie z podpiętką lub but orto z wyrównaniem. Mocny brzuch chroni lędźwia przy 191 cm.",
+    "instructions": "Zaczep długą gumę KUDDA za plecami na wysokości klatki piersiowej (klamka/słupek). Stań tyłem do zaczepu ze stopami RÓWNOLEGLE na szerokość barków (50/50 ciężaru, miękkie kolana). Chwyć gumę jedną ręką przy klatce, zepnij mocno brzuch i pośladki, wyciśnij dłoń prosto przed siebie bez skręcania tułowia i powoli wróć. Zrób obie ręce.",
+    "entryCriteria": "Zgoda ortopedy i fizjoterapeuty na pełne symetryczne stanie obunóż (FWB w bucie orto z wyrównaniem lub w obuwiu sportowym z podpiętką) oraz opanowane `ex-c2-weight-shifts` i `ex-c2-semi-tandem-balance`.",
+    "redFlags": "Przerwij natychmiast przy utracie równowagi, bólu ścięgna Achillesa > 2/10, odruchowym spinaniu lewej łydki/palców, bólu przedniej części barku lub przeproście/bólu lędźwi."
+  },
+  {
+    "id": "ex-c2-gait-heel-toe",
+    "name": "Nauka Przetaczania Stopy w Miejscu (Heel-to-Toe Gait Drill)",
+    "aliases": "gait training heel to toe nauka chodu przetaczanie stopy krok utykanie chodzenie",
+    "category": "mobility",
+    "phase": 2,
+    "active": false,
+    "equipment": [
+      "chair",
+      "none"
+    ],
+    "recommendedResistance": "Masa ciała z asekuracją blatu/krzesła (w bucie orto z kołyską lub obuwiu z podpiętką)",
+    "type": "reps",
+    "bilateralReps": false,
+    "defaultSets": 3,
+    "defaultReps": 10,
+    "defaultHoldSec": 2,
+    "defaultRelaxSec": 2,
+    "defaultDurationSec": 0,
+    "defaultWeightKg": 0,
+    "defaultRestSec": 60,
+    "unitNote": "powt. (przetoczeń)",
+    "safetyNote": "TYLKO PO ZGODZIE LEKARZA NA CHODZENIE Z OBCIĄŻENIEM! Przy przenoszeniu ciężaru na lewą stopę NIGDY nie wypychaj kolana mocno przed palce i nie rozciągaj tylnej łydki w zgięcie grzbietowe > 0° — krok ma być krótki i płynny, z zachowaniem zaleconych klinów/podpiętek.",
+    "instructions": "Stojąc bokiem lub przodem przy długim blacie (dłonie do asekuracji), ustaw lewą stopę o pół stopy przed prawą (bardzo krótki krok!). Przenieś ciężar z prawej nogi na lewą piętę, płynnie przetocz przez środek stopy do pełnego kontaktu przodostopia (bez wspinania się wysoko na palce i bez wypychania kolana w zgięcie grzbietowe > 0°), zatrzymaj 2 s i cofnij.",
+    "entryCriteria": "Zgoda ortopedy i fizjoterapeuty na pełne lub postępujące obciążanie chodu (w bucie orto z obniżonymi klinami lub podczas przejścia do obuwia sportowego z podpiętką 10–15 mm), bezbolesne `ex-c2-weight-shifts` na poziomie min. 50/50.",
+    "redFlags": "Przerwij natychmiast przy kłuciu w ścięgnie podczas przetaczania, bólu > 3/10, wymuszonym uczuciu ciągnięcia z tyłu łydki przy końcu kroku, utracie równowagi lub narastającym obrzęku wieczorem."
   }
 ];
 
@@ -828,57 +1774,114 @@ export const DAY_NAMES = [
 
 export const DEFAULT_WEEKLY_PLAN = {
   1: {
-    title: 'Rozgrzewka → Siła Push + Core + Lewa Noga',
+    location: 'gabinet',
+    title: 'Siła Push + Core + Lewa Noga (KB)',
     exercises: [
-      'ex-cat-cow', 'ex-shoulder-dislocates', // Rozgrzewka kręgosłupa i barków
-      'ex-pushups-3pt', 'ex-kb-floor-press', 'ex-dead-bug', 'ex-quad-sets', 'ex-slr-left',
-      'ex-childs-pose' // Wyciszenie
+      'ex-cat-cow', 'ex-shoulder-dislocates',
+      'ex-pushups-3pt', 'ex-kb-floor-press', 'ex-dead-bug', 'ex-slr-left',
+      'ex-childs-pose'
+    ],
+    bonusExercises: [
+      'ex-c1-leg-cross-seated-kb-calf',
+      'ex-c1-serratus-punch',
+      'ex-quad-sets',
+      'ex-c1-mcgill-curlup',
+      'ex-cobra'
     ]
   },
   2: {
-    title: 'Rozgrzewka → Plecy/Barki + Deska + Biodro',
+    location: 'salon',
+    title: 'Debiut Gum: Barki Prehab + Core + Cross-Ed',
     exercises: [
-      'ex-open-book', 'ex-shoulder-dislocates', // Rozgrzewka barków i piersiowego
-      'ex-band-pull-aparts', 'ex-band-row', 'ex-kb-halo', 'ex-plank-3pt', 'ex-side-hip-abd',
-      'ex-sphinx' // Wyciszenie
+      'ex-c1-seated-thoracic-ext', 'ex-c1-mini-band-wall-slides',
+      'ex-c1-band-face-pull', 'ex-c1-mini-band-ext-rot', 'ex-c1-band-lat-pulldown',
+      'ex-c1-mcgill-curlup', 'ex-c1-leg-cross-band-calf-press'
+    ],
+    bonusExercises: [
+      'ex-c1-leg-thomas-hip-flexor',
+      'ex-c1-leg-hooklying-band-abd',
+      'ex-c1-band-woodchop',
+      'ex-c1-leg-cross-band-ham-curl',
+      'ex-sphinx'
     ]
   },
   3: {
-    title: 'Mobilność + Ochrona Mięśni Nogi',
+    location: 'salon',
+    title: 'Mobilność + Biodra 4FIZJO + Antyrotacja Core',
     exercises: [
-      'ex-cat-cow', 'ex-sphinx',
-      'ex-quad-sets', 'ex-adductor-squeeze', 'ex-pallof-press',
-      'ex-cobra', 'ex-childs-pose'
+      'ex-open-book', 'ex-c1-seated-wall-angels',
+      'ex-c1-leg-hooklying-band-abd', 'ex-c1-leg-seated-hip-flex',
+      'ex-pallof-press', 'ex-c1-leg-cross-band-ham-curl',
+      'ex-childs-pose'
+    ],
+    bonusExercises: [
+      'ex-c1-leg-supine-hip-ir',
+      'ex-adductor-squeeze',
+      'ex-quad-sets',
+      'ex-band-knee-ext',
+      'ex-cobra'
     ]
   },
   4: {
-    title: 'Rozgrzewka → Kettlebell + Core + Lewa Noga',
+    location: 'gabinet',
+    title: 'Kettlebell Siła + Deska + Biodro',
     exercises: [
-      'ex-cat-cow', 'ex-shoulder-dislocates', // Rozgrzewka przed Z-Press i pompkami!
-      'ex-pushups-3pt', 'ex-kb-z-press', 'ex-kb-pullover', 'ex-side-plank-knees', 'ex-band-knee-ext',
-      'ex-cobra' // Wyciszenie
+      'ex-cat-cow', 'ex-band-pull-aparts',
+      'ex-kb-z-press', 'ex-kb-pullover',
+      'ex-plank-3pt', 'ex-side-hip-abd', 'ex-sphinx'
+    ],
+    bonusExercises: [
+      'ex-c1-kb-bottoms-up-hold',
+      'ex-pushups-3pt',
+      'ex-side-plank-knees',
+      'ex-c1-leg-side-hip-add',
+      'ex-c1-bird-dog'
     ]
   },
   5: {
-    title: 'Rozgrzewka → Ramiona/Plecy + Brzuch + Rozciąganie',
+    location: 'salon',
+    title: 'Push/Pull KUDDA + Rotacja Core + Lewa Noga',
     exercises: [
-      'ex-open-book', 'ex-band-pull-aparts', // Rozgrzewka góry ciała
-      'ex-band-row', 'ex-kb-biceps', 'ex-kb-triceps', 'ex-hollow-bent', 'ex-slr-left',
-      'ex-childs-pose' // Wyciszenie
+      'ex-c1-seated-thoracic-ext', 'ex-shoulder-dislocates',
+      'ex-c1-band-chest-press', 'ex-band-row',
+      'ex-c1-band-woodchop', 'ex-band-knee-ext', 'ex-c1-leg-thomas-hip-flexor'
+    ],
+    bonusExercises: [
+      'ex-c1-band-triceps-pushdown',
+      'ex-c1-seated-iyt-scapula',
+      'ex-c1-band-face-pull',
+      'ex-hollow-bent',
+      'ex-childs-pose'
     ]
   },
   6: {
-    title: 'Rozgrzewka → Odrdzewianie Całego Ciała',
+    location: 'gabinet',
+    title: 'Odrdzewianie Całego Ciała (KB + Pośladki + Core)',
     exercises: [
-      'ex-cat-cow', 'ex-sphinx', 'ex-band-pull-aparts', // Rozgrzewka PRZED Kettlebell Halo!
-      'ex-kb-halo', 'ex-dead-bug', 'ex-clamshells', 'ex-prone-hip-ext',
-      'ex-childs-pose' // Wyciszenie
+      'ex-open-book', 'ex-band-pull-aparts',
+      'ex-kb-halo', 'ex-c1-bird-dog',
+      'ex-prone-hip-ext', 'ex-c1-leg-cross-seated-kb-calf', 'ex-cobra'
+    ],
+    bonusExercises: [
+      'ex-clamshells',
+      'ex-kb-biceps',
+      'ex-kb-triceps',
+      'ex-c1-leg-quadruped-fire-hydrant',
+      'ex-figure-4'
     ]
   },
   0: {
-    title: 'Aktywna Regeneracja i Rozruch (Lekki)',
+    location: 'salon',
+    title: 'Aktywna Regeneracja i Mobilność (Lekki)',
     exercises: [
-      'ex-cat-cow', 'ex-sphinx', 'ex-cobra', 'ex-open-book', 'ex-childs-pose', 'ex-quad-sets'
+      'ex-cat-cow', 'ex-sphinx', 'ex-cobra',
+      'ex-c1-leg-thomas-hip-flexor', 'ex-c1-leg-supine-hip-ir', 'ex-childs-pose'
+    ],
+    bonusExercises: [
+      'ex-quad-sets',
+      'ex-c1-seated-wall-angels',
+      'ex-c1-mini-band-wall-slides',
+      'ex-hamstring-safe'
     ]
   }
 };
