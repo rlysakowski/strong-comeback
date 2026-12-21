@@ -205,6 +205,85 @@ class App {
     });
   }
 
+  startGuidedRepSet(exId, setIdx, sideNum = 1) {
+    const session = store.state.activeSession;
+    const item = session?.items.find(i => i.exerciseId === exId);
+    const ex = store.getExercise(exId);
+    if (!item || !ex || !item.sets[setIdx]) return;
+
+    const s = item.sets[setIdx];
+    const targetReps = Math.max(1, Number(sideNum === 2 ? (s.repsL ?? s.reps) : (s.repsR ?? s.reps)) || ex.defaultReps || 10);
+    const holdSec = Math.max(1, Number(item.holdSec) || ex.defaultHoldSec || 2);
+    const relaxSec = Math.max(1, Number(item.relaxSec) || ex.defaultRelaxSec || 2);
+    const totalSets = item.sets.length;
+    const sides = getExerciseGuide(ex).sides || 1;
+    const sideLabel = sides === 2 ? ` • Strona ${sideNum}/2` : '';
+
+    this.stopTimer();
+    sound.unlock();
+    sound.acquireWakeLock();
+
+    const prepSec = Number(store.state.profile.prepLeadSec ?? 5) || (sides === 2 && sideNum === 2 ? 5 : 3);
+    const labelBase = `${ex.name} — Seria ${setIdx + 1}/${totalSets}${sideLabel}`;
+    const customPrepLabel = sides === 2 && sideNum === 2 ? '🔄 ZMIEŃ STRONĘ (Strona 2/2)' : null;
+
+    const onPacerComplete = () => {
+      if (sides === 2 && sideNum === 1) {
+        this.toast('🔄 Zmień stronę — za chwilę Strona 2/2!');
+        setTimeout(() => this.startGuidedRepSet(ex.id, setIdx, 2), 450);
+        return;
+      }
+
+      const curSession = store.state.activeSession;
+      const curItem = curSession?.items.find(i => i.exerciseId === ex.id);
+      if (!curItem || !curItem.sets[setIdx]) return;
+      if (!curItem.sets[setIdx].done) {
+        store.updateSessionSet(ex.id, setIdx, { done: true });
+      }
+      const nextIdx = curItem.sets.findIndex((st, i) => i > setIdx && !st.done);
+      if (nextIdx !== -1) {
+        const autoChain = store.state.profile.autoChainTimedSets !== false;
+        setTimeout(() => {
+          this.startTimer({
+            mode: 'rest',
+            label: autoChain
+              ? `Przerwa → Seria ${nextIdx + 1}/${curItem.sets.length}: ${ex.name}`
+              : `Przerwa: ${ex.name}`,
+            seconds: curItem.restSec,
+            exerciseId: ex.id,
+            onComplete: autoChain
+              ? () => {
+                  setTimeout(() => this.startGuidedRepSet(ex.id, nextIdx, 1), 450);
+                }
+              : null
+          });
+        }, 450);
+      } else {
+        this.toast(`🏆 ${ex.name} — wszystkie serie ukończone!`);
+      }
+    };
+
+    this.timer = {
+      mode: 'prep',
+      isPacer: true,
+      customPrepLabel,
+      pacerRep: 1,
+      pacerTotalReps: targetReps,
+      pacerHoldSec: holdSec,
+      pacerRelaxSec: relaxSec,
+      labelBase,
+      label: `${labelBase} (${targetReps}×${holdSec}s)`,
+      totalSec: prepSec,
+      endTime: Date.now() + prepSec * 1000,
+      exerciseId: ex.id,
+      onComplete: onPacerComplete,
+      lastTickSec: prepSec,
+      tenSecWarned: false
+    };
+    this.renderTimerBar();
+    this.timerInterval = setInterval(() => this.tickTimer(), 150);
+  }
+
   startTimer({ mode = 'rest', label = 'Przerwa', seconds = 60, exerciseId = null, onComplete = null, skipPrep = false, customPrepLabel = null }) {
     this.stopTimer();
     sound.unlock();
@@ -243,7 +322,7 @@ class App {
   }
 
   adjustActiveTimer(deltaSec) {
-    if (!this.timer || this.timer.mode === 'prep') return;
+    if (!this.timer || this.timer.mode === 'prep' || this.timer.isPacer) return;
     this.timer.endTime += deltaSec * 1000;
     this.timer.totalSec = Math.max(5, this.timer.totalSec + deltaSec);
     // Jeśli to przerwa ćwiczenia, zaktualizuj także przerwę ćwiczenia na dziś (z pytaniem o zapis na stałe!)
@@ -263,6 +342,47 @@ class App {
     const remSec = Math.ceil(remMs / 1000);
 
     if (remSec <= 0) {
+      // Tryb licznika powtórzeń z przytrzymaniem (np. SLR / Quad Sets): prep -> hold <-> relax
+      if (this.timer.isPacer) {
+        if (this.timer.mode === 'prep' || this.timer.mode === 'relax') {
+          if (this.timer.mode === 'relax') {
+            this.timer.pacerRep += 1;
+          }
+          sound.playStartGo();
+          if (navigator.vibrate) navigator.vibrate(100);
+          const hSec = this.timer.pacerHoldSec;
+          this.timer.mode = 'hold';
+          this.timer.totalSec = hSec;
+          this.timer.endTime = Date.now() + hSec * 1000;
+          this.timer.lastTickSec = hSec;
+          this.timer.label = `Powt. ${this.timer.pacerRep}/${this.timer.pacerTotalReps} • ${this.timer.labelBase}`;
+          if (this.timer.pacerRep === 1) this.toast('🚀 START — Powt. 1!');
+          this.renderTimerBar(hSec);
+          return;
+        }
+        if (this.timer.mode === 'hold') {
+          if (this.timer.pacerRep >= this.timer.pacerTotalReps) {
+            const cb = this.timer.onComplete;
+            this.stopTimer();
+            sound.playTimerComplete();
+            if (navigator.vibrate) navigator.vibrate([150, 80, 150, 80, 220]);
+            this.toast('🔔 Seria zakończona!');
+            if (typeof cb === 'function') cb();
+            return;
+          }
+          // Koniec fazy trzymania -> przejście do opuszczenia / luzu
+          sound.playSetDone();
+          const rSec = this.timer.pacerRelaxSec;
+          this.timer.mode = 'relax';
+          this.timer.totalSec = rSec;
+          this.timer.endTime = Date.now() + rSec * 1000;
+          this.timer.lastTickSec = rSec;
+          this.timer.label = `Po powt. ${this.timer.pacerRep}/${this.timer.pacerTotalReps} • ${this.timer.labelBase}`;
+          this.renderTimerBar(rSec);
+          return;
+        }
+      }
+
       // Przejście z odliczania „Przygotuj się” do właściwego czasu serii (Deska/Rozciąganie)
       if (this.timer.mode === 'prep') {
         sound.playStartGo();
@@ -294,8 +414,13 @@ class App {
       sound.playTenSecWarn();
     }
 
-    // Wyraźne pikanie 3 - 2 - 1 przed końcem!
-    if (remSec <= 3 && remSec !== this.timer.lastTickSec) {
+    // W fazie 'hold' pikaj co sekundę, żeby słyszeć rytm bez patrzenia na telefon!
+    if (this.timer.isPacer && this.timer.mode === 'hold') {
+      if (remSec !== this.timer.lastTickSec && remSec > 0) {
+        sound.playCountdownTick();
+      }
+    } else if (remSec <= 3 && remSec !== this.timer.lastTickSec) {
+      // Wyraźne pikanie 3 - 2 - 1 przed końcem!
       sound.playCountdownTick();
     }
     this.timer.lastTickSec = remSec;
@@ -320,11 +445,22 @@ class App {
     const pct = Math.max(0, Math.min(100, (remSec / this.timer.totalSec) * 100));
     const m = Math.floor(remSec / 60);
     const s = String(remSec % 60).padStart(2, '0');
-    const timeText = `${m}:${s}`;
+    const timeText = this.timer.isPacer && this.timer.mode !== 'prep' ? `${remSec}s` : `${m}:${s}`;
     const isPrep = this.timer.mode === 'prep';
     const isWork = this.timer.mode === 'work';
-    const modeClass = isPrep ? 'mode-prep' : isWork ? 'mode-work' : 'mode-rest';
-    const modeLabel = isPrep ? (this.timer.customPrepLabel || '⚡ PRZYGOTUJ SIĘ') : isWork ? '⏱ CZAS SERII' : '⏳ PRZERWA';
+    const isHold = this.timer.mode === 'hold';
+    const isRelax = this.timer.mode === 'relax';
+    const modeClass = isPrep ? 'mode-prep' : isHold ? 'mode-hold' : isRelax ? 'mode-relax' : isWork ? 'mode-work' : 'mode-rest';
+    const modeLabel = isPrep
+      ? (this.timer.customPrepLabel || '⚡ PRZYGOTUJ SIĘ')
+      : isHold
+        ? `🟢 TRZYMAJ • POWT. ${this.timer.pacerRep}/${this.timer.pacerTotalReps}`
+        : isRelax
+          ? `🔵 OPUŚĆ / LUZ • POWT. ${this.timer.pacerRep}/${this.timer.pacerTotalReps}`
+          : isWork
+            ? '⏱ CZAS SERII'
+            : '⏳ PRZERWA';
+    const hideAdjust = isPrep || this.timer.isPacer;
 
     this.timerBarEl.className = `floating-timer visible ${modeClass}`;
     this.timerBarEl.innerHTML = `
@@ -336,7 +472,7 @@ class App {
         </div>
         <div class="ft-time">${timeText}</div>
         <div class="ft-btns">
-          ${isPrep ? '' : '<button class="ft-btn" id="ftMinus">−15s</button><button class="ft-btn" id="ftPlus">+15s</button>'}
+          ${hideAdjust ? '' : '<button class="ft-btn" id="ftMinus">−15s</button><button class="ft-btn" id="ftPlus">+15s</button>'}
           <button class="ft-btn ft-skip" id="ftSkip">Pomiń</button>
         </div>
       </div>

@@ -227,9 +227,14 @@ export function renderDashboardView(container, app) {
                       const eLt = ACHILLES_LIGHTS[en.achillesLight || 'green'];
                       const eEase = en.ease ? EASE_LEVELS[en.ease] : null;
                       const kbW = en.weightKg || Math.max(0, ...(en.sets || []).map(s => Number(s.weightKg) || 0));
+                      const hasAsym = (en.sets || []).some(s => s.repsR != null && s.repsL != null && s.repsR !== s.repsL);
+                      const plSummary = hasAsym
+                        ? ' (' + (en.sets || []).map(s => `${s.repsR}P/${s.repsL}L`).join(', ') + ')'
+                        : '';
+                      const holdTag = en.holdSec > 0 ? ` • ⏳ ${en.holdSec}s` : '';
                       return `
                         <div class="hist-ex-mini">
-                          <span>${eLt.emoji} <strong>${escapeHtml(en.exerciseName)}</strong>${kbW > 0 ? ` <span class="hist-kb">${kbW} kg</span>` : ''}${eEase ? ` • ${eEase.emoji} ${eEase.label}` : ''}</span>
+                          <span>${eLt.emoji} <strong>${escapeHtml(en.exerciseName)}</strong>${plSummary}${kbW > 0 ? ` <span class="hist-kb">${kbW} kg</span>` : ''}${holdTag}${eEase ? ` • ${eEase.emoji} ${eEase.label}` : ''}</span>
                           ${en.note ? `<div class="hist-ex-note">„${escapeHtml(en.note)}”</div>` : ''}
                         </div>
                       `;
@@ -700,8 +705,7 @@ function openEditLogModal(app, log) {
                   <label class="field-label">🏋️ Ciężar Kettlebella</label>
                   <select class="text-input entry-kb-inp">
                     <option value="0" ${curKb === 0 ? 'selected' : ''}>Brak (0 kg)</option>
-                    ${KB_WEIGHT_OPTIONS.map(opt => `<option value="${opt.kg}" ${curKb === opt.kg ? 'selected' : ''}>${opt.label}</option>`).join('')}
-                    ${curKb > 0 && !KB_WEIGHT_OPTIONS.some(o => o.kg === curKb) ? `<option value="${curKb}" selected>${curKb} kg</option>` : ''}
+                    ${KB_WEIGHT_OPTIONS.map(opt => `<option value="${opt.kg}" ${(curKb === 10 ? 12 : curKb) === opt.kg ? 'selected' : ''}>${opt.label}</option>`).join('')}
                   </select>
                 </div>
                 <div>

@@ -1760,3 +1760,70 @@ h3 { font-size: 1.08rem; font-weight: 700; line-height: 1.3; }
   height: 38px;
   font-family: inherit;
 }
+
+/* =========================================================================
+   v2.0: PRZYTRZYMANIE + PIKACZ (GUIDED PACER) & OSOBNE POWTÓRZENIA P / L
+   ========================================================================= */
+.hold-control-bar {
+  margin-top: 6px;
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(16, 185, 129, 0.32);
+}
+.chip-pacer {
+  background: var(--emerald-soft);
+  border-color: var(--emerald);
+  color: #6EE7B7;
+  font-weight: 800;
+}
+.bilateral-reps-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.pl-box {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  overflow: hidden;
+  height: 38px;
+}
+.pl-tag {
+  font-size: 0.72rem;
+  font-weight: 900;
+  padding: 0 6px;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.pl-tag.pl-r {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7DD3FC;
+}
+.pl-tag.pl-l {
+  background: rgba(245, 158, 11, 0.16);
+  color: #FCD34D;
+}
+.pl-input {
+  width: 38px;
+  height: 38px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  text-align: center;
+  font-size: 0.98rem;
+  font-weight: 800;
+  font-family: inherit;
+  -moz-appearance: textfield;
+}
+.pl-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+.floating-timer.mode-hold { border-color: var(--emerald); }
+.floating-timer.mode-hold .ft-progress { background: var(--emerald); }
+.floating-timer.mode-hold .ft-mode { color: #6EE7B7; }
+
+.floating-timer.mode-relax { border-color: var(--cyan); }
+.floating-timer.mode-relax .ft-progress { background: var(--cyan); }
+.floating-timer.mode-relax .ft-mode { color: var(--cyan); }

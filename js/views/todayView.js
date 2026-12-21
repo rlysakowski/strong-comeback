@@ -29,16 +29,20 @@ function formatSec(sec) {
 
 function formatLastPerf(perf) {
   if (!perf) return 'Pierwsze wykonanie — ustawiamy bazę';
+  const holdSuffix = perf.holdSec > 0 ? ` • przytrzymanie ${perf.holdSec}s` : '';
   if (perf.type === 'time') {
     const vals = perf.sets.map(s => `${s.durationSec}s`).join(', ');
     return `Ostatnio (${perf.date.slice(5)}): ${vals} • przerwa ${perf.restSec}s`;
   }
+  const repTxt = s => (s.repsR != null && s.repsL != null && s.repsR !== s.repsL)
+    ? `${s.repsR}P/${s.repsL}L`
+    : `${s.repsR ?? s.reps}`;
   if (perf.type === 'weight_reps') {
-    const vals = perf.sets.map(s => `${s.reps}×${s.weightKg}kg`).join(', ');
-    return `Ostatnio (${perf.date.slice(5)}): ${vals} • przerwa ${perf.restSec}s`;
+    const vals = perf.sets.map(s => `${repTxt(s)}×${s.weightKg}kg`).join(', ');
+    return `Ostatnio (${perf.date.slice(5)}): ${vals} • przerwa ${perf.restSec}s${holdSuffix}`;
   }
-  const vals = perf.sets.map(s => s.reps).join(', ');
-  return `Ostatnio (${perf.date.slice(5)}): ${vals} powt. • przerwa ${perf.restSec}s`;
+  const vals = perf.sets.map(s => repTxt(s)).join(', ');
+  return `Ostatnio (${perf.date.slice(5)}): ${vals} powt.${holdSuffix} • przerwa ${perf.restSec}s`;
 }
 
 export function renderTodayView(container, app) {
@@ -228,6 +232,10 @@ export function renderTodayView(container, app) {
       const allDone = item.sets.length > 0 && item.sets.every(s => s.done);
       const restChanged = item.restSec !== ex.defaultRestSec;
       const showRestPrompt = restChanged && !item.restPromptDismissed;
+      const hasHold = ex.type !== 'time' && ((item.holdSec || 0) > 0 || (ex.defaultHoldSec || 0) > 0);
+      const curHoldSec = item.holdSec ?? ex.defaultHoldSec ?? 0;
+      const holdChanged = hasHold && curHoldSec !== (ex.defaultHoldSec || 0);
+      const showHoldPrompt = holdChanged && !item.holdPromptDismissed;
       const dur = store.estimateExerciseDuration(ex, item.sets, item.restSec);
       const durMin = Math.max(1, Math.round(dur.totalSec / 60));
       const isWarmup = idx < 2 && ex.category === 'mobility';
@@ -280,13 +288,41 @@ export function renderTodayView(container, app) {
             </div>
           ` : ''}
 
+          ${hasHold ? `
+            <!-- Pasek czasu przytrzymania powtórzenia + pikający licznik (SLR / Quad Sets itp.) -->
+            <div class="rest-control-bar hold-control-bar">
+              <div class="rest-control-left">
+                <span class="rest-label">⏳ Przytrzymanie:</span>
+                <strong class="rest-val ${holdChanged ? 'changed' : ''}">${curHoldSec}s</strong>
+                ${holdChanged ? `<span class="rest-orig">(domyślnie: ${ex.defaultHoldSec}s)</span>` : ''}
+              </div>
+              <div class="rest-control-btns">
+                <button class="chip-btn" data-action="adj-hold" data-ex-id="${ex.id}" data-delta="-1">−1s</button>
+                <button class="chip-btn" data-action="adj-hold" data-ex-id="${ex.id}" data-delta="1">+1s</button>
+                ${curHoldSec > 0 ? `<button class="chip-btn chip-pacer" data-action="start-pacer-next" data-ex-id="${ex.id}" title="Start serii z pikającym licznikiem powtórzeń i sekund">▶ Pikacz</button>` : ''}
+              </div>
+            </div>
+          ` : ''}
+
+          ${showHoldPrompt ? `
+            <div class="permanent-prompt-box">
+              <div class="permanent-prompt-text">
+                ⚡ Zmieniono przytrzymanie <strong>${ex.defaultHoldSec}s → ${curHoldSec}s</strong>. Zapisać na stałe?
+              </div>
+              <div class="permanent-prompt-actions">
+                <button class="btn btn-xs btn-ghost" data-action="hold-only-today" data-ex-id="${ex.id}">Tylko na dziś</button>
+                <button class="btn btn-xs btn-primary" data-action="hold-save-perm" data-ex-id="${ex.id}">Zmień na stałe</button>
+              </div>
+            </div>
+          ` : ''}
+
           <!-- Serie -->
           ${ex.type === 'weight_reps' ? `
             <div class="kb-quick-bar">
               <span class="fb-lbl">🏋️ Kettlebell:</span>
               <div class="fb-pills">
                 ${KB_WEIGHT_OPTIONS.map(opt => {
-                  const activeW = item.sets.length && item.sets.every(s => Number(s.weightKg) === opt.kg);
+                  const activeW = item.sets.length && item.sets.every(s => (Number(s.weightKg) === 10 ? 12 : Number(s.weightKg)) === opt.kg);
                   return `<button type="button" class="fb-pill ${activeW ? 'active' : ''}" data-action="set-all-kb" data-ex-id="${ex.id}" data-kg="${opt.kg}">${opt.kg === 8 ? '8 kg (góra)' : opt.kg + ' kg'}</button>`;
                 }).join('')}
               </div>
@@ -296,16 +332,19 @@ export function renderTodayView(container, app) {
             <div class="sets-header">
               <span>Seria</span>
               ${ex.type === 'weight_reps' ? '<span>Kettlebell</span>' : ''}
-              <span>${ex.type === 'time' ? 'Czas (sek.)' : escapeHtml(ex.unitNote || 'Powtórzenia')}</span>
+              <span>${ex.type === 'time' ? 'Czas (sek.)' : (ex.bilateralReps ? 'Prawa / Lewa' : escapeHtml(ex.unitNote || 'Powtórzenia'))}</span>
               <span>Gotowe</span>
             </div>
-            ${item.sets.map((s, sIdx) => `
+            ${item.sets.map((s, sIdx) => {
+              const cleanKg = Number(s.weightKg) === 10 ? 12 : Number(s.weightKg);
+              const valR = s.repsR ?? s.reps;
+              const valL = s.repsL ?? s.reps;
+              return `
               <div class="set-row ${s.done ? 'done' : ''}">
                 <span class="set-num">${sIdx + 1}</span>
                 ${ex.type === 'weight_reps' ? `
                   <select class="kb-select" data-action="input-set" data-ex-id="${ex.id}" data-set="${sIdx}" data-field="weightKg">
-                    ${KB_WEIGHT_OPTIONS.map(opt => `<option value="${opt.kg}" ${Number(s.weightKg) === opt.kg ? 'selected' : ''}>${opt.kg === 8 ? '8kg (góra)' : opt.kg + ' kg'}</option>`).join('')}
-                    ${!KB_WEIGHT_OPTIONS.some(o => o.kg === Number(s.weightKg)) ? `<option value="${s.weightKg}" selected>${s.weightKg} kg</option>` : ''}
+                    ${KB_WEIGHT_OPTIONS.map(opt => `<option value="${opt.kg}" ${cleanKg === opt.kg ? 'selected' : ''}>${opt.kg === 8 ? '8kg (góra)' : opt.kg + ' kg'}</option>`).join('')}
                   </select>
                 ` : ''}
 
@@ -319,12 +358,29 @@ export function renderTodayView(container, app) {
                     </div>
                     <button class="btn-timer-mini" data-action="start-work-timer" data-ex-id="${ex.id}" data-set="${sIdx}" data-sec="${s.durationSec}" title="Odlicz czas serii">⏱</button>
                   </div>
+                ` : ex.bilateralReps ? `
+                  <div class="bilateral-reps-cell">
+                    <label class="pl-box" title="Prawa strona">
+                      <span class="pl-tag pl-r">P</span>
+                      <input type="number" inputmode="numeric" class="pl-input" value="${valR}" min="0" max="200"
+                        data-action="input-set" data-ex-id="${ex.id}" data-set="${sIdx}" data-field="repsR">
+                    </label>
+                    <label class="pl-box" title="Lewa strona">
+                      <span class="pl-tag pl-l">L</span>
+                      <input type="number" inputmode="numeric" class="pl-input" value="${valL}" min="0" max="200"
+                        data-action="input-set" data-ex-id="${ex.id}" data-set="${sIdx}" data-field="repsL">
+                    </label>
+                    ${hasHold && curHoldSec > 0 ? `<button class="btn-timer-mini" data-action="start-pacer-timer" data-ex-id="${ex.id}" data-set="${sIdx}" title="Pikacz: ${curHoldSec}s przytrzymania">⏱</button>` : ''}
+                  </div>
                 ` : `
-                  <div class="num-stepper">
-                    <button class="step-btn" data-action="step-set" data-ex-id="${ex.id}" data-set="${sIdx}" data-field="reps" data-delta="-1">−</button>
-                    <input type="number" inputmode="numeric" class="set-input" value="${s.reps}" min="0" max="200"
-                      data-action="input-set" data-ex-id="${ex.id}" data-set="${sIdx}" data-field="reps">
-                    <button class="step-btn" data-action="step-set" data-ex-id="${ex.id}" data-set="${sIdx}" data-field="reps" data-delta="1">+</button>
+                  <div class="time-set-cell">
+                    <div class="num-stepper">
+                      <button class="step-btn" data-action="step-set" data-ex-id="${ex.id}" data-set="${sIdx}" data-field="reps" data-delta="-1">−</button>
+                      <input type="number" inputmode="numeric" class="set-input" value="${s.reps}" min="0" max="200"
+                        data-action="input-set" data-ex-id="${ex.id}" data-set="${sIdx}" data-field="reps">
+                      <button class="step-btn" data-action="step-set" data-ex-id="${ex.id}" data-set="${sIdx}" data-field="reps" data-delta="1">+</button>
+                    </div>
+                    ${hasHold && curHoldSec > 0 ? `<button class="btn-timer-mini" data-action="start-pacer-timer" data-ex-id="${ex.id}" data-set="${sIdx}" title="Pikacz: odlicza powtórzenia i ${curHoldSec}s przytrzymania">⏱</button>` : ''}
                   </div>
                 `}
 
@@ -333,7 +389,7 @@ export function renderTodayView(container, app) {
                   ${s.done ? '✓' : ''}
                 </button>
               </div>
-            `).join('')}
+            `}).join('')}
           </div>
 
           <div class="ex-run-foot">
@@ -457,6 +513,46 @@ function bindTodayEvents(container, app, session) {
         store.saveRestPermanently(exId, item.restSec);
         app.toast(`Zapisano przerwę ${formatSec(item.restSec)} na stałe!`);
       }
+      return;
+    }
+
+    if (action === 'adj-hold') {
+      const delta = Number(el.dataset.delta);
+      const item = session?.items.find(i => i.exerciseId === exId);
+      const ex = store.getExercise(exId);
+      if (item) {
+        const cur = item.holdSec ?? ex?.defaultHoldSec ?? 0;
+        store.updateSessionHold(exId, cur + delta);
+      }
+      return;
+    }
+
+    if (action === 'hold-only-today') {
+      store.dismissHoldPromptForToday(exId);
+      app.toast('Czas przytrzymania zmieniony tylko na dziś.');
+      return;
+    }
+
+    if (action === 'hold-save-perm') {
+      const item = session?.items.find(i => i.exerciseId === exId);
+      if (item) {
+        store.saveHoldPermanently(exId, item.holdSec);
+        app.toast(`Zapisano przytrzymanie ${item.holdSec}s na stałe!`);
+      }
+      return;
+    }
+
+    if (action === 'start-pacer-timer') {
+      const setIdx = Number(el.dataset.set);
+      app.startGuidedRepSet(exId, setIdx, 1);
+      return;
+    }
+
+    if (action === 'start-pacer-next') {
+      const item = session?.items.find(i => i.exerciseId === exId);
+      if (!item || !item.sets.length) return;
+      const nextIdx = item.sets.findIndex(s => !s.done);
+      app.startGuidedRepSet(exId, nextIdx === -1 ? 0 : nextIdx, 1);
       return;
     }
 
@@ -653,7 +749,7 @@ function openAddExerciseToTodayModal(app, session) {
       <div class="picker-group" data-group="${catId}">
         <div class="picker-group-head" style="color:${cat.color}">${cat.label} (${items.length})</div>
         ${items.map(ex => `
-          <button type="button" class="picker-item" data-pick-ex="${ex.id}" data-search="${escapeHtml(normalizePl(ex.name + ' ' + cat.label))}">
+          <button type="button" class="picker-item" data-pick-ex="${ex.id}" data-search="${escapeHtml(normalizePl(ex.name + ' ' + (ex.aliases || '') + ' ' + cat.label))}">
             <div>
               <div class="picker-name">${escapeHtml(ex.name)}</div>
               <div class="picker-sub">${ex.defaultSets} ser.${ex.type === 'weight_reps' ? ` • ${ex.defaultWeightKg}kg` : ''} • przerwa ${ex.defaultRestSec}s</div>
@@ -668,7 +764,7 @@ function openAddExerciseToTodayModal(app, session) {
   app.openModal({
     title: 'Dodaj ćwiczenie na dziś',
     bodyHtml: `
-      <p class="muted" style="margin-bottom:10px">Wpisz np. <strong>pompki</strong>, <strong>deska</strong>, <strong>kettle</strong> lub wybierz z kategorii poniżej:</p>
+      <p class="muted" style="margin-bottom:10px">Wpisz np. <strong>kobra</strong>, <strong>sfinks</strong>, <strong>pompki</strong>, <strong>deska</strong>, <strong>kettle</strong> lub wybierz z kategorii poniżej:</p>
       <input type="search" id="todayExSearch" class="text-input" placeholder="Szukaj ćwiczenia..." style="margin-bottom:12px" />
       <div class="picker-list" id="todayExPickerList">
         ${activeList.length === 0 ? '<p class="muted">Wszystkie aktywne ćwiczenia są już na dzisiejszej liście.</p>' : groupedHtml}

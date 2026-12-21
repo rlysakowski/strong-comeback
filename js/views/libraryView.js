@@ -20,7 +20,7 @@ export function renderLibraryView(container, app) {
     if (f.phase !== 'all' && ex.phase !== Number(f.phase)) return false;
     if (f.category !== 'all' && ex.category !== f.category) return false;
     if (f.query) {
-      const hay = normalizePl(`${ex.name} ${ex.safetyNote || ''} ${ex.instructions || ''}`);
+      const hay = normalizePl(`${ex.name} ${ex.aliases || ''} ${ex.safetyNote || ''} ${ex.instructions || ''}`);
       if (!hay.includes(normalizePl(f.query))) return false;
     }
     return true;

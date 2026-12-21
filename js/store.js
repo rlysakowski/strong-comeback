@@ -92,14 +92,15 @@ export function daysBetween(dateStrA, dateStrB) {
   return Math.round((b - a) / 86400000);
 }
 
-export const APP_VERSION = '1.9.4';
+export const APP_VERSION = '2.0';
 
 function createInitialState() {
   return {
-    version: 3,
+    version: 4,
     migrations: {
       sundayActiveRecoveryV1: true,
-      warmupPlanV2: true
+      warmupPlanV2: true,
+      v2Upgrades: true
     },
     profile: {
       heroName: 'Wojownik',
@@ -179,6 +180,29 @@ class Store {
         }
       });
       merged.migrations.warmupPlanV2 = true;
+    }
+
+    // Jednorazowa migracja v2.0: usunięcie 10 kg, Kobra/Sfinks łatwe do wyszukania, Dziecko 1×90s, P/L powtórzenia, parametr przytrzymania (holdSec)
+    if (!merged.migrations.v2Upgrades) {
+      merged.exercises.forEach(cur => {
+        const def = DEFAULT_EXERCISES.find(d => d.id === cur.id);
+        if (cur.defaultWeightKg === 10) cur.defaultWeightKg = 12;
+        if (def) {
+          if (def.aliases) cur.aliases = def.aliases;
+          if (def.bilateralReps) cur.bilateralReps = true;
+          if (def.defaultHoldSec && cur.defaultHoldSec == null) cur.defaultHoldSec = def.defaultHoldSec;
+          if (def.defaultRelaxSec && cur.defaultRelaxSec == null) cur.defaultRelaxSec = def.defaultRelaxSec;
+        }
+        if (cur.id === 'ex-sphinx' && def) cur.name = def.name;
+        if (cur.id === 'ex-cobra' && def) cur.name = def.name;
+        if (cur.id === 'ex-childs-pose' && def) {
+          cur.name = def.name;
+          cur.defaultSets = 1;
+          cur.defaultDurationSec = 90;
+          cur.instructions = def.instructions;
+        }
+      });
+      merged.migrations.v2Upgrades = true;
     }
     return merged;
   }
@@ -531,25 +555,69 @@ class Store {
   // AKTYWNA SESJA DZISIEJSZEGO TRENINGU
   // =========================================================================
   buildSessionItem(ex) {
-    const sets = Array.from({ length: ex.defaultSets }, (_, i) => ({
-      reps: ex.type !== 'time'
+    const sets = Array.from({ length: ex.defaultSets }, (_, i) => {
+      const baseReps = ex.type !== 'time'
         ? (ex.defaultSetTargets && ex.defaultSetTargets[i] != null ? ex.defaultSetTargets[i] : ex.defaultReps)
-        : 0,
-      durationSec: ex.type === 'time' ? ex.defaultDurationSec : 0,
-      weightKg: ex.type === 'weight_reps' ? ex.defaultWeightKg : 0,
-      done: false
-    }));
+        : 0;
+      const baseW = ex.type === 'weight_reps' ? (ex.defaultWeightKg === 10 ? 12 : ex.defaultWeightKg) : 0;
+      return {
+        reps: baseReps,
+        repsR: ex.bilateralReps ? baseReps : undefined,
+        repsL: ex.bilateralReps ? baseReps : undefined,
+        durationSec: ex.type === 'time' ? ex.defaultDurationSec : 0,
+        weightKg: baseW,
+        done: false
+      };
+    });
     return {
       exerciseId: ex.id,
       restSec: ex.defaultRestSec,
       originalRestSec: ex.defaultRestSec,
       restPromptDismissed: false,
+      holdSec: ex.defaultHoldSec || 0,
+      relaxSec: ex.defaultRelaxSec || 0,
+      holdPromptDismissed: false,
       ease: null,              // 'easy' | 'ok' | 'hard' | 'too_hard'
       achillesLight: 'green',  // domyślnie zielone (0 wpływu)
       note: '',
       customWeightKg: 0,
       sets
     };
+  }
+
+  updateSessionHold(exId, newHoldSec) {
+    const session = this.ensureTodaySession();
+    const item = session.items.find(i => i.exerciseId === exId);
+    if (!item) return null;
+    const clamped = Math.max(0, Math.min(30, Math.round(newHoldSec)));
+    item.holdSec = clamped;
+    const ex = this.getExercise(exId);
+    item.holdPromptDismissed = Boolean(ex && clamped === (ex.defaultHoldSec || 0));
+    this.save();
+    return item;
+  }
+
+  dismissHoldPromptForToday(exId) {
+    const session = this.ensureTodaySession();
+    const item = session.items.find(i => i.exerciseId === exId);
+    if (!item) return;
+    item.holdPromptDismissed = true;
+    this.save();
+  }
+
+  saveHoldPermanently(exId, holdSec) {
+    const ex = this.getExercise(exId);
+    if (!ex) return;
+    ex.defaultHoldSec = Math.max(0, Math.min(30, Math.round(holdSec)));
+    const session = this.state.activeSession;
+    if (session) {
+      const item = session.items.find(i => i.exerciseId === exId);
+      if (item) {
+        item.holdSec = ex.defaultHoldSec;
+        item.holdPromptDismissed = true;
+      }
+    }
+    this.save();
   }
 
   updateSessionExerciseFeedback(exId, patch) {
@@ -569,8 +637,21 @@ class Store {
       this.state.activeSession.date === todayStr &&
       forceDayId === null
     ) {
-      // Usuń ewentualne usunięte ćwiczenia
+      // Usuń ewentualne usunięte ćwiczenia i uzupełnij nowe pola v2.0 (holdSec, P/L, brak 10kg)
       this.state.activeSession.items = this.state.activeSession.items.filter(it => this.getExercise(it.exerciseId));
+      this.state.activeSession.items.forEach(it => {
+        const ex = this.getExercise(it.exerciseId);
+        if (!ex) return;
+        if (it.holdSec === undefined && ex.defaultHoldSec) it.holdSec = ex.defaultHoldSec;
+        if (it.relaxSec === undefined && ex.defaultRelaxSec) it.relaxSec = ex.defaultRelaxSec;
+        it.sets.forEach(s => {
+          if (ex.type === 'weight_reps' && Number(s.weightKg) === 10) s.weightKg = 12;
+          if (ex.bilateralReps) {
+            if (s.repsR === undefined) s.repsR = Number(s.reps) || ex.defaultReps;
+            if (s.repsL === undefined) s.repsL = Number(s.reps) || ex.defaultReps;
+          }
+        });
+      });
       return this.state.activeSession;
     }
 
@@ -671,6 +752,15 @@ class Store {
       }
     }
     item.sets[setIdx] = { ...item.sets[setIdx], ...patch };
+    // Jeśli ćwiczenie ma osobne powtórzenia P/L, utrzymuj średnie reps dla kompatybilności
+    const s = item.sets[setIdx];
+    if (patch.repsR !== undefined || patch.repsL !== undefined) {
+      const rR = Number(s.repsR ?? s.reps) || 0;
+      const rL = Number(s.repsL ?? s.reps) || 0;
+      s.repsR = rR;
+      s.repsL = rL;
+      s.reps = Math.round((rR + rL) / 2);
+    }
     this.save();
     return item.sets[setIdx];
   }
@@ -682,6 +772,8 @@ class Store {
     const last = item.sets[item.sets.length - 1] || { reps: 10, durationSec: 30, weightKg: 8 };
     item.sets.push({
       reps: last.reps,
+      repsR: last.repsR,
+      repsL: last.repsL,
       durationSec: last.durationSec,
       weightKg: last.weightKg,
       done: false
@@ -708,7 +800,8 @@ class Store {
       const ex = this.getExercise(item.exerciseId);
       if (!ex) return;
       const doneSets = item.sets.filter(s => s.done);
-      if (doneSets.length === 0 && item.restSec === ex.defaultRestSec) return;
+      const holdChanged = (ex.defaultHoldSec || 0) > 0 && (item.holdSec || 0) !== (ex.defaultHoldSec || 0);
+      if (doneSets.length === 0 && item.restSec === ex.defaultRestSec && !holdChanged) return;
 
       const changes = [];
       const patch = {};
@@ -716,6 +809,11 @@ class Store {
       if (item.restSec !== ex.defaultRestSec) {
         changes.push({ label: 'Przerwa', from: `${ex.defaultRestSec}s`, to: `${item.restSec}s` });
         patch.defaultRestSec = item.restSec;
+      }
+
+      if (holdChanged) {
+        changes.push({ label: 'Przytrzymanie', from: `${ex.defaultHoldSec}s`, to: `${item.holdSec}s` });
+        patch.defaultHoldSec = item.holdSec;
       }
 
       if (doneSets.length > 0) {
@@ -829,19 +927,20 @@ class Store {
       doneSets.forEach(s => {
         totalSets += 1;
         const wt = Number(s.weightKg) || fallbackWeight;
+        const setRepsTotal = (s.repsR != null && s.repsL != null)
+          ? (Number(s.repsR) || 0) + (Number(s.repsL) || 0)
+          : (Number(s.reps) || 0);
         if (ex.type === 'time') {
           const sec = Number(s.durationSec) || 0;
           totalTimeSec += sec;
           exXp += Math.round(12 + sec * 0.25);
         } else if (ex.type === 'weight_reps' || wt > 0) {
-          const reps = Number(s.reps) || 0;
-          totalReps += reps;
-          totalTonnageKg += reps * wt;
-          exXp += Math.round(15 + reps * 0.8 + wt * 0.6);
+          totalReps += setRepsTotal;
+          totalTonnageKg += setRepsTotal * wt;
+          exXp += Math.round(15 + setRepsTotal * 0.5 + wt * 0.6);
         } else {
-          const reps = Number(s.reps) || 0;
-          totalReps += reps;
-          exXp += Math.round(12 + reps * 0.7);
+          totalReps += setRepsTotal;
+          exXp += Math.round(12 + setRepsTotal * 0.7);
         }
       });
 
@@ -856,12 +955,15 @@ class Store {
         category: ex.category,
         type: ex.type,
         restSec: item.restSec,
+        holdSec: item.holdSec || 0,
         ease: item.ease || null,
         achillesLight: light,
         note: (item.note || '').trim(),
         weightKg: maxWeightUsed,
         sets: doneSets.map(s => ({
           reps: Number(s.reps) || 0,
+          ...(s.repsR != null ? { repsR: Number(s.repsR) || 0 } : {}),
+          ...(s.repsL != null ? { repsL: Number(s.repsL) || 0 } : {}),
           durationSec: Number(s.durationSec) || 0,
           weightKg: Number(s.weightKg) || fallbackWeight
         }))
@@ -1014,10 +1116,13 @@ class Store {
       else if (l === 'orange' && worstLight === 'green') worstLight = 'orange';
       (en.sets || []).forEach(s => {
         sets += 1;
-        reps += Number(s.reps) || 0;
+        const setRepsTotal = (s.repsR != null && s.repsL != null)
+          ? (Number(s.repsR) || 0) + (Number(s.repsL) || 0)
+          : (Number(s.reps) || 0);
+        reps += setRepsTotal;
         timeSec += Number(s.durationSec) || 0;
         const w = Number(s.weightKg) || Number(en.weightKg) || 0;
-        tonnage += (Number(s.reps) || 0) * w;
+        tonnage += setRepsTotal * w;
       });
     });
     log.totalSets = sets;
@@ -1107,11 +1212,18 @@ class Store {
         (log.entries || []).forEach(en => {
           const eLight = ACHILLES_LIGHTS[en.achillesLight || 'green'];
           const easeObj = en.ease ? EASE_LEVELS[en.ease] : null;
-          const setsStr = (en.sets || []).map(s => en.type === 'time' ? `${s.durationSec}s` : (s.weightKg > 0 ? `${s.reps}×${s.weightKg}kg` : `${s.reps}`)).join('/');
+          const setsStr = (en.sets || []).map(s => {
+            if (en.type === 'time') return `${s.durationSec}s`;
+            const repLabel = (s.repsR != null && s.repsL != null && s.repsR !== s.repsL)
+              ? `${s.repsR}P/${s.repsL}L`
+              : `${s.repsR ?? s.reps}`;
+            return s.weightKg > 0 ? `${repLabel}×${s.weightKg}kg` : repLabel;
+          }).join('/');
+          const holdStr = en.holdSec > 0 ? `, przytrzymanie ${en.holdSec}s` : '';
           const kbStr = en.weightKg > 0 ? ` | KB: ${en.weightKg}kg` : '';
           const easeStr = easeObj ? ` | ${easeObj.emoji} ${easeObj.label}` : '';
           const noteStr = en.note ? ` | Uwaga: "${en.note}"` : '';
-          lines.push(`- ${en.exerciseName}: ${setsStr} (przerwa ${en.restSec}s)${kbStr}${easeStr} | Achilles: ${eLight.emoji}${noteStr}`);
+          lines.push(`- ${en.exerciseName}: ${setsStr} (przerwa ${en.restSec}s${holdStr})${kbStr}${easeStr} | Achilles: ${eLight.emoji}${noteStr}`);
         });
         lines.push('');
       });
@@ -1132,6 +1244,7 @@ class Store {
         return {
           date: log.date,
           restSec: entry.restSec,
+          holdSec: entry.holdSec || 0,
           sets: entry.sets,
           type: entry.type,
           rpe: log.rpe,

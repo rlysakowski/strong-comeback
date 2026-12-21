@@ -1,4 +1,4 @@
-import { store } from '../store.js';
+import { store, normalizePl } from '../store.js';
 import { CATEGORIES, DAY_NAMES } from '../data/exercises.js';
 
 function escapeHtml(str) {
@@ -266,7 +266,7 @@ function openAddToPlanModal(app, dayId, dayFullName) {
         ${activeExercises.length === 0 ? '<p class="muted">Wszystkie aktywne ćwiczenia są już w tym dniu.</p>' : activeExercises.map(ex => {
           const cat = CATEGORIES[ex.category];
           return `
-            <button type="button" class="picker-item" data-add-ex="${ex.id}" data-search="${escapeHtml((ex.name + ' ' + cat.label).toLowerCase())}">
+            <button type="button" class="picker-item" data-add-ex="${ex.id}" data-search="${escapeHtml(normalizePl(ex.name + ' ' + (ex.aliases || '') + ' ' + cat.label))}">
               <div>
                 <div class="picker-name">${escapeHtml(ex.name)}</div>
                 <div class="picker-sub"><span style="color:${cat.color}">${cat.short}</span> • ${formatTarget(ex)} • przerwa ${ex.defaultRestSec}s</div>
@@ -280,9 +280,9 @@ function openAddToPlanModal(app, dayId, dayFullName) {
     onBind(modalEl, close) {
       const search = modalEl.querySelector('#planExSearch');
       search.addEventListener('input', () => {
-        const q = search.value.trim().toLowerCase();
+        const q = normalizePl(search.value);
         modalEl.querySelectorAll('.picker-item').forEach(it => {
-          it.style.display = it.dataset.search.includes(q) ? '' : 'none';
+          it.style.display = !q || it.dataset.search.includes(q) ? '' : 'none';
         });
       });
       modalEl.querySelectorAll('[data-add-ex]').forEach(btn => {
