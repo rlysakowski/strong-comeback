@@ -21,10 +21,14 @@ export const PHASES = {
 export const EQUIPMENT = {
   mat:        'Karimata',
   kb:         'Kettlebell (8–20 kg)',
-  mini_band:  'Mini Band 4FIZJO (60 cm)',
-  power_band: 'Power Band KUDDA (208 cm)',
-  band:       'Gumy oporowe',
-  chair:      'Krzesło / Kanapa',
+  mini_band:  '4FIZJO Mini Band (60 cm)',
+  power_band: 'KUDDA Power Band (208 cm)',
+  band:       'Długa guma oporowa',
+  stool:      'Taboret',
+  chair:      'Zwykłe krzesło',
+  sofa:       'Kanapa / łóżko',
+  wall:       'Ściana',
+  pillow:     'Poduszka / ręcznik',
   none:       'Masa ciała'
 };
 
@@ -34,14 +38,14 @@ export const LOCATIONS = {
     icon: '🖥️',
     name: 'Gabinet',
     short: '🖥️ Gabinet (KB)',
-    hint: 'Kettlebell 8–20 kg + taboret + karimata + gumy (bez ćwiczeń z oparciem krzesła)'
+    hint: 'Kettlebell 8–20 kg + taboret + 4FIZJO Mini Band'
   },
   salon: {
     id: 'salon',
     icon: '🛋️',
     name: 'Salon',
-    short: '🛋️ Salon (Gumy/Krzesło)',
-    hint: 'Stabilne krzesła + kanapa + gumy 4FIZJO/KUDDA + karimata (bez Kettlebella!)'
+    short: '🛋️ Salon (Bez KB)',
+    hint: 'Zwykłe krzesło + kanapa + ściana + 4FIZJO Mini Band (bez Kettlebella!)'
   }
 };
 
@@ -55,7 +59,7 @@ export const DEFAULT_EXERCISES = [
     category: 'rehab_leg',
     phase: 1,
     active: true,
-    equipment: ['mat'],
+    equipment: ['mat', 'pillow'],
     type: 'reps', // każde powtórzenie to 5 sek mocnego napięcia
     defaultSets: 3,
     defaultReps: 10,
@@ -112,7 +116,8 @@ export const DEFAULT_EXERCISES = [
     category: 'rehab_leg',
     phase: 1,
     active: true,
-    equipment: ['mat', 'band'],
+    equipment: ['mat', 'mini_band'],
+    recommendedResistance: '4FIZJO Mini Band: niebieska (3–5 kg) lub żółta (5–10 kg) NAD kolanami',
     type: 'reps',
     bilateralReps: true,
     defaultSets: 3,
@@ -151,7 +156,7 @@ export const DEFAULT_EXERCISES = [
     category: 'rehab_leg',
     phase: 1,
     active: true,
-    equipment: ['mat'],
+    equipment: ['mat', 'pillow'],
     type: 'reps',
     defaultSets: 3,
     defaultReps: 10,
@@ -170,7 +175,7 @@ export const DEFAULT_EXERCISES = [
     category: 'rehab_leg',
     phase: 1,
     active: true,
-    equipment: ['mat'],
+    equipment: ['mat', 'pillow'],
     type: 'time',
     defaultSets: 3,
     defaultReps: 0,
@@ -405,7 +410,7 @@ export const DEFAULT_EXERCISES = [
     category: 'upper_push',
     phase: 1,
     active: true,
-    equipment: ['kb', 'chair'],
+    equipment: ['kb', 'stool'],
     type: 'weight_reps',
     defaultSets: 3,
     defaultReps: 12,
@@ -443,7 +448,8 @@ export const DEFAULT_EXERCISES = [
     category: 'upper_pull',
     phase: 1,
     active: true,
-    equipment: ['band'],
+    equipment: ['mini_band'],
+    recommendedResistance: '4FIZJO Mini Band: czerwona (1–3 kg) na dłoniach/nadgarstkach',
     type: 'reps',
     defaultSets: 3,
     defaultReps: 15,
@@ -460,7 +466,7 @@ export const DEFAULT_EXERCISES = [
     category: 'upper_pull',
     phase: 1,
     active: true,
-    equipment: ['kb', 'chair'],
+    equipment: ['kb', 'stool'],
     type: 'weight_reps',
     bilateralReps: true,
     defaultSets: 3,
@@ -478,7 +484,7 @@ export const DEFAULT_EXERCISES = [
     category: 'upper_pull',
     phase: 1,
     active: true,
-    equipment: ['kb', 'chair'],
+    equipment: ['kb', 'stool'],
     type: 'weight_reps',
     defaultSets: 3,
     defaultReps: 12,
@@ -516,7 +522,7 @@ export const DEFAULT_EXERCISES = [
     category: 'mobility',
     phase: 1,
     active: true,
-    equipment: ['mat'],
+    equipment: ['mat', 'pillow'],
     type: 'reps',
     defaultSets: 2,
     defaultReps: 10,
@@ -546,11 +552,11 @@ export const DEFAULT_EXERCISES = [
   },
   {
     id: 'ex-hamstring-safe',
-    name: 'Rozciąganie Tyłu Uda (Guma za Udo — BEZ Stopy!)',
+    name: 'Rozciąganie Tyłu Uda (Ręcznik / Guma za Udo — BEZ Stopy!)',
     category: 'mobility',
     phase: 1,
     active: true,
-    equipment: ['mat', 'band'],
+    equipment: ['mat', 'pillow'],
     type: 'time',
     defaultSets: 2,
     defaultReps: 0,
@@ -585,7 +591,7 @@ export const DEFAULT_EXERCISES = [
     category: 'mobility',
     phase: 1,
     active: true,
-    equipment: ['mat'],
+    equipment: ['mat', 'pillow'],
     type: 'time',
     defaultSets: 2,
     defaultReps: 0,
@@ -603,7 +609,7 @@ export const DEFAULT_EXERCISES = [
     category: 'mobility',
     phase: 1,
     active: true,
-    equipment: ['mat'],
+    equipment: ['mat', 'pillow'],
     type: 'time',
     defaultSets: 2,
     defaultReps: 0,
@@ -621,7 +627,7 @@ export const DEFAULT_EXERCISES = [
     category: 'mobility',
     phase: 1,
     active: true,
-    equipment: ['mat'],
+    equipment: ['mat', 'pillow'],
     type: 'time',
     defaultSets: 1,
     defaultReps: 0,
@@ -917,7 +923,8 @@ export const DEFAULT_EXERCISES = [
     "active": true,
     "equipment": [
       "mat",
-      "mini_band"
+      "mini_band",
+      "pillow"
     ],
     "recommendedResistance": "Start bez gumy (sam ciężar buta), progresja 4FIZJO Mini Power Band czerwona (1–3 kg) lub niebieska (3–5 kg) założona ZAWSZE nad kolanami",
     "type": "reps",
@@ -941,8 +948,9 @@ export const DEFAULT_EXERCISES = [
     "phase": 1,
     "active": true,
     "equipment": [
-      "chair",
-      "kb"
+      "stool",
+      "kb",
+      "pillow"
     ],
     "recommendedResistance": "Kettlebell regulowany na prawym kolanie (przez złożony ręcznik): start 8–12 kg, progresja 16–20 kg (ciężka praca na zdrowej nodze maksymalizuje efekt cross-education!)",
     "type": "weight_reps",
@@ -1066,7 +1074,7 @@ export const DEFAULT_EXERCISES = [
     "active": true,
     "equipment": [
       "mat",
-      "none"
+      "pillow"
     ],
     "recommendedResistance": "Masa ciała (progresja: Mini Power Band 4FIZJO czerwona 1–3 kg wokół nadgarstków)",
     "type": "reps",
@@ -1116,7 +1124,7 @@ export const DEFAULT_EXERCISES = [
     "active": true,
     "equipment": [
       "kb",
-      "chair"
+      "stool"
     ],
     "recommendedResistance": "Kettlebell regulowany 8 kg (zacznij zawsze od najniższego ciężaru — kluczowa jest stabilizacja, nie masa)",
     "type": "time",
@@ -1159,15 +1167,14 @@ export const DEFAULT_EXERCISES = [
   },
   {
     "id": "ex-c1-serratus-punch",
-    "name": "Protrakcja Łopatek Leżąc (Supine Serratus Punch z KB / Gumą)",
+    "name": "Protrakcja Łopatek Leżąc (Supine Serratus Punch z KB)",
     "aliases": "serratus punch zebaty przedni protrakcja lopatek bark badminton lezac",
     "category": "upper_push",
     "phase": 1,
     "active": true,
     "equipment": [
       "mat",
-      "kb",
-      "power_band"
+      "kb"
     ],
     "recommendedResistance": "Kettlebell 8 kg (jednorącz) LUB Power Band KUDDA żółta (2–10 kg) przełożona pod plecami (oburącz)",
     "type": "reps",
@@ -1210,17 +1217,16 @@ export const DEFAULT_EXERCISES = [
   },
   {
     "id": "ex-c1-band-lat-pulldown",
-    "name": "Ściąganie Gumy z Góry w Siadzie (Seated Band Lat Pulldown)",
+    "name": "Ściąganie Mini-Banda z Góry w Siadzie (Overhead Lat Pulldown)",
     "aliases": "lat pulldown sciaganie z gory guma power band mini band najszerszy plecy pull",
     "category": "upper_pull",
     "phase": 1,
     "active": true,
     "equipment": [
-      "power_band",
       "mini_band",
       "chair"
     ],
-    "recommendedResistance": "Z zaczepem górnym: Power Band KUDDA czerwona (5–15 kg) lub czarna (10–25 kg); wersja bez zaczepu (nad głową): Mini Power Band 4FIZJO żółta (5–10 kg) lub zielona (10–15 kg)",
+    "recommendedResistance": "4FIZJO Mini Band bez zaczepu (nad głową): żółta (5–10 kg) lub niebieska (3–5 kg), progresja zielona (10–15 kg)",
     "type": "reps",
     "bilateralReps": false,
     "defaultSets": 3,
@@ -1268,7 +1274,8 @@ export const DEFAULT_EXERCISES = [
     "active": true,
     "equipment": [
       "mini_band",
-      "chair"
+      "chair",
+      "pillow"
     ],
     "recommendedResistance": "Mini Power Band 4FIZJO: czerwona (1–3 kg) na start; progresja: niebieska (3–5 kg) — NIGDY zbyt ciężka guma!",
     "type": "reps",
@@ -1318,7 +1325,7 @@ export const DEFAULT_EXERCISES = [
     "phase": 1,
     "active": true,
     "equipment": [
-      "chair"
+      "sofa"
     ],
     "recommendedResistance": "Masa ciała i grawitacja (na lewej nodze naturalny ciężar buta delikatnie pogłębia otwarcie biodra — bez żadnego ciągnięcia za stopę!)",
     "type": "time",
@@ -1360,11 +1367,11 @@ export const DEFAULT_EXERCISES = [
   },
   {
     "id": "ex-c1-seated-thoracic-ext",
-    "name": "Wyprost Odcinka Piersiowego na Krześle (Seated Chair Thoracic Extension)",
+    "name": "Wyprost Odcinka Piersiowego na Krześle (wymaga niskiego oparcia)",
     "aliases": "wyprost piersiowy krzeslo thoracic extension mobilnosc plecy klatka garbie",
     "category": "mobility",
     "phase": 1,
-    "active": true,
+    "active": false,
     "equipment": [
       "chair",
       "none"
@@ -1392,7 +1399,8 @@ export const DEFAULT_EXERCISES = [
     "active": true,
     "equipment": [
       "mini_band",
-      "chair"
+      "chair",
+      "wall"
     ],
     "recommendedResistance": "Mini Power Band 4FIZJO: czerwona (1–3 kg) na start; progresja: niebieska (3–5 kg)",
     "type": "reps",
@@ -1417,8 +1425,7 @@ export const DEFAULT_EXERCISES = [
     "active": true,
     "equipment": [
       "chair",
-      "mat",
-      "none"
+      "wall"
     ],
     "recommendedResistance": "Masa ciała (ściana + krzesło lub wariant Floor Angels leżąc na karimacie)",
     "type": "reps",
@@ -1777,7 +1784,7 @@ export const DEFAULT_WEEKLY_PLAN = {
     location: 'gabinet',
     title: 'Siła Push + Core + Lewa Noga (KB)',
     exercises: [
-      'ex-cat-cow', 'ex-shoulder-dislocates',
+      'ex-cat-cow', 'ex-band-pull-aparts',
       'ex-pushups-3pt', 'ex-kb-floor-press', 'ex-dead-bug', 'ex-slr-left',
       'ex-childs-pose'
     ],
@@ -1791,34 +1798,34 @@ export const DEFAULT_WEEKLY_PLAN = {
   },
   2: {
     location: 'salon',
-    title: 'Debiut Gum: Barki Prehab + Core + Cross-Ed',
+    title: 'Barki Prehab 4FIZJO + Core + Pośladki (Bez KUDDA)',
     exercises: [
-      'ex-c1-seated-thoracic-ext', 'ex-c1-mini-band-wall-slides',
-      'ex-c1-band-face-pull', 'ex-c1-mini-band-ext-rot', 'ex-c1-band-lat-pulldown',
-      'ex-c1-mcgill-curlup', 'ex-c1-leg-cross-band-calf-press'
+      'ex-open-book', 'ex-c1-mini-band-wall-slides',
+      'ex-c1-mini-band-ext-rot', 'ex-c1-band-lat-pulldown', 'ex-c1-seated-iyt-scapula',
+      'ex-c1-mcgill-curlup', 'ex-c1-leg-hooklying-band-abd'
     ],
     bonusExercises: [
+      'ex-cross-glute-bridge',
       'ex-c1-leg-thomas-hip-flexor',
-      'ex-c1-leg-hooklying-band-abd',
-      'ex-c1-band-woodchop',
-      'ex-c1-leg-cross-band-ham-curl',
+      'ex-c1-seated-wall-angels',
+      'ex-c1-leg-seated-hip-flex',
       'ex-sphinx'
     ]
   },
   3: {
     location: 'salon',
-    title: 'Mobilność + Biodra 4FIZJO + Antyrotacja Core',
+    title: 'Mobilność + Biodra 4FIZJO + Stabilizacja Core',
     exercises: [
-      'ex-open-book', 'ex-c1-seated-wall-angels',
-      'ex-c1-leg-hooklying-band-abd', 'ex-c1-leg-seated-hip-flex',
-      'ex-pallof-press', 'ex-c1-leg-cross-band-ham-curl',
+      'ex-cat-cow', 'ex-c1-seated-wall-angels',
+      'ex-c1-leg-seated-hip-flex', 'ex-adductor-squeeze',
+      'ex-c1-bird-dog', 'ex-c1-leg-supine-hip-ir',
       'ex-childs-pose'
     ],
     bonusExercises: [
-      'ex-c1-leg-supine-hip-ir',
-      'ex-adductor-squeeze',
+      'ex-c1-leg-hooklying-band-abd',
       'ex-quad-sets',
-      'ex-band-knee-ext',
+      'ex-cross-glute-bridge',
+      'ex-c1-leg-thomas-hip-flexor',
       'ex-cobra'
     ]
   },
@@ -1840,17 +1847,17 @@ export const DEFAULT_WEEKLY_PLAN = {
   },
   5: {
     location: 'salon',
-    title: 'Push/Pull KUDDA + Rotacja Core + Lewa Noga',
+    title: 'Push/Pull 4FIZJO + Core + Mobilność Bioder',
     exercises: [
-      'ex-c1-seated-thoracic-ext', 'ex-shoulder-dislocates',
-      'ex-c1-band-chest-press', 'ex-band-row',
-      'ex-c1-band-woodchop', 'ex-band-knee-ext', 'ex-c1-leg-thomas-hip-flexor'
+      'ex-open-book', 'ex-band-pull-aparts',
+      'ex-pushups-3pt', 'ex-c1-band-lat-pulldown',
+      'ex-c1-seated-iyt-scapula', 'ex-hollow-bent', 'ex-c1-leg-thomas-hip-flexor'
     ],
     bonusExercises: [
-      'ex-c1-band-triceps-pushdown',
-      'ex-c1-seated-iyt-scapula',
-      'ex-c1-band-face-pull',
-      'ex-hollow-bent',
+      'ex-c1-mini-band-ext-rot',
+      'ex-plank-shoulder-taps',
+      'ex-c1-leg-side-hip-add',
+      'ex-slr-left',
       'ex-childs-pose'
     ]
   },

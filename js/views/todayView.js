@@ -143,6 +143,7 @@ export function renderTodayView(container, app) {
   const availBonusCount = (session.bonusExercises || [])
     .filter(id => !existingSessionIds.has(id) && store.getExercise(id)?.active)
     .length;
+  const reqAccessories = store.getRequiredAccessories(workloadItems.map(w => w.exercise));
 
   // Karta Workloadu Dnia
   html += `
@@ -157,7 +158,10 @@ export function renderTodayView(container, app) {
 
       <div class="location-banner loc-${loc.id}">
         <div class="loc-banner-title">${loc.icon} Miejsce: <strong>${loc.name}</strong></div>
-        <div class="loc-banner-hint">${escapeHtml(loc.hint)}</div>
+        <div class="acc-strip">
+          <span class="acc-label">🧰 Akcesoria:</span>
+          ${reqAccessories.map(a => `<span class="acc-pill">${escapeHtml(a)}</span>`).join('')}
+        </div>
       </div>
 
       <div class="workload-badge-row">
@@ -880,12 +884,14 @@ function openPickDayPlanModal(app) {
           const plan = store.getDayPlan(d.id);
           const wl = store.calculateDayWorkload(d.id);
           const loc = LOCATIONS[plan.location] || LOCATIONS.salon;
+          const acc = store.getRequiredAccessories(plan.exercises.map(id => store.getExercise(id)));
           return `
             <button type="button" class="picker-item" data-load-day="${d.id}">
               <div>
                 <div class="picker-name">${d.full} <span class="loc-mini-pill loc-${loc.id}">${loc.icon} ${loc.name}</span></div>
                 <div class="picker-sub">${escapeHtml(plan.title)}</div>
-                <div class="picker-sub">${wl.exerciseCount} ćw. • ${wl.totalSets} serii • ~${wl.estimatedMinutes} min • +${(plan.bonusExercises || []).length} bonusy</div>
+                <div class="picker-sub">${wl.exerciseCount} ćw. • ~${wl.estimatedMinutes} min • +${(plan.bonusExercises || []).length} bonusy</div>
+                <div class="picker-resist">🧰 ${escapeHtml(acc.join(' • '))}</div>
               </div>
               <span class="picker-plus">→</span>
             </button>

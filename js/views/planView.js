@@ -28,6 +28,7 @@ export function renderPlanView(container, app) {
   const dayPlan = store.getDayPlan(dayId);
   const loc = LOCATIONS[dayPlan.location] || LOCATIONS.salon;
   const wl = store.calculateDayWorkload(dayId);
+  const dayAcc = store.getRequiredAccessories(dayPlan.exercises.map(id => store.getExercise(id)));
   const rpg = store.getRpgSummary();
   const wm = rpg.weekMetrics;
 
@@ -84,7 +85,10 @@ export function renderPlanView(container, app) {
           <div class="loc-banner-title">${loc.icon} Miejsce: <strong>${loc.name}</strong></div>
           <button type="button" class="chip-btn" data-action="toggle-day-loc">Zmień pokój</button>
         </div>
-        <div class="loc-banner-hint">${escapeHtml(loc.hint)}</div>
+        <div class="acc-strip">
+          <span class="acc-label">🧰 Akcesoria:</span>
+          ${dayAcc.map(a => `<span class="acc-pill">${escapeHtml(a)}</span>`).join('')}
+        </div>
       </div>
 
       <div class="workload-badge-row">

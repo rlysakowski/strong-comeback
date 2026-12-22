@@ -1,4 +1,4 @@
-import { DEFAULT_EXERCISES, DEFAULT_WEEKLY_PLAN, CATEGORIES, LOCATIONS } from './data/exercises.js';
+import { DEFAULT_EXERCISES, DEFAULT_WEEKLY_PLAN, CATEGORIES, LOCATIONS, EQUIPMENT } from './data/exercises.js';
 import { getExerciseGuide } from './data/guides.js';
 import { vault } from './vault.js';
 import { cloudSync } from './cloudSync.js';
@@ -92,16 +92,17 @@ export function daysBetween(dateStrA, dateStrB) {
   return Math.round((b - a) / 86400000);
 }
 
-export const APP_VERSION = '2.1';
+export const APP_VERSION = '2.2';
 
 function createInitialState() {
   return {
-    version: 5,
+    version: 6,
     migrations: {
       sundayActiveRecoveryV1: true,
       warmupPlanV2: true,
       v2Upgrades: true,
-      v21ComplementaryPack: true
+      v21ComplementaryPack: true,
+      v22NoKuddaAccessories: true
     },
     profile: {
       heroName: 'Wojownik',
@@ -223,6 +224,29 @@ class Store {
         merged.activeSession = null;
       }
       merged.migrations.v21ComplementaryPack = true;
+    }
+
+    // Jednorazowa migracja v2.2: plan bez gum KUDDA 208 (w drodze) i bez niskiego krzesła,
+    // dokładne tagi akcesoriów (taboret, kanapa, ściana, poduszka, 4FIZJO)
+    if (!merged.migrations.v22NoKuddaAccessories) {
+      merged.exercises.forEach(cur => {
+        const def = DEFAULT_EXERCISES.find(d => d.id === cur.id);
+        if (!def) return;
+        cur.equipment = structuredClone(def.equipment || []);
+        if (def.recommendedResistance) cur.recommendedResistance = def.recommendedResistance;
+        if (cur.id === 'ex-c1-seated-thoracic-ext') {
+          cur.active = false;
+          cur.name = def.name;
+        }
+        if (cur.id === 'ex-c1-band-lat-pulldown' || cur.id === 'ex-c1-serratus-punch' || cur.id === 'ex-hamstring-safe') {
+          cur.name = def.name;
+        }
+      });
+      merged.weeklyPlan = structuredClone(DEFAULT_WEEKLY_PLAN);
+      if (merged.activeSession && !merged.activeSession.started) {
+        merged.activeSession = null;
+      }
+      merged.migrations.v22NoKuddaAccessories = true;
     }
     return merged;
   }
@@ -581,6 +605,55 @@ class Store {
       .filter(Boolean)
       .map(exercise => ({ exercise }));
     return this.calculateWorkloadForExerciseList(items);
+  }
+
+  // Zwraca listę wymaganych akcesoriów na trening (pomijając oczywistą karimatę i masę ciała!)
+  getRequiredAccessories(exercisesList) {
+    const list = (exercisesList || []).filter(Boolean);
+    const eqSet = new Set();
+    const kbWeights = [];
+    const miniColors = new Set();
+
+    list.forEach(ex => {
+      (ex.equipment || []).forEach(k => {
+        if (k !== 'mat' && k !== 'none') eqSet.add(k);
+      });
+      if ((ex.equipment || []).includes('kb')) {
+        const w = Number(ex.defaultWeightKg) || 8;
+        kbWeights.push(w);
+      }
+      if ((ex.equipment || []).includes('mini_band') && ex.recommendedResistance) {
+        const low = ex.recommendedResistance.toLowerCase();
+        if (low.includes('czerwon')) miniColors.add('czerwona');
+        if (low.includes('niebiesk')) miniColors.add('niebieska');
+        if (low.includes('żółt') || low.includes('zolt')) miniColors.add('żółta');
+        if (low.includes('zielon')) miniColors.add('zielona');
+      }
+    });
+
+    const out = [];
+    if (eqSet.has('kb')) {
+      const minW = kbWeights.length ? Math.min(...kbWeights) : 8;
+      const maxW = kbWeights.length ? Math.max(...kbWeights) : 12;
+      const wTxt = minW === maxW ? `${minW} kg` : `${minW}–${maxW} kg`;
+      out.push(`🏋️ Kettlebell (${wTxt})`);
+    }
+    if (eqSet.has('mini_band')) {
+      const colTxt = miniColors.size > 0 ? ` (${[...miniColors].join('/')})` : '';
+      out.push(`🔴 4FIZJO Mini Band${colTxt}`);
+    }
+    if (eqSet.has('power_band')) out.push('🟡 KUDDA 208 cm');
+    if (eqSet.has('band')) out.push('🎗️ Długa guma');
+    if (eqSet.has('stool')) out.push('🪑 Taboret');
+    if (eqSet.has('chair')) out.push('🪑 Zwykłe krzesło');
+    if (eqSet.has('sofa')) out.push('🛋️ Kanapa / łóżko');
+    if (eqSet.has('wall')) out.push('🧱 Ściana');
+    if (eqSet.has('pillow')) out.push('🧣 Poduszka / ręcznik');
+
+    if (out.length === 0) {
+      out.push('✨ Brak akcesoriów (sama masa ciała)');
+    }
+    return out;
   }
 
   // =========================================================================
