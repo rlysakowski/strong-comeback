@@ -8,7 +8,7 @@ import {
   SATISFACTION_SCALE,
   KB_WEIGHT_OPTIONS
 } from '../store.js';
-import { CATEGORIES, LOCATIONS } from '../data/exercises.js';
+import { CATEGORIES, LOCATIONS, ALL_BAND_OPTIONS, getBandOption } from '../data/exercises.js';
 import { sound } from '../audio.js';
 import { cloudSync } from '../cloudSync.js';
 
@@ -237,9 +237,11 @@ export function renderDashboardView(container, app) {
                         : '';
                       const holdTag = en.holdSec > 0 ? ` • ⏳ ${en.holdSec}s` : '';
                       const bonusBadge = en.isBonus ? ' <span class="tag-bonus">⭐ Bonus</span>' : '';
+                      const bandObj = getBandOption(en.bandUsed);
+                      const bandPill = bandObj ? ` <span class="hist-kb" style="background:rgba(56,189,248,0.16); color:#7DD3FC">${bandObj.emoji} ${escapeHtml(bandObj.label)}</span>` : '';
                       return `
                         <div class="hist-ex-mini">
-                          <span>${eLt.emoji} <strong>${escapeHtml(en.exerciseName)}</strong>${bonusBadge}${plSummary}${kbW > 0 ? ` <span class="hist-kb">${kbW} kg</span>` : ''}${holdTag}${eEase ? ` • ${eEase.emoji} ${eEase.label}` : ''}</span>
+                          <span>${eLt.emoji} <strong>${escapeHtml(en.exerciseName)}</strong>${bonusBadge}${plSummary}${kbW > 0 ? ` <span class="hist-kb">${kbW} kg</span>` : ''}${bandPill}${holdTag}${eEase ? ` • ${eEase.emoji} ${eEase.label}` : ''}</span>
                           ${en.note ? `<div class="hist-ex-note">„${escapeHtml(en.note)}”</div>` : ''}
                         </div>
                       `;
@@ -714,9 +716,16 @@ function openEditLogModal(app, log) {
                   </select>
                 </div>
                 <div>
-                  <label class="field-label">Uwaga do ćwiczenia</label>
-                  <input type="text" class="text-input entry-note-inp" value="${escapeHtml(en.note || '')}" placeholder="np. pękła guma, nacisk w bucie..." />
+                  <label class="field-label">🎗️ Użyta guma (4FIZJO / KUDDA)</label>
+                  <select class="text-input entry-band-inp">
+                    <option value="none" ${!en.bandUsed ? 'selected' : ''}>Brak gumy</option>
+                    ${ALL_BAND_OPTIONS.map(opt => `<option value="${opt.id}" ${en.bandUsed === opt.id ? 'selected' : ''}>${opt.emoji} ${opt.label}</option>`).join('')}
+                  </select>
                 </div>
+              </div>
+              <div style="margin-top:8px">
+                <label class="field-label">Uwaga do ćwiczenia</label>
+                <input type="text" class="text-input entry-note-inp" value="${escapeHtml(en.note || '')}" placeholder="np. pękła guma, nacisk w bucie..." />
               </div>
             </div>
           `;
@@ -777,6 +786,7 @@ function openEditLogModal(app, log) {
             ease: states[idx].ease,
             achillesLight: states[idx].achillesLight,
             weightKg: Number(card.querySelector('.entry-kb-inp').value) || 0,
+            bandUsed: card.querySelector('.entry-band-inp')?.value || 'none',
             note: card.querySelector('.entry-note-inp').value
           };
         });

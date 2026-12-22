@@ -1,4 +1,4 @@
-import { DEFAULT_EXERCISES, DEFAULT_WEEKLY_PLAN, CATEGORIES, LOCATIONS, EQUIPMENT } from './data/exercises.js';
+import { DEFAULT_EXERCISES, DEFAULT_WEEKLY_PLAN, CATEGORIES, LOCATIONS, EQUIPMENT, getBandOption } from './data/exercises.js';
 import { getExerciseGuide } from './data/guides.js';
 import { vault } from './vault.js';
 import { cloudSync } from './cloudSync.js';
@@ -92,17 +92,18 @@ export function daysBetween(dateStrA, dateStrB) {
   return Math.round((b - a) / 86400000);
 }
 
-export const APP_VERSION = '2.2';
+export const APP_VERSION = '2.3';
 
 function createInitialState() {
   return {
-    version: 6,
+    version: 7,
     migrations: {
       sundayActiveRecoveryV1: true,
       warmupPlanV2: true,
       v2Upgrades: true,
       v21ComplementaryPack: true,
-      v22NoKuddaAccessories: true
+      v22NoKuddaAccessories: true,
+      v23KuddaBandPicker: true
     },
     profile: {
       heroName: 'Wojownik',
@@ -247,6 +248,23 @@ class Store {
         merged.activeSession = null;
       }
       merged.migrations.v22NoKuddaAccessories = true;
+    }
+
+    // Jednorazowa migracja v2.3: włączenie KUDDA 208 cm (dotarły!) + wybór koloru gumy (4FIZJO / KUDDA)
+    if (!merged.migrations.v23KuddaBandPicker) {
+      merged.exercises.forEach(cur => {
+        const def = DEFAULT_EXERCISES.find(d => d.id === cur.id);
+        if (!def) return;
+        cur.equipment = structuredClone(def.equipment || []);
+        if (def.defaultBand && !cur.defaultBand) cur.defaultBand = def.defaultBand;
+        if (def.recommendedResistance) cur.recommendedResistance = def.recommendedResistance;
+        if (cur.id === 'ex-c1-band-lat-pulldown') cur.name = def.name;
+      });
+      merged.weeklyPlan = structuredClone(DEFAULT_WEEKLY_PLAN);
+      if (merged.activeSession && !merged.activeSession.started) {
+        merged.activeSession = null;
+      }
+      merged.migrations.v23KuddaBandPicker = true;
     }
     return merged;
   }
@@ -613,6 +631,7 @@ class Store {
     const eqSet = new Set();
     const kbWeights = [];
     const miniColors = new Set();
+    const kuddaColors = new Set();
 
     list.forEach(ex => {
       (ex.equipment || []).forEach(k => {
@@ -624,10 +643,19 @@ class Store {
       }
       if ((ex.equipment || []).includes('mini_band') && ex.recommendedResistance) {
         const low = ex.recommendedResistance.toLowerCase();
-        if (low.includes('czerwon')) miniColors.add('czerwona');
+        if (low.includes('czerwon') && low.includes('4fizjo')) miniColors.add('czerwona');
         if (low.includes('niebiesk')) miniColors.add('niebieska');
-        if (low.includes('żółt') || low.includes('zolt')) miniColors.add('żółta');
-        if (low.includes('zielon')) miniColors.add('zielona');
+        if ((low.includes('żółt') || low.includes('zolt')) && low.includes('4fizjo')) miniColors.add('żółta');
+      }
+      if ((ex.equipment || []).includes('power_band')) {
+        const b = getBandOption(ex.defaultBand);
+        if (b && b.set === 'power') {
+          kuddaColors.add(b.label.split(' ')[1].toLowerCase());
+        } else if (ex.recommendedResistance) {
+          const low = ex.recommendedResistance.toLowerCase();
+          if (low.includes('żółt') || low.includes('zolt')) kuddaColors.add('żółta');
+          if (low.includes('czerwon')) kuddaColors.add('czerwona');
+        }
       }
     });
 
@@ -640,9 +668,12 @@ class Store {
     }
     if (eqSet.has('mini_band')) {
       const colTxt = miniColors.size > 0 ? ` (${[...miniColors].join('/')})` : '';
-      out.push(`🔴 4FIZJO Mini Band${colTxt}`);
+      out.push(`🔴 4FIZJO Mini${colTxt}`);
     }
-    if (eqSet.has('power_band')) out.push('🟡 KUDDA 208 cm');
+    if (eqSet.has('power_band')) {
+      const colTxt = kuddaColors.size > 0 ? ` (${[...kuddaColors].join('/')})` : '';
+      out.push(`🟡 KUDDA 208${colTxt}`);
+    }
     if (eqSet.has('band')) out.push('🎗️ Długa guma');
     if (eqSet.has('stool')) out.push('🪑 Taboret');
     if (eqSet.has('chair')) out.push('🪑 Zwykłe krzesło');
@@ -682,6 +713,7 @@ class Store {
       holdSec: ex.defaultHoldSec || 0,
       relaxSec: ex.defaultRelaxSec || 0,
       holdPromptDismissed: false,
+      bandUsed: ex.defaultBand || '',
       ease: null,              // 'easy' | 'ok' | 'hard' | 'too_hard'
       achillesLight: 'green',  // domyślnie zielone (0 wpływu)
       note: '',
@@ -756,6 +788,7 @@ class Store {
         if (!ex) return;
         if (it.holdSec === undefined && ex.defaultHoldSec) it.holdSec = ex.defaultHoldSec;
         if (it.relaxSec === undefined && ex.defaultRelaxSec) it.relaxSec = ex.defaultRelaxSec;
+        if (it.bandUsed === undefined && ex.defaultBand) it.bandUsed = ex.defaultBand;
         it.sets.forEach(s => {
           if (ex.type === 'weight_reps' && Number(s.weightKg) === 10) s.weightKg = 12;
           if (ex.bilateralReps) {
@@ -932,6 +965,13 @@ class Store {
         patch.defaultHoldSec = item.holdSec;
       }
 
+      if (item.bandUsed && item.bandUsed !== (ex.defaultBand || '')) {
+        const fromB = getBandOption(ex.defaultBand)?.label || 'brak';
+        const toB = getBandOption(item.bandUsed)?.label || 'Bez gumy';
+        changes.push({ label: 'Guma', from: fromB, to: toB });
+        patch.defaultBand = item.bandUsed === 'none' ? '' : item.bandUsed;
+      }
+
       if (doneSets.length > 0) {
         if (doneSets.length !== ex.defaultSets) {
           changes.push({ label: 'Serie', from: `${ex.defaultSets}`, to: `${doneSets.length}` });
@@ -1073,6 +1113,7 @@ class Store {
         isBonus: Boolean(item.isBonus),
         restSec: item.restSec,
         holdSec: item.holdSec || 0,
+        bandUsed: item.bandUsed && item.bandUsed !== 'none' ? item.bandUsed : '',
         ease: item.ease || null,
         achillesLight: light,
         note: (item.note || '').trim(),
@@ -1198,6 +1239,7 @@ class Store {
       if (ep.ease !== undefined) entry.ease = ep.ease || null;
       if (ep.achillesLight) entry.achillesLight = ep.achillesLight;
       if (ep.note !== undefined) entry.note = String(ep.note).trim();
+      if (ep.bandUsed !== undefined) entry.bandUsed = ep.bandUsed && ep.bandUsed !== 'none' ? ep.bandUsed : '';
       if (ep.weightKg !== undefined) {
         const w = Math.max(0, Number(ep.weightKg) || 0);
         entry.weightKg = w;
@@ -1351,10 +1393,12 @@ class Store {
           }).join('/');
           const holdStr = en.holdSec > 0 ? `, przytrzymanie ${en.holdSec}s` : '';
           const bonusTag = en.isBonus ? ' ⭐BONUS' : '';
+          const bandObj = getBandOption(en.bandUsed);
+          const bandStr = bandObj ? ` | Guma: ${bandObj.emoji} ${bandObj.label}` : '';
           const kbStr = en.weightKg > 0 ? ` | KB: ${en.weightKg}kg` : '';
           const easeStr = easeObj ? ` | ${easeObj.emoji} ${easeObj.label}` : '';
           const noteStr = en.note ? ` | Uwaga: "${en.note}"` : '';
-          lines.push(`- ${en.exerciseName}${bonusTag}: ${setsStr} (przerwa ${en.restSec}s${holdStr})${kbStr}${easeStr} | Achilles: ${eLight.emoji}${noteStr}`);
+          lines.push(`- ${en.exerciseName}${bonusTag}: ${setsStr} (przerwa ${en.restSec}s${holdStr})${kbStr}${bandStr}${easeStr} | Achilles: ${eLight.emoji}${noteStr}`);
         });
         lines.push('');
       });
@@ -1376,6 +1420,7 @@ class Store {
           date: log.date,
           restSec: entry.restSec,
           holdSec: entry.holdSec || 0,
+          bandUsed: entry.bandUsed || '',
           sets: entry.sets,
           type: entry.type,
           rpe: log.rpe,

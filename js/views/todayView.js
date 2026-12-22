@@ -8,7 +8,14 @@ import {
   KB_WEIGHT_OPTIONS,
   normalizePl
 } from '../store.js';
-import { CATEGORIES, DAY_NAMES, LOCATIONS } from '../data/exercises.js';
+import {
+  CATEGORIES,
+  DAY_NAMES,
+  LOCATIONS,
+  MINI_BAND_OPTIONS,
+  POWER_BAND_OPTIONS,
+  getBandOption
+} from '../data/exercises.js';
 import { RPG_STATS } from '../data/rpg.js';
 import { sound } from '../audio.js';
 
@@ -30,9 +37,11 @@ function formatSec(sec) {
 function formatLastPerf(perf) {
   if (!perf) return 'Pierwsze wykonanie — ustawiamy bazę';
   const holdSuffix = perf.holdSec > 0 ? ` • przytrzymanie ${perf.holdSec}s` : '';
+  const bandObj = getBandOption(perf.bandUsed);
+  const bandSuffix = bandObj ? ` • ${bandObj.emoji} ${bandObj.label}` : '';
   if (perf.type === 'time') {
     const vals = perf.sets.map(s => `${s.durationSec}s`).join(', ');
-    return `Ostatnio (${perf.date.slice(5)}): ${vals} • przerwa ${perf.restSec}s`;
+    return `Ostatnio (${perf.date.slice(5)}): ${vals}${bandSuffix} • przerwa ${perf.restSec}s`;
   }
   const repTxt = s => (s.repsR != null && s.repsL != null && s.repsR !== s.repsL)
     ? `${s.repsR}P/${s.repsL}L`
@@ -42,7 +51,7 @@ function formatLastPerf(perf) {
     return `Ostatnio (${perf.date.slice(5)}): ${vals} • przerwa ${perf.restSec}s${holdSuffix}`;
   }
   const vals = perf.sets.map(s => repTxt(s)).join(', ');
-  return `Ostatnio (${perf.date.slice(5)}): ${vals} powt.${holdSuffix} • przerwa ${perf.restSec}s`;
+  return `Ostatnio (${perf.date.slice(5)}): ${vals} powt.${bandSuffix}${holdSuffix} • przerwa ${perf.restSec}s`;
 }
 
 export function renderTodayView(container, app) {
@@ -328,6 +337,32 @@ export function renderTodayView(container, app) {
               <div class="permanent-prompt-actions">
                 <button class="btn btn-xs btn-ghost" data-action="hold-only-today" data-ex-id="${ex.id}">Tylko na dziś</button>
                 <button class="btn btn-xs btn-primary" data-action="hold-save-perm" data-ex-id="${ex.id}">Zmień na stałe</button>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Wybór gumy (4FIZJO Mini Band 60 cm / KUDDA Power Band 208 cm) -->
+          ${(ex.equipment || []).includes('mini_band') ? `
+            <div class="kb-quick-bar">
+              <span class="fb-lbl">🔴 Guma 4FIZJO Mini (60 cm):</span>
+              <div class="fb-pills">
+                ${MINI_BAND_OPTIONS.map(opt => {
+                  const curB = item.bandUsed || ex.defaultBand || 'none';
+                  const activeB = curB === opt.id;
+                  return `<button type="button" class="fb-pill ${activeB ? 'active' : ''}" data-action="set-band" data-ex-id="${ex.id}" data-band="${opt.id}">${opt.emoji} ${opt.short}</button>`;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+          ${((ex.equipment || []).includes('power_band') || (ex.equipment || []).includes('band')) ? `
+            <div class="kb-quick-bar">
+              <span class="fb-lbl">🟡 Guma KUDDA Power Band (208 cm):</span>
+              <div class="fb-pills">
+                ${POWER_BAND_OPTIONS.map(opt => {
+                  const curB = item.bandUsed || ex.defaultBand || 'none';
+                  const activeB = curB === opt.id;
+                  return `<button type="button" class="fb-pill ${activeB ? 'active' : ''}" data-action="set-band" data-ex-id="${ex.id}" data-band="${opt.id}">${opt.emoji} ${opt.short}</button>`;
+                }).join('')}
               </div>
             </div>
           ` : ''}
@@ -646,6 +681,12 @@ function bindTodayEvents(container, app, session) {
       if (item) {
         item.sets.forEach((_, idx) => store.updateSessionSet(exId, idx, { weightKg: kg }));
       }
+      return;
+    }
+
+    if (action === 'set-band') {
+      const bandId = el.dataset.band || 'none';
+      store.updateSessionExerciseFeedback(exId, { bandUsed: bandId });
       return;
     }
 

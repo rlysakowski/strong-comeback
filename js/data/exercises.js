@@ -45,9 +45,36 @@ export const LOCATIONS = {
     icon: '🛋️',
     name: 'Salon',
     short: '🛋️ Salon (Bez KB)',
-    hint: 'Zwykłe krzesło + kanapa + ściana + 4FIZJO Mini Band (bez Kettlebella!)'
+    hint: 'Zwykłe krzesło + kanapa + ściana + 4FIZJO Mini + KUDDA 208 (bez Kettlebella!)'
   }
 };
+
+export const MINI_BAND_OPTIONS = [
+  { id: 'none',        set: 'mini',  emoji: '⚪', short: 'Bez',       label: 'Bez gumy' },
+  { id: 'mini_red',    set: 'mini',  emoji: '🔴', short: '1–3 kg',    label: '4FIZJO Czerwona (1–3 kg)' },
+  { id: 'mini_blue',   set: 'mini',  emoji: '🔵', short: '3–5 kg',    label: '4FIZJO Niebieska (3–5 kg)' },
+  { id: 'mini_yellow', set: 'mini',  emoji: '🟡', short: '5–10 kg',   label: '4FIZJO Żółta (5–10 kg)' },
+  { id: 'mini_green',  set: 'mini',  emoji: '🟢', short: '10–15 kg',  label: '4FIZJO Zielona (10–15 kg)' },
+  { id: 'mini_black',  set: 'mini',  emoji: '⚫', short: '15–20 kg',  label: '4FIZJO Czarna (15–20 kg)' }
+];
+
+export const POWER_BAND_OPTIONS = [
+  { id: 'none',         set: 'power', emoji: '⚪', short: 'Bez',      label: 'Bez gumy' },
+  { id: 'kudda_yellow', set: 'power', emoji: '🟡', short: '~4 kg',    label: 'KUDDA Żółta (2–10 kg, ~4 kg)' },
+  { id: 'kudda_red',    set: 'power', emoji: '🔴', short: '~10 kg',   label: 'KUDDA Czerwona (5–15 kg, ~10 kg)' },
+  { id: 'kudda_black',  set: 'power', emoji: '⚫', short: '~20 kg',   label: 'KUDDA Czarna (10–25 kg, ~20 kg)' },
+  { id: 'kudda_purple', set: 'power', emoji: '🟣', short: '~27 kg',   label: 'KUDDA Fioletowa (15–40 kg, ~27 kg)' }
+];
+
+export const ALL_BAND_OPTIONS = [
+  ...MINI_BAND_OPTIONS.filter(b => b.id !== 'none'),
+  ...POWER_BAND_OPTIONS.filter(b => b.id !== 'none')
+];
+
+export function getBandOption(bandId) {
+  if (!bandId || bandId === 'none') return null;
+  return ALL_BAND_OPTIONS.find(b => b.id === bandId) || null;
+}
 
 export const DEFAULT_EXERCISES = [
   // =========================================================================
@@ -117,6 +144,7 @@ export const DEFAULT_EXERCISES = [
     phase: 1,
     active: true,
     equipment: ['mat', 'mini_band'],
+    defaultBand: 'mini_blue',
     recommendedResistance: '4FIZJO Mini Band: niebieska (3–5 kg) lub żółta (5–10 kg) NAD kolanami',
     type: 'reps',
     bilateralReps: true,
@@ -137,7 +165,9 @@ export const DEFAULT_EXERCISES = [
     category: 'rehab_leg',
     phase: 1,
     active: true,
-    equipment: ['band', 'chair'],
+    equipment: ['power_band', 'chair'],
+    defaultBand: 'kudda_yellow',
+    recommendedResistance: 'KUDDA 208 cm: żółta (~4 kg) na start, progresja czerwona (~10 kg)',
     type: 'reps',
     defaultSets: 3,
     defaultReps: 12,
@@ -281,7 +311,9 @@ export const DEFAULT_EXERCISES = [
     category: 'core',
     phase: 1,
     active: true,
-    equipment: ['band', 'chair'],
+    equipment: ['power_band', 'chair'],
+    defaultBand: 'kudda_yellow',
+    recommendedResistance: 'KUDDA 208 cm: żółta (~4 kg) na start, progresja czerwona (~10 kg)',
     type: 'reps',
     bilateralReps: true,
     defaultSets: 3,
@@ -431,7 +463,9 @@ export const DEFAULT_EXERCISES = [
     category: 'upper_pull',
     phase: 1,
     active: true,
-    equipment: ['mat', 'band'],
+    equipment: ['mat', 'power_band'],
+    defaultBand: 'kudda_red',
+    recommendedResistance: 'KUDDA 208 cm: czerwona (~10 kg) na start, progresja czarna (~20 kg)',
     type: 'reps',
     defaultSets: 3,
     defaultReps: 15,
@@ -448,8 +482,9 @@ export const DEFAULT_EXERCISES = [
     category: 'upper_pull',
     phase: 1,
     active: true,
-    equipment: ['mini_band'],
-    recommendedResistance: '4FIZJO Mini Band: czerwona (1–3 kg) na dłoniach/nadgarstkach',
+    equipment: ['mini_band', 'power_band'],
+    defaultBand: 'mini_red',
+    recommendedResistance: '4FIZJO czerwona (1–3 kg) LUB KUDDA żółta (~4 kg)',
     type: 'reps',
     defaultSets: 3,
     defaultReps: 15,
@@ -539,7 +574,9 @@ export const DEFAULT_EXERCISES = [
     category: 'mobility',
     phase: 1,
     active: true,
-    equipment: ['band'],
+    equipment: ['power_band'],
+    defaultBand: 'kudda_yellow',
+    recommendedResistance: 'KUDDA 208 cm: żółta (~4 kg) — szeroki chwyt',
     type: 'reps',
     defaultSets: 2,
     defaultReps: 10,
@@ -842,6 +879,7 @@ export const DEFAULT_EXERCISES = [
   // =========================================================================
   {
     "id": "ex-c1-leg-hooklying-band-abd",
+    "defaultBand": "mini_blue",
     "name": "Odwodzenie Kolan Leżąc z Mini-Bandem (Hooklying Banded Hip Abduction)",
     "aliases": "odwodzenie kolan lezac mini band posladki posladkowy sredni hooklying hip abduction guma nad kolanami",
     "category": "rehab_leg",
@@ -867,6 +905,7 @@ export const DEFAULT_EXERCISES = [
   },
   {
     "id": "ex-c1-leg-seated-hip-flex",
+    "defaultBand": "mini_red",
     "name": "Marsz Biodrowy w Siadzie z Mini-Bandem (Seated Banded Hip Flexion — Lewa)",
     "aliases": "marsz biodrowy zginacze biodra biodrowo ledzwiowy psoas march seated hip flexion mini band lewa noga",
     "category": "rehab_leg",
@@ -916,6 +955,7 @@ export const DEFAULT_EXERCISES = [
   },
   {
     "id": "ex-c1-leg-quadruped-fire-hydrant",
+    "defaultBand": "mini_red",
     "name": "Odwodzenie Biodra w Klęku Podpartym z Poduszką (Quadruped Fire Hydrant — Lewa)",
     "aliases": "fire hydrant hydrant odwodzenie biodra w kleku podpartym posladek mini band stabilizacja miednicy",
     "category": "rehab_leg",
@@ -968,6 +1008,7 @@ export const DEFAULT_EXERCISES = [
   },
   {
     "id": "ex-c1-leg-cross-band-calf-press",
+    "defaultBand": "kudda_red",
     "name": "Wyciskanie Gumy KUDDA Prawą Stopą (Cross-Education Brzuchaty Łydki)",
     "aliases": "cross education guma kudda prawa stopa lydka brzuchaty gastrocnemius plantarflexion wyciskanie gazu",
     "category": "rehab_leg",
@@ -993,6 +1034,7 @@ export const DEFAULT_EXERCISES = [
   },
   {
     "id": "ex-c1-leg-cross-band-ham-curl",
+    "defaultBand": "kudda_yellow",
     "name": "Uginanie Dwugłowego Prawej Nogi z Gumą KUDDA w Siadzie (Cross-Education Hamstring Curl)",
     "aliases": "cross education dwuglowy uda hamstring curl uginanie kolana siedzac guma kudda prawa noga",
     "category": "rehab_leg",
@@ -1092,6 +1134,7 @@ export const DEFAULT_EXERCISES = [
   },
   {
     "id": "ex-c1-band-woodchop",
+    "defaultBand": "kudda_yellow",
     "name": "Drwal z Długą Gumą w Siadzie (Seated Band Woodchop)",
     "aliases": "drwal woodchop woodchopper guma power band skosne brzucha rotacja badminton core",
     "category": "core",
@@ -1142,6 +1185,7 @@ export const DEFAULT_EXERCISES = [
   },
   {
     "id": "ex-c1-band-chest-press",
+    "defaultBand": "kudda_red",
     "name": "Wyciskanie Długiej Gumy w Siadzie (Seated Band Chest Press)",
     "aliases": "wyciskanie klatka guma power band chest press siedząc push",
     "category": "upper_push",
@@ -1192,6 +1236,7 @@ export const DEFAULT_EXERCISES = [
   },
   {
     "id": "ex-c1-band-triceps-pushdown",
+    "defaultBand": "kudda_yellow",
     "name": "Prostowanie Ramion z Długą Gumą w Siadzie (Seated Band Triceps Pushdown)",
     "aliases": "triceps pushdown prostowanie ramion guma power band siedząc łokiec",
     "category": "upper_push",
@@ -1217,16 +1262,18 @@ export const DEFAULT_EXERCISES = [
   },
   {
     "id": "ex-c1-band-lat-pulldown",
-    "name": "Ściąganie Mini-Banda z Góry w Siadzie (Overhead Lat Pulldown)",
+    "name": "Ściąganie Gumy z Góry w Siadzie (Seated Band Lat Pulldown)",
     "aliases": "lat pulldown sciaganie z gory guma power band mini band najszerszy plecy pull",
     "category": "upper_pull",
     "phase": 1,
     "active": true,
     "equipment": [
       "mini_band",
+      "power_band",
       "chair"
     ],
-    "recommendedResistance": "4FIZJO Mini Band bez zaczepu (nad głową): żółta (5–10 kg) lub niebieska (3–5 kg), progresja zielona (10–15 kg)",
+    "defaultBand": "mini_yellow",
+    "recommendedResistance": "Bez zaczepu (nad głową): 4FIZJO żółta (5–10 kg) / niebieska (3–5 kg); z zaczepem górnym: KUDDA czerwona (~10 kg) lub czarna (~20 kg)",
     "type": "reps",
     "bilateralReps": false,
     "defaultSets": 3,
@@ -1242,6 +1289,7 @@ export const DEFAULT_EXERCISES = [
   },
   {
     "id": "ex-c1-band-face-pull",
+    "defaultBand": "kudda_yellow",
     "name": "Face Pull z Długą Gumą w Siadzie (Seated Band Face Pull)",
     "aliases": "face pull tylny bark stozek rotatorow lopatki guma power band siedząc prehab badminton",
     "category": "upper_pull",
@@ -1267,6 +1315,7 @@ export const DEFAULT_EXERCISES = [
   },
   {
     "id": "ex-c1-mini-band-ext-rot",
+    "defaultBand": "mini_red",
     "name": "Rotacja Zewnętrzna Barku z Mini-Bandem w Siadzie (Seated Mini-Band External Rotation)",
     "aliases": "rotacja zewnetrzna stozek rotatorow infraspinatus mini band 4fizjo bark badminton prehab",
     "category": "upper_pull",
@@ -1392,6 +1441,7 @@ export const DEFAULT_EXERCISES = [
   },
   {
     "id": "ex-c1-mini-band-wall-slides",
+    "defaultBand": "mini_red",
     "name": "Ślizgi Przedramion po Ścianie z Mini-Bandem w Siadzie (Seated Mini-Band Serratus Wall Slides)",
     "aliases": "wall slides slizgi po scianie mini band 4fizjo zebaty przedni bark mobilnosc badminton",
     "category": "mobility",
@@ -1524,6 +1574,7 @@ export const DEFAULT_EXERCISES = [
   },
   {
     "id": "ex-c2-band-plantarflexion",
+    "defaultBand": "kudda_yellow",
     "name": "Zgięcie Podeszwowe z Lekką Gumą (Tylko do 0° — Band Plantarflexion)",
     "aliases": "ankle plantarflexion band zgiecie podeszwowe guma achilles lydka opor",
     "category": "rehab_leg",
@@ -1552,6 +1603,7 @@ export const DEFAULT_EXERCISES = [
   },
   {
     "id": "ex-c2-band-inversion-eversion",
+    "defaultBand": "mini_red",
     "name": "Delikatna Inwersja i Ewersja z Gumą (W Pozycji Podeszwowej)",
     "aliases": "ankle inversion eversion band inwersja ewersja guma strzalkowe piszczelowy tylny kostka",
     "category": "rehab_leg",
@@ -1634,6 +1686,7 @@ export const DEFAULT_EXERCISES = [
   },
   {
     "id": "ex-c2-banded-glute-bridge",
+    "defaultBand": "mini_yellow",
     "name": "Mostek Pośladkowy z Mini-Bandem nad Kolanami (Banded Glute Bridge)",
     "aliases": "banded glute bridge mostek z guma mini band posladki biodra miednica",
     "category": "rehab_leg",
@@ -1714,6 +1767,7 @@ export const DEFAULT_EXERCISES = [
   },
   {
     "id": "ex-c2-standing-band-press",
+    "defaultBand": "kudda_yellow",
     "name": "Wyciskanie Jednorącz Gumą Stojąc (Standing Single-Arm Band Press)",
     "aliases": "standing single arm band chest press wyciskanie guma stojac antyrotacja core klatka badminton",
     "category": "upper_push",
@@ -1784,7 +1838,7 @@ export const DEFAULT_WEEKLY_PLAN = {
     location: 'gabinet',
     title: 'Siła Push + Core + Lewa Noga (KB)',
     exercises: [
-      'ex-cat-cow', 'ex-band-pull-aparts',
+      'ex-cat-cow', 'ex-shoulder-dislocates',
       'ex-pushups-3pt', 'ex-kb-floor-press', 'ex-dead-bug', 'ex-slr-left',
       'ex-childs-pose'
     ],
@@ -1798,34 +1852,34 @@ export const DEFAULT_WEEKLY_PLAN = {
   },
   2: {
     location: 'salon',
-    title: 'Barki Prehab 4FIZJO + Core + Pośladki (Bez KUDDA)',
+    title: 'Debiut Gum (4FIZJO + KUDDA): Barki + Core + Cross-Ed',
     exercises: [
       'ex-open-book', 'ex-c1-mini-band-wall-slides',
-      'ex-c1-mini-band-ext-rot', 'ex-c1-band-lat-pulldown', 'ex-c1-seated-iyt-scapula',
-      'ex-c1-mcgill-curlup', 'ex-c1-leg-hooklying-band-abd'
+      'ex-c1-band-face-pull', 'ex-c1-mini-band-ext-rot', 'ex-c1-band-lat-pulldown',
+      'ex-c1-mcgill-curlup', 'ex-c1-leg-cross-band-calf-press'
     ],
     bonusExercises: [
-      'ex-cross-glute-bridge',
+      'ex-c1-leg-hooklying-band-abd',
+      'ex-c1-band-woodchop',
+      'ex-c1-leg-cross-band-ham-curl',
       'ex-c1-leg-thomas-hip-flexor',
-      'ex-c1-seated-wall-angels',
-      'ex-c1-leg-seated-hip-flex',
       'ex-sphinx'
     ]
   },
   3: {
     location: 'salon',
-    title: 'Mobilność + Biodra 4FIZJO + Stabilizacja Core',
+    title: 'Mobilność + Biodra 4FIZJO + Antyrotacja KUDDA',
     exercises: [
-      'ex-cat-cow', 'ex-c1-seated-wall-angels',
-      'ex-c1-leg-seated-hip-flex', 'ex-adductor-squeeze',
-      'ex-c1-bird-dog', 'ex-c1-leg-supine-hip-ir',
+      'ex-open-book', 'ex-c1-seated-wall-angels',
+      'ex-c1-leg-hooklying-band-abd', 'ex-c1-leg-seated-hip-flex',
+      'ex-pallof-press', 'ex-c1-leg-cross-band-ham-curl',
       'ex-childs-pose'
     ],
     bonusExercises: [
-      'ex-c1-leg-hooklying-band-abd',
+      'ex-c1-leg-supine-hip-ir',
+      'ex-adductor-squeeze',
       'ex-quad-sets',
-      'ex-cross-glute-bridge',
-      'ex-c1-leg-thomas-hip-flexor',
+      'ex-band-knee-ext',
       'ex-cobra'
     ]
   },
@@ -1847,17 +1901,17 @@ export const DEFAULT_WEEKLY_PLAN = {
   },
   5: {
     location: 'salon',
-    title: 'Push/Pull 4FIZJO + Core + Mobilność Bioder',
+    title: 'Push/Pull KUDDA + Rotacja Core + Lewa Noga',
     exercises: [
-      'ex-open-book', 'ex-band-pull-aparts',
-      'ex-pushups-3pt', 'ex-c1-band-lat-pulldown',
-      'ex-c1-seated-iyt-scapula', 'ex-hollow-bent', 'ex-c1-leg-thomas-hip-flexor'
+      'ex-open-book', 'ex-shoulder-dislocates',
+      'ex-c1-band-chest-press', 'ex-band-row',
+      'ex-c1-band-woodchop', 'ex-band-knee-ext', 'ex-c1-leg-thomas-hip-flexor'
     ],
     bonusExercises: [
-      'ex-c1-mini-band-ext-rot',
-      'ex-plank-shoulder-taps',
-      'ex-c1-leg-side-hip-add',
-      'ex-slr-left',
+      'ex-c1-band-triceps-pushdown',
+      'ex-c1-seated-iyt-scapula',
+      'ex-c1-band-face-pull',
+      'ex-hollow-bent',
       'ex-childs-pose'
     ]
   },
