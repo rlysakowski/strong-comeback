@@ -1008,7 +1008,7 @@ export const DEFAULT_EXERCISES = [
   },
   {
     "id": "ex-c1-leg-cross-band-calf-press",
-    "defaultBand": "kudda_red",
+    "defaultBand": "kudda_black",
     "name": "Wyciskanie Gumy KUDDA Prawą Stopą (Cross-Education Brzuchaty Łydki)",
     "aliases": "cross education guma kudda prawa stopa lydka brzuchaty gastrocnemius plantarflexion wyciskanie gazu",
     "category": "rehab_leg",
@@ -1852,18 +1852,18 @@ export const DEFAULT_WEEKLY_PLAN = {
   },
   2: {
     location: 'salon',
-    title: 'Debiut Gum (4FIZJO + KUDDA): Barki + Core + Cross-Ed',
+    title: 'Barki Prehab + Core (Bez Karku) + Cross-Ed',
     exercises: [
-      'ex-open-book', 'ex-c1-mini-band-wall-slides',
+      'ex-open-book', 'ex-band-pull-aparts',
       'ex-c1-band-face-pull', 'ex-c1-mini-band-ext-rot', 'ex-c1-band-lat-pulldown',
-      'ex-c1-mcgill-curlup', 'ex-c1-leg-cross-band-calf-press'
+      'ex-side-plank-knees', 'ex-c1-leg-cross-band-calf-press'
     ],
     bonusExercises: [
-      'ex-c1-leg-hooklying-band-abd',
       'ex-c1-band-woodchop',
+      'ex-c1-mcgill-curlup',
+      'ex-c1-leg-hooklying-band-abd',
       'ex-c1-leg-cross-band-ham-curl',
-      'ex-c1-leg-thomas-hip-flexor',
-      'ex-sphinx'
+      'ex-c1-leg-thomas-hip-flexor'
     ]
   },
   3: {
@@ -1876,10 +1876,10 @@ export const DEFAULT_WEEKLY_PLAN = {
       'ex-childs-pose'
     ],
     bonusExercises: [
+      'ex-c1-bird-dog',
       'ex-c1-leg-supine-hip-ir',
       'ex-adductor-squeeze',
       'ex-quad-sets',
-      'ex-band-knee-ext',
       'ex-cobra'
     ]
   },

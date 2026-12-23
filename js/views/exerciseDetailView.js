@@ -2,6 +2,7 @@ import { store } from '../store.js';
 import { CATEGORIES, PHASES, EQUIPMENT } from '../data/exercises.js';
 import { RPG_STATS } from '../data/rpg.js';
 import { getExerciseGuide } from '../data/guides.js';
+import { MUSCLE_GROUPS, getExerciseMuscles } from '../data/muscles.js';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -754,6 +755,120 @@ function renderDiagramSvg(type) {
   `;
 }
 
+// Mapa anatomiczna (PRZÓD + TYŁ): pokazuje dokładnie, które mięśnie pracują i co masz czuć!
+function renderMuscleMapSvg(muscleInfo) {
+  const prim = new Set(muscleInfo.primary || []);
+  const sec = new Set(muscleInfo.secondary || []);
+  const styleFor = (id) => {
+    if (prim.has(id)) return 'fill="#F43F5E" stroke="#FDA4AF" stroke-width="1.2" opacity="0.95"';
+    if (sec.has(id)) return 'fill="#F59E0B" stroke="#FDE68A" stroke-width="1" opacity="0.82"';
+    return 'fill="#263449" stroke="#334155" stroke-width="0.6" opacity="0.55"';
+  };
+
+  const silhouette = (cx) => `
+    <!-- Głowa i szyja -->
+    <circle cx="${cx}" cy="24" r="11" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
+    <rect x="${cx - 5}" y="34" width="10" height="8" rx="3" fill="#1E293B"/>
+    <!-- Tułów -->
+    <path d="M ${cx - 24} 44 Q ${cx} 39 ${cx + 24} 44 L ${cx + 20} 102 Q ${cx} 108 ${cx - 20} 102 Z" fill="#1E293B" stroke="#475569" stroke-width="1.4"/>
+    <!-- Ramiona i przedramiona -->
+    <path d="M ${cx - 24} 45 L ${cx - 35} 82 L ${cx - 40} 112 L ${cx - 32} 114 L ${cx - 25} 84 L ${cx - 19} 56 Z" fill="#1E293B" stroke="#475569" stroke-width="1.3"/>
+    <path d="M ${cx + 24} 45 L ${cx + 35} 82 L ${cx + 40} 112 L ${cx + 32} 114 L ${cx + 25} 84 L ${cx + 19} 56 Z" fill="#1E293B" stroke="#475569" stroke-width="1.3"/>
+    <!-- Nogi i stopy -->
+    <path d="M ${cx - 19} 102 L ${cx - 21} 148 L ${cx - 19} 188 L ${cx - 23} 196 L ${cx - 8} 196 L ${cx - 7} 148 L ${cx - 2} 106 Z" fill="#1E293B" stroke="#475569" stroke-width="1.3"/>
+    <path d="M ${cx + 19} 102 L ${cx + 21} 148 L ${cx + 19} 188 L ${cx + 23} 196 L ${cx + 8} 196 L ${cx + 7} 148 L ${cx + 2} 106 Z" fill="#1E293B" stroke="#475569" stroke-width="1.3"/>
+  `;
+
+  const fx = 82;
+  const bx = 238;
+
+  const primChips = (muscleInfo.primary || [])
+    .map(id => MUSCLE_GROUPS[id]?.label)
+    .filter(Boolean)
+    .map(lbl => `<span class="muscle-chip primary">🔴 ${escapeHtml(lbl)}</span>`)
+    .join('');
+  const secChips = (muscleInfo.secondary || [])
+    .map(id => MUSCLE_GROUPS[id]?.label)
+    .filter(Boolean)
+    .map(lbl => `<span class="muscle-chip secondary">🟡 ${escapeHtml(lbl)}</span>`)
+    .join('');
+
+  return `
+    <div class="muscle-map-wrap">
+      <svg viewBox="0 0 320 212" class="muscle-map-svg" aria-label="Mapa aktywnych mięśni (Przód i Tył)">
+        <text x="${fx}" y="11" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="800" letter-spacing="1">PRZÓD</text>
+        <text x="${bx}" y="11" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="800" letter-spacing="1">TYŁ</text>
+
+        <!-- ===== SYLWETKA PRZÓD ===== -->
+        ${silhouette(fx)}
+        <!-- Barki przód/bok -->
+        <ellipse cx="${fx - 24}" cy="51" rx="6.5" ry="7.5" ${styleFor('front_delts')}/>
+        <ellipse cx="${fx + 24}" cy="51" rx="6.5" ry="7.5" ${styleFor('front_delts')}/>
+        <!-- Klatka -->
+        <path d="M ${fx - 18} 47 Q ${fx - 9} 44 ${fx - 1} 49 L ${fx - 1} 64 Q ${fx - 10} 67 ${fx - 18} 60 Z" ${styleFor('chest')}/>
+        <path d="M ${fx + 18} 47 Q ${fx + 9} 44 ${fx + 1} 49 L ${fx + 1} 64 Q ${fx + 10} 67 ${fx + 18} 60 Z" ${styleFor('chest')}/>
+        <!-- Zębaty przedni (pod pachą / żebra) -->
+        <ellipse cx="${fx - 18}" cy="69" rx="4" ry="8" ${styleFor('serratus')}/>
+        <ellipse cx="${fx + 18}" cy="69" rx="4" ry="8" ${styleFor('serratus')}/>
+        <!-- Biceps -->
+        <ellipse cx="${fx - 28}" cy="68" rx="4.5" ry="11" transform="rotate(14 ${fx - 28} 68)" ${styleFor('biceps')}/>
+        <ellipse cx="${fx + 28}" cy="68" rx="4.5" ry="11" transform="rotate(-14 ${fx + 28} 68)" ${styleFor('biceps')}/>
+        <!-- Przedramiona -->
+        <ellipse cx="${fx - 34}" cy="96" rx="4" ry="13" transform="rotate(10 ${fx - 34} 96)" ${styleFor('forearms')}/>
+        <ellipse cx="${fx + 34}" cy="96" rx="4" ry="13" transform="rotate(-10 ${fx + 34} 96)" ${styleFor('forearms')}/>
+        <!-- Brzuch (prosty / core) -->
+        <rect x="${fx - 8.5}" y="66" width="17" height="31" rx="6" ${styleFor('abs')}/>
+        <!-- Skośne brzucha -->
+        <path d="M ${fx - 17} 74 L ${fx - 10} 72 L ${fx - 10} 97 L ${fx - 17} 95 Z" ${styleFor('obliques')}/>
+        <path d="M ${fx + 17} 74 L ${fx + 10} 72 L ${fx + 10} 97 L ${fx + 17} 95 Z" ${styleFor('obliques')}/>
+        <!-- Zginacze biodra -->
+        <ellipse cx="${fx - 11}" cy="105" rx="6" ry="5" ${styleFor('hip_flexors')}/>
+        <ellipse cx="${fx + 11}" cy="105" rx="6" ry="5" ${styleFor('hip_flexors')}/>
+        <!-- Czworogłowy uda -->
+        <ellipse cx="${fx - 13}" cy="130" rx="6.5" ry="18" ${styleFor('quads')}/>
+        <ellipse cx="${fx + 13}" cy="130" rx="6.5" ry="18" ${styleFor('quads')}/>
+        <!-- Przywodziciele (wewn. udo) -->
+        <ellipse cx="${fx - 5.5}" cy="126" rx="3.5" ry="14" ${styleFor('adductors')}/>
+        <ellipse cx="${fx + 5.5}" cy="126" rx="3.5" ry="14" ${styleFor('adductors')}/>
+
+        <!-- ===== SYLWETKA TYŁ ===== -->
+        ${silhouette(bx)}
+        <!-- Tył barku / Stożek rotatorów -->
+        <ellipse cx="${bx - 24}" cy="51" rx="6.5" ry="7.5" ${styleFor('rear_delts')}/>
+        <ellipse cx="${bx + 24}" cy="51" rx="6.5" ry="7.5" ${styleFor('rear_delts')}/>
+        <!-- Góra pleców / łopatki / najszerszy -->
+        <path d="M ${bx - 19} 46 Q ${bx} 40 ${bx + 19} 46 L ${bx + 15} 78 L ${bx} 83 L ${bx - 15} 78 Z" ${styleFor('upper_back')}/>
+        <!-- Triceps -->
+        <ellipse cx="${bx - 28}" cy="68" rx="4.5" ry="11" transform="rotate(14 ${bx - 28} 68)" ${styleFor('triceps')}/>
+        <ellipse cx="${bx + 28}" cy="68" rx="4.5" ry="11" transform="rotate(-14 ${bx + 28} 68)" ${styleFor('triceps')}/>
+        <!-- Dolne plecy / prostowniki -->
+        <rect x="${bx - 11}" y="80" width="22" height="17" rx="6" ${styleFor('lower_back')}/>
+        <!-- Pośladki -->
+        <ellipse cx="${bx - 10}" cy="107" rx="9.5" ry="10.5" ${styleFor('glutes')}/>
+        <ellipse cx="${bx + 10}" cy="107" rx="9.5" ry="10.5" ${styleFor('glutes')}/>
+        <!-- Dwugłowy uda -->
+        <ellipse cx="${bx - 12}" cy="133" rx="6.5" ry="17" ${styleFor('hamstrings')}/>
+        <ellipse cx="${bx + 12}" cy="133" rx="6.5" ry="17" ${styleFor('hamstrings')}/>
+        <!-- Łydka / stopa -->
+        <ellipse cx="${bx - 13}" cy="168" rx="5.5" ry="15" ${styleFor('calves_foot')}/>
+        <ellipse cx="${bx + 13}" cy="168" rx="5.5" ry="15" ${styleFor('calves_foot')}/>
+        <ellipse cx="${bx - 14}" cy="193" rx="6.5" ry="4" ${styleFor('calves_foot')}/>
+        <ellipse cx="${bx + 14}" cy="193" rx="6.5" ry="4" ${styleFor('calves_foot')}/>
+      </svg>
+
+      <div class="muscle-legend">
+        ${primChips}
+        ${secChips}
+      </div>
+
+      <div class="muscle-feel-box">
+        <div class="muscle-feel-head">🎯 Co powinieneś czuć najbardziej:</div>
+        <div class="muscle-feel-text">${escapeHtml(muscleInfo.feel)}</div>
+      </div>
+    </div>
+  `;
+}
+
 export function renderExerciseDetailView(container, app) {
   const { exerciseId, backLabel } = app.detailContext || {};
   const ex = store.getExercise(exerciseId);
@@ -767,6 +882,7 @@ export function renderExerciseDetailView(container, app) {
   const ph = PHASES[ex.phase] || PHASES[1];
   const stat = RPG_STATS[cat.stat] || RPG_STATS.STR;
   const guide = getExerciseGuide(ex);
+  const muscleInfo = getExerciseMuscles(ex);
   const dur = store.estimateExerciseDuration(ex);
   const ytSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(guide.ytQuery || ex.name)}`;
   const ytUrl = guide.ytUrl || ytSearchUrl;
@@ -831,6 +947,12 @@ export function renderExerciseDetailView(container, app) {
           <strong>ok. ${formatMinSec(dur.totalSec)}</strong>
         </div>
       </div>
+    </div>
+
+    <!-- Mapa aktywnych mięśni (Przód / Tył) + co masz czuć -->
+    <div class="card">
+      <h3>🧬 Jakie mięśnie pracują (co masz czuć)</h3>
+      ${renderMuscleMapSvg(muscleInfo)}
     </div>
 
     <!-- Animowany schemat + zweryfikowane wideo YouTube -->

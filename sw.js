@@ -1,4 +1,4 @@
-const CACHE_NAME = 'strong-comeback-v20';
+const CACHE_NAME = 'strong-comeback-v21';
 const ASSETS = [
   './',
   './index.html',
@@ -11,6 +11,7 @@ const ASSETS = [
   './js/audio.js',
   './js/data/exercises.js',
   './js/data/guides.js',
+  './js/data/muscles.js',
   './js/data/rpg.js',
   './js/views/todayView.js',
   './js/views/planView.js',

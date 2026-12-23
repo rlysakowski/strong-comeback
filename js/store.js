@@ -92,18 +92,19 @@ export function daysBetween(dateStrA, dateStrB) {
   return Math.round((b - a) / 86400000);
 }
 
-export const APP_VERSION = '2.3';
+export const APP_VERSION = '2.4';
 
 function createInitialState() {
   return {
-    version: 7,
+    version: 8,
     migrations: {
       sundayActiveRecoveryV1: true,
       warmupPlanV2: true,
       v2Upgrades: true,
       v21ComplementaryPack: true,
       v22NoKuddaAccessories: true,
-      v23KuddaBandPicker: true
+      v23KuddaBandPicker: true,
+      v24MuscleMapAndTweaks: true
     },
     profile: {
       heroName: 'Wojownik',
@@ -265,6 +266,20 @@ class Store {
         merged.activeSession = null;
       }
       merged.migrations.v23KuddaBandPicker = true;
+    }
+
+    // Jednorazowa migracja v2.4: mapa mięśni dla wszystkich 79 ćwiczeń, zamiana Wall Slides + McGill bez karku, progresja gum po wtorku
+    if (!merged.migrations.v24MuscleMapAndTweaks) {
+      const calf = merged.exercises.find(e => e.id === 'ex-c1-leg-cross-band-calf-press');
+      if (calf && (!calf.defaultBand || calf.defaultBand === 'kudda_red')) calf.defaultBand = 'kudda_black';
+      const lat = merged.exercises.find(e => e.id === 'ex-c1-band-lat-pulldown');
+      if (lat && (!lat.defaultBand || lat.defaultBand === 'mini_blue')) lat.defaultBand = 'mini_yellow';
+      merged.weeklyPlan[2] = structuredClone(DEFAULT_WEEKLY_PLAN[2]);
+      merged.weeklyPlan[3] = structuredClone(DEFAULT_WEEKLY_PLAN[3]);
+      if (merged.activeSession && !merged.activeSession.started) {
+        merged.activeSession = null;
+      }
+      merged.migrations.v24MuscleMapAndTweaks = true;
     }
     return merged;
   }

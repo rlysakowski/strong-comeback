@@ -17,6 +17,7 @@ import {
   getBandOption
 } from '../data/exercises.js';
 import { RPG_STATS } from '../data/rpg.js';
+import { getExerciseMuscles } from '../data/muscles.js';
 import { sound } from '../audio.js';
 
 function escapeHtml(str) {
@@ -278,6 +279,7 @@ export function renderTodayView(container, app) {
               </div>
               <h3 class="ex-run-name ex-name-link" data-action="open-guide" data-ex-id="${ex.id}">${escapeHtml(ex.name)}</h3>
               <div class="ex-last-perf">${escapeHtml(formatLastPerf(lastPerf))}</div>
+              <div class="ex-feel-mini">🧬 <strong>Czujesz:</strong> ${escapeHtml(getExerciseMuscles(ex).feel)}</div>
               ${ex.recommendedResistance ? `<div class="ex-resist-mini">🎯 ${escapeHtml(ex.recommendedResistance)}</div>` : ''}
             </div>
             <div class="ex-run-head-actions">
