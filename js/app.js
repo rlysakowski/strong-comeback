@@ -7,11 +7,13 @@ import { renderLibraryView } from './views/libraryView.js';
 import { renderHeroView } from './views/heroView.js';
 import { renderDashboardView } from './views/dashboardView.js';
 import { renderExerciseDetailView } from './views/exerciseDetailView.js';
+import { renderSettingsView } from './views/settingsView.js';
 
 class App {
   constructor() {
     this.currentTab = 'today';
     this.detailContext = null; // { exerciseId, backTab, backLabel, scrollY }
+    this.settingsContext = null; // { backTab, backLabel, scrollY }
     this.uiState = {
       selectedPlanDay: new Date().getDay(),
       libraryFilter: {
@@ -106,6 +108,7 @@ class App {
 
   navigate(tab) {
     this.detailContext = null;
+    this.settingsContext = null;
     this.currentTab = tab;
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.tab === tab);
@@ -114,7 +117,26 @@ class App {
     this.render();
   }
 
+  openSettings(backLabel = 'Wróć') {
+    this.detailContext = null;
+    this.settingsContext = {
+      backTab: this.currentTab,
+      backLabel,
+      scrollY: window.scrollY || 0
+    };
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    this.render();
+  }
+
+  closeSettings() {
+    const prevScroll = this.settingsContext?.scrollY || 0;
+    this.settingsContext = null;
+    this.render();
+    window.scrollTo({ top: prevScroll, behavior: 'instant' });
+  }
+
   openExerciseDetail(exerciseId, backLabel = 'Wróć') {
+    this.settingsContext = null;
     this.detailContext = {
       exerciseId,
       backTab: this.currentTab,
@@ -135,6 +157,10 @@ class App {
   render() {
     this.viewEl.onclick = null;
     this.viewEl.onchange = null;
+    if (this.settingsContext) {
+      renderSettingsView(this.viewEl, this);
+      return;
+    }
     if (this.detailContext) {
       renderExerciseDetailView(this.viewEl, this);
       return;

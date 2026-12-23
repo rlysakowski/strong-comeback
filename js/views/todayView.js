@@ -79,8 +79,11 @@ export function renderTodayView(container, app) {
             <div class="hero-mini-sub">Dzień <strong>${daysPostOp}</strong> po szyciu Achillesa (14.11.2026) • Faza ${profile.currentPhase}</div>
           </div>
         </div>
-        <div class="streak-pill" title="Aktualna seria dni">
-          🔥 ${rpg.metrics.currentStreak}
+        <div class="hero-mini-right">
+          <div class="streak-pill" title="Aktualna seria dni">
+            🔥 ${rpg.metrics.currentStreak}
+          </div>
+          <button type="button" class="btn-settings-ico" data-action="open-settings" title="Ustawienia i Chmura" aria-label="Ustawienia i Chmura">⚙️</button>
         </div>
       </div>
       <div class="xp-bar-wrap">
@@ -518,6 +521,11 @@ function bindTodayEvents(container, app, session) {
 
     if (action === 'dismiss-banner') {
       store.updateProfile({ rehabBannerDismissed: true });
+      return;
+    }
+
+    if (action === 'open-settings') {
+      app.openSettings('Wróć do Dziś');
       return;
     }
 

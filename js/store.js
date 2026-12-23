@@ -92,7 +92,7 @@ export function daysBetween(dateStrA, dateStrB) {
   return Math.round((b - a) / 86400000);
 }
 
-export const APP_VERSION = '2.4';
+export const APP_VERSION = '2.5';
 
 function createInitialState() {
   return {

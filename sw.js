@@ -1,4 +1,4 @@
-const CACHE_NAME = 'strong-comeback-v21';
+const CACHE_NAME = 'strong-comeback-v22';
 const ASSETS = [
   './',
   './index.html',
@@ -19,6 +19,7 @@ const ASSETS = [
   './js/views/heroView.js',
   './js/views/dashboardView.js',
   './js/views/exerciseDetailView.js',
+  './js/views/settingsView.js',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png'
