@@ -92,11 +92,11 @@ export function daysBetween(dateStrA, dateStrB) {
   return Math.round((b - a) / 86400000);
 }
 
-export const APP_VERSION = '2.5';
+export const APP_VERSION = '2.6';
 
 function createInitialState() {
   return {
-    version: 8,
+    version: 9,
     migrations: {
       sundayActiveRecoveryV1: true,
       warmupPlanV2: true,
@@ -104,7 +104,8 @@ function createInitialState() {
       v21ComplementaryPack: true,
       v22NoKuddaAccessories: true,
       v23KuddaBandPicker: true,
-      v24MuscleMapAndTweaks: true
+      v24MuscleMapAndTweaks: true,
+      v26ThuFriKbSwap: true
     },
     profile: {
       heroName: 'Wojownik',
@@ -280,6 +281,30 @@ class Store {
         merged.activeSession = null;
       }
       merged.migrations.v24MuscleMapAndTweaks = true;
+    }
+
+    // Jednorazowa migracja v2.6: przeniesienie Kettlebella z czwartku na piątek, czwartek w Salonie bez KB i bez kotwy,
+    // progresja gum po środzie (23.12) oraz zamiana Wall Angels w środę na Shoulder Dislocates
+    if (!merged.migrations.v26ThuFriKbSwap) {
+      const abd = merged.exercises.find(e => e.id === 'ex-c1-leg-hooklying-band-abd');
+      if (abd && (!abd.defaultBand || abd.defaultBand === 'mini_blue' || abd.defaultBand === 'mini_yellow')) {
+        abd.defaultBand = 'mini_green';
+      }
+      const flex = merged.exercises.find(e => e.id === 'ex-c1-leg-seated-hip-flex');
+      if (flex && (!flex.defaultBand || flex.defaultBand === 'mini_red' || flex.defaultBand === 'mini_blue')) {
+        flex.defaultBand = 'mini_yellow';
+      }
+      const ham = merged.exercises.find(e => e.id === 'ex-c1-leg-cross-band-ham-curl');
+      if (ham && (!ham.defaultBand || ham.defaultBand === 'kudda_yellow' || ham.defaultBand === 'kudda_red')) {
+        ham.defaultBand = 'kudda_black';
+      }
+      merged.weeklyPlan[3] = structuredClone(DEFAULT_WEEKLY_PLAN[3]);
+      merged.weeklyPlan[4] = structuredClone(DEFAULT_WEEKLY_PLAN[4]);
+      merged.weeklyPlan[5] = structuredClone(DEFAULT_WEEKLY_PLAN[5]);
+      if (merged.activeSession && !merged.activeSession.started) {
+        merged.activeSession = null;
+      }
+      merged.migrations.v26ThuFriKbSwap = true;
     }
     return merged;
   }

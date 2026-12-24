@@ -1,4 +1,4 @@
-const CACHE_NAME = 'strong-comeback-v22';
+const CACHE_NAME = 'strong-comeback-v23';
 const ASSETS = [
   './',
   './index.html',

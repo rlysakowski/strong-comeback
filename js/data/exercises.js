@@ -879,7 +879,7 @@ export const DEFAULT_EXERCISES = [
   // =========================================================================
   {
     "id": "ex-c1-leg-hooklying-band-abd",
-    "defaultBand": "mini_blue",
+    "defaultBand": "mini_green",
     "name": "Odwodzenie Kolan Leżąc z Mini-Bandem (Hooklying Banded Hip Abduction)",
     "aliases": "odwodzenie kolan lezac mini band posladki posladkowy sredni hooklying hip abduction guma nad kolanami",
     "category": "rehab_leg",
@@ -905,7 +905,7 @@ export const DEFAULT_EXERCISES = [
   },
   {
     "id": "ex-c1-leg-seated-hip-flex",
-    "defaultBand": "mini_red",
+    "defaultBand": "mini_yellow",
     "name": "Marsz Biodrowy w Siadzie z Mini-Bandem (Seated Banded Hip Flexion — Lewa)",
     "aliases": "marsz biodrowy zginacze biodra biodrowo ledzwiowy psoas march seated hip flexion mini band lewa noga",
     "category": "rehab_leg",
@@ -1034,7 +1034,7 @@ export const DEFAULT_EXERCISES = [
   },
   {
     "id": "ex-c1-leg-cross-band-ham-curl",
-    "defaultBand": "kudda_yellow",
+    "defaultBand": "kudda_black",
     "name": "Uginanie Dwugłowego Prawej Nogi z Gumą KUDDA w Siadzie (Cross-Education Hamstring Curl)",
     "aliases": "cross education dwuglowy uda hamstring curl uginanie kolana siedzac guma kudda prawa noga",
     "category": "rehab_leg",
@@ -1870,13 +1870,14 @@ export const DEFAULT_WEEKLY_PLAN = {
     location: 'salon',
     title: 'Mobilność + Biodra 4FIZJO + Antyrotacja KUDDA',
     exercises: [
-      'ex-open-book', 'ex-c1-seated-wall-angels',
+      'ex-open-book', 'ex-shoulder-dislocates',
       'ex-c1-leg-hooklying-band-abd', 'ex-c1-leg-seated-hip-flex',
       'ex-pallof-press', 'ex-c1-leg-cross-band-ham-curl',
       'ex-childs-pose'
     ],
     bonusExercises: [
       'ex-c1-bird-dog',
+      'ex-c1-seated-wall-angels',
       'ex-c1-leg-supine-hip-ir',
       'ex-adductor-squeeze',
       'ex-quad-sets',
@@ -1884,6 +1885,22 @@ export const DEFAULT_WEEKLY_PLAN = {
     ]
   },
   4: {
+    location: 'salon',
+    title: 'Push/Pull KUDDA + Core + Lewa Noga (Bez KB)',
+    exercises: [
+      'ex-cat-cow', 'ex-shoulder-dislocates',
+      'ex-c1-band-chest-press', 'ex-band-row',
+      'ex-plank-shoulder-taps', 'ex-band-knee-ext', 'ex-c1-leg-thomas-hip-flexor'
+    ],
+    bonusExercises: [
+      'ex-pushups-3pt',
+      'ex-c1-seated-iyt-scapula',
+      'ex-plank-3pt',
+      'ex-clamshells',
+      'ex-childs-pose'
+    ]
+  },
+  5: {
     location: 'gabinet',
     title: 'Kettlebell Siła + Deska + Biodro',
     exercises: [
@@ -1897,22 +1914,6 @@ export const DEFAULT_WEEKLY_PLAN = {
       'ex-side-plank-knees',
       'ex-c1-leg-side-hip-add',
       'ex-c1-bird-dog'
-    ]
-  },
-  5: {
-    location: 'salon',
-    title: 'Push/Pull KUDDA + Rotacja Core + Lewa Noga',
-    exercises: [
-      'ex-open-book', 'ex-shoulder-dislocates',
-      'ex-c1-band-chest-press', 'ex-band-row',
-      'ex-c1-band-woodchop', 'ex-band-knee-ext', 'ex-c1-leg-thomas-hip-flexor'
-    ],
-    bonusExercises: [
-      'ex-c1-band-triceps-pushdown',
-      'ex-c1-seated-iyt-scapula',
-      'ex-c1-band-face-pull',
-      'ex-hollow-bent',
-      'ex-childs-pose'
     ]
   },
   6: {

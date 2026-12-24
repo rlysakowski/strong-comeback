@@ -829,7 +829,7 @@ export const EXERCISE_GUIDES = {
     "execution": "Ustaw ramiona w pozycji „kaktusa” (łokcie na wysokości barków, zgięte 90°). Starając się utrzymać łokcie i grzbiety nadgarstków jak najbliżej ściany, powoli wyprostuj ręce w górę w kształt litery „Y” na spokojnym wydechu. Zatrzymaj na 2 s w najwyższym komfortowym punkcie, po czym powoli ściągnij łokcie w dół do pozycji „W”.",
     "mistakes": "Wypychanie klatki i odrywanie lędźwi od ściany, aby „oszukać” zakres barków, wysuwanie brody w przód oraz ciągnięcie rąk przez ostry ból z przodu barku (lepiej zmniejszyć zakres lub przejść na Floor Angels na macie).",
     "variants": {
-      "easier": "Floor Angels na karimacie (leżąc na plecach, prawa noga ugięta, lewa prosta w bucie) — grawitacja wspomaga otwarcie barków i łatwiej utrzymać płaskie lędźwia bez napinania szyi.",
+      "easier": "Wersja dla sztywnych barków (Floor Angels z poduszką): połóż się na plecach, ugnij kolana (stopy na macie / poduszka pod lewą łydką), żeby dokleić lędźwia do podłogi, a pod głowę podłóż złożony ręcznik. Przesuwaj ramiona tylko od tułowia do wysokości barków (litera „W”) — NIE wciskaj ich na siłę nad głowę, jeśli odrywają się ręce lub łapią skurcze!",
       "harder": "Wykonuj Seated Wall Angels w bardzo wolnym tempie (4 s w górę, 2 s pauzy, 4 s w dół), utrzymując pełny kontakt łokci, nadgarstków i grzbietów kciuków ze ścianą przez cały zakres ruchu."
     },
     "recommendedResistance": "Masa ciała (ściana + krzesło lub wariant Floor Angels leżąc na karimacie)",
