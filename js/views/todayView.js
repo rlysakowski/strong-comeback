@@ -113,9 +113,27 @@ export function renderTodayView(container, app) {
     `;
   }
 
-  // 3. Jeśli dziś trening już ukończony (i nie otwarto nowego)
+  // 3. Jeśli dziś trening już ukończony lub oznaczony jako Rest Day (i nie otwarto nowego)
   if (showCompletedBannerOnly) {
     const lastLog = todayLogs[0];
+    if (lastLog.isRestDay) {
+      html += `
+        <div class="card completed-today-card rest-day-card">
+          <div class="completed-icon">🛌</div>
+          <h2>Dziś: Dzień Odpoczynku</h2>
+          <p class="muted">Świadoma regeneracja to część powrotu po szyciu Achillesa. Twoja seria 🔥 <strong>${rpg.metrics.currentStreak} dni</strong> jest zachowana!</p>
+          ${lastLog.notes ? `<div class="history-note" style="margin-top:10px; text-align:left">Notatka: „${escapeHtml(lastLog.notes)}”</div>` : ''}
+          <div class="btn-row" style="margin-top:16px">
+            <button class="btn btn-secondary" data-action="undo-rest-day" data-date="${lastLog.date}">↩️ Cofnij Rest Day (wróć do treningu)</button>
+            <button class="btn btn-ghost" data-nav="dashboard">📊 Postęp</button>
+          </div>
+        </div>
+      `;
+      container.innerHTML = html;
+      bindTodayEvents(container, app, null);
+      return;
+    }
+
     const logLight = ACHILLES_LIGHTS[lastLog.achillesLight || (lastLog.achillesPain >= 3 ? 'red' : lastLog.achillesPain >= 1 ? 'orange' : 'green')];
     html += `
       <div class="card completed-today-card">
@@ -158,59 +176,68 @@ export function renderTodayView(container, app) {
     .length;
   const reqAccessories = store.getRequiredAccessories(workloadItems.map(w => w.exercise));
 
-  // Karta Workloadu Dnia
+  // Karta Workloadu Dnia (zwija się automatycznie po kliknięciu START, by ćwiczenia były od razu u góry)
+  const workloadExpanded = !session.started || Boolean(app.uiState.openWorkloadDetails);
   html += `
-    <div class="card workload-card">
+    <div class="card workload-card ${session.started && !workloadExpanded ? 'workload-compact' : ''}">
       <div class="card-header-row">
         <div>
           <div class="eyebrow">DZISIEJSZY PLAN • ${DAY_NAMES.find(d => d.id === session.sourceDayId)?.full || ''}</div>
           <h2 class="day-title">${escapeHtml(session.title)}</h2>
         </div>
-        <button class="btn btn-ghost btn-sm" data-action="pick-day-plan">Zmień dzień</button>
-      </div>
-
-      <div class="location-banner loc-${loc.id}">
-        <div class="loc-banner-title">${loc.icon} Miejsce: <strong>${loc.name}</strong></div>
-        <div class="acc-strip">
-          <span class="acc-label">🧰 Akcesoria:</span>
-          ${reqAccessories.map(a => `<span class="acc-pill">${escapeHtml(a)}</span>`).join('')}
+        <div class="btn-row" style="gap:6px; flex-wrap:nowrap">
+          ${session.started ? `
+            <button class="btn btn-ghost btn-xs" data-action="toggle-workload-details">${workloadExpanded ? '▴ Zwiń' : '▾ Szczegóły'}</button>
+          ` : `
+            <button class="btn btn-ghost btn-sm" data-action="pick-day-plan">Zmień dzień</button>
+          `}
         </div>
       </div>
 
-      <div class="workload-badge-row">
-        <span class="intensity-pill" style="border-color:${wl.intensityColor}; color:${wl.intensityColor}">
-          ● ${wl.intensityLabel} (${wl.workloadScore}/100)
-        </span>
-        <span class="xp-pill">+${wl.estimatedXp} XP</span>
-      </div>
+      ${workloadExpanded ? `
+        <div class="location-banner loc-${loc.id}">
+          <div class="loc-banner-title">${loc.icon} Miejsce: <strong>${loc.name}</strong></div>
+          <div class="acc-strip">
+            <span class="acc-label">🧰 Akcesoria:</span>
+            ${reqAccessories.map(a => `<span class="acc-pill">${escapeHtml(a)}</span>`).join('')}
+          </div>
+        </div>
 
-      <div class="workload-grid">
-        <div class="wl-stat">
-          <span class="wl-val">${doneSetsCount}/${wl.totalSets}</span>
-          <span class="wl-lbl">Serii</span>
+        <div class="workload-badge-row">
+          <span class="intensity-pill" style="border-color:${wl.intensityColor}; color:${wl.intensityColor}">
+            ● ${wl.intensityLabel} (${wl.workloadScore}/100)
+          </span>
+          <span class="xp-pill">+${wl.estimatedXp} XP</span>
         </div>
-        <div class="wl-stat">
-          <span class="wl-val">~${wl.estimatedMinutes}m</span>
-          <span class="wl-lbl">Czas (z przerw.)</span>
-        </div>
-        <div class="wl-stat">
-          <span class="wl-val">${wl.totalReps}</span>
-          <span class="wl-lbl">Powtórzeń</span>
-        </div>
-        <div class="wl-stat">
-          <span class="wl-val">${wl.totalTonnageKg > 0 ? wl.totalTonnageKg + ' kg' : formatSec(wl.totalTimeSec)}</span>
-          <span class="wl-lbl">${wl.totalTonnageKg > 0 ? 'Tonaż KB' : 'Izometria'}</span>
-        </div>
-      </div>
 
-      <div class="cat-pills">
-        ${Object.entries(wl.categorySets)
-          .filter(([, cnt]) => cnt > 0)
-          .map(([catId, cnt]) => {
-            const c = CATEGORIES[catId];
-            return `<span class="cat-pill" style="--cat-c:${c.color}">${c.short}: ${cnt} ser.</span>`;
-          }).join('')}
-      </div>
+        <div class="workload-grid">
+          <div class="wl-stat">
+            <span class="wl-val">${doneSetsCount}/${wl.totalSets}</span>
+            <span class="wl-lbl">Serii</span>
+          </div>
+          <div class="wl-stat">
+            <span class="wl-val">~${wl.estimatedMinutes}m</span>
+            <span class="wl-lbl">Czas (z przerw.)</span>
+          </div>
+          <div class="wl-stat">
+            <span class="wl-val">${wl.totalReps}</span>
+            <span class="wl-lbl">Powtórzeń</span>
+          </div>
+          <div class="wl-stat">
+            <span class="wl-val">${wl.totalTonnageKg > 0 ? wl.totalTonnageKg + ' kg' : formatSec(wl.totalTimeSec)}</span>
+            <span class="wl-lbl">${wl.totalTonnageKg > 0 ? 'Tonaż KB' : 'Izometria'}</span>
+          </div>
+        </div>
+
+        <div class="cat-pills">
+          ${Object.entries(wl.categorySets)
+            .filter(([, cnt]) => cnt > 0)
+            .map(([catId, cnt]) => {
+              const c = CATEGORIES[catId];
+              return `<span class="cat-pill" style="--cat-c:${c.color}">${c.short}: ${cnt} ser.</span>`;
+            }).join('')}
+        </div>
+      ` : ''}
 
       <div class="session-progress-wrap">
         <div class="session-progress-bar" style="width:${progressPct}%"></div>
@@ -219,15 +246,24 @@ export function renderTodayView(container, app) {
       ${session.items.length > 0 ? (
         session.started ? `
           <div class="session-active-strip">
-            <span>🟢 <strong>Trening w toku</strong>${session.startedAt ? ` • start ${new Date(session.startedAt).toTimeString().slice(0, 5)}` : ''} ${profile.keepScreenAwake !== false ? '• 💡 Ekran aktywny' : ''}</span>
+            <span>🟢 <strong>${doneSetsCount}/${wl.totalSets} serii</strong> (${progressPct}%) • ${loc.icon} ${loc.name}${profile.keepScreenAwake !== false ? ' • 💡' : ''}</span>
             <span class="session-mood-chips">
-              ${session.preMotivation != null ? `<span>${MOTIVATION_SCALE[session.preMotivation]?.emoji || ''} Ochota ${session.preMotivation}/5</span>` : ''}
-              ${session.preEnergy != null ? `<span>${ENERGY_ANIMALS[session.preEnergy]?.emoji || ''} ${ENERGY_ANIMALS[session.preEnergy]?.name || ''}</span>` : ''}
+              ${session.preMotivation != null ? `<span>${MOTIVATION_SCALE[session.preMotivation]?.emoji || ''} ${session.preMotivation}/5</span>` : ''}
+              ${session.preEnergy != null ? `<span>${ENERGY_ANIMALS[session.preEnergy]?.emoji || ''}</span>` : ''}
             </span>
           </div>
+          ${workloadExpanded ? `
+            <div class="btn-row" style="margin-top:10px">
+              <button class="btn btn-ghost btn-xs" data-action="pick-day-plan">📅 Zmień dzień</button>
+              <button class="btn btn-ghost btn-xs" data-action="mark-rest-day">🛌 Zamień na Rest Day</button>
+            </div>
+          ` : ''}
         ` : `
           <button class="btn btn-start-cycle btn-lg btn-block" style="margin-top:14px" data-action="start-session">
             ▶ START TRENINGU (Check-in & start czasu)
+          </button>
+          <button class="btn btn-ghost btn-sm btn-block" style="margin-top:8px" data-action="mark-rest-day">
+            🛌 Zamień dziś na Rest Day (dzień odpoczynku)
           </button>
         `
       ) : ''}
@@ -268,22 +304,39 @@ export function renderTodayView(container, app) {
       const isWarmup = idx < 2 && ex.category === 'mobility';
       const isCooldown = idx >= session.items.length - 2 && idx >= 2 && ex.category === 'mobility';
 
+      const doneExSets = item.sets.filter(s => s.done).length;
+      const isInfoOpen = Boolean(app.uiState.openInfo?.has(ex.id));
+      const isGearOpen = Boolean(app.uiState.openGear?.has(ex.id));
+      const isFeedbackOpen = Boolean(app.uiState.openFeedback?.has(ex.id));
+      const hasMiniBand = (ex.equipment || []).includes('mini_band');
+      const hasPowerBand = (ex.equipment || []).includes('power_band') || (ex.equipment || []).includes('band');
+      const hasBandGear = hasMiniBand || hasPowerBand;
+      const hasKbGear = ex.type === 'weight_reps';
+      const curBandId = item.bandUsed || ex.defaultBand || 'none';
+      const curBandObj = getBandOption(curBandId);
+      const curKbKg = item.sets.length ? (Number(item.sets[0].weightKg) === 10 ? 12 : Number(item.sets[0].weightKg)) : 8;
+      const gearChipLabel = hasKbGear
+        ? `🏋️ ${curKbKg === 8 ? '8 kg (góra)' : curKbKg + ' kg'}`
+        : (curBandObj ? `${curBandObj.emoji} ${curBandObj.short}` : (hasMiniBand ? '🔴 Wybierz 4FIZJO' : '🟡 Wybierz KUDDA'));
+
+      const curLight = ACHILLES_LIGHTS[item.achillesLight || 'green'] || ACHILLES_LIGHTS.green;
+      const curEase = item.ease ? EASE_LEVELS[item.ease] : null;
+      const fbSummaryParts = [`${curLight.emoji} ${curLight.short}`];
+      if (curEase) fbSummaryParts.push(`${curEase.emoji} ${curEase.label}`);
+      if (item.note) fbSummaryParts.push('📝');
+
       html += `
         <div class="card ex-run-card ${allDone ? 'is-completed' : ''}" data-ex-id="${ex.id}" style="--cat-c:${cat.color}">
-          <div class="ex-run-head">
+          <div class="ex-run-head ex-run-head-compact">
             <div class="ex-run-title-block">
               <div class="ex-meta-tags">
-                ${item.isBonus ? '<span class="tag-bonus">⭐ Bonus +25 XP</span>' : ''}
+                <span class="tag-idx">#${idx + 1}</span>
+                <span class="tag-cat">${doneExSets}/${item.sets.length} ser. • ~${durMin}m</span>
+                ${item.isBonus ? '<span class="tag-bonus">⭐ Bonus</span>' : ''}
                 ${isWarmup && !item.isBonus ? '<span class="tag-warmup">🔥 Rozgrzewka</span>' : ''}
                 ${isCooldown && !item.isBonus ? '<span class="tag-cooldown">🌿 Wyciszenie</span>' : ''}
-                <span class="tag-stat" style="color:${stat.color}">${stat.icon} ${stat.id}</span>
-                <span class="tag-cat">${cat.short}</span>
-                <span class="tag-idx">#${idx + 1} • ~${durMin} min</span>
               </div>
               <h3 class="ex-run-name ex-name-link" data-action="open-guide" data-ex-id="${ex.id}">${escapeHtml(ex.name)}</h3>
-              <div class="ex-last-perf">${escapeHtml(formatLastPerf(lastPerf))}</div>
-              <div class="ex-feel-mini">🧬 <strong>Czujesz:</strong> ${escapeHtml(getExerciseMuscles(ex).feel)}</div>
-              ${ex.recommendedResistance ? `<div class="ex-resist-mini">🎯 ${escapeHtml(ex.recommendedResistance)}</div>` : ''}
             </div>
             <div class="ex-run-head-actions">
               <button class="btn-guide-pill" data-action="open-guide" data-ex-id="${ex.id}" title="Otwórz pełny opis i film">📖 Opis</button>
@@ -291,20 +344,61 @@ export function renderTodayView(container, app) {
             </div>
           </div>
 
-          <!-- Pasek konfiguracji przerwy dla tego ćwiczenia -->
-          <div class="rest-control-bar">
-            <div class="rest-control-left">
-              <span class="rest-label">⏱ Przerwa:</span>
-              <strong class="rest-val ${restChanged ? 'changed' : ''}">${formatSec(item.restSec)}</strong>
-              ${restChanged ? `<span class="rest-orig">(domyślna: ${formatSec(ex.defaultRestSec)})</span>` : ''}
-            </div>
-            <div class="rest-control-btns">
-              <button class="chip-btn" data-action="adj-rest" data-ex-id="${ex.id}" data-delta="-15">−15s</button>
-              <button class="chip-btn" data-action="adj-rest" data-ex-id="${ex.id}" data-delta="15">+15s</button>
-              <button class="chip-btn" data-action="edit-rest" data-ex-id="${ex.id}">Edytuj</button>
-              <button class="chip-btn chip-accent" data-action="start-rest-now" data-ex-id="${ex.id}" title="Uruchom stoper przerwy">▶</button>
-            </div>
+          <!-- Kompaktowy pasek narzędziowy: wszystko poza seriami schowane pod 1-klikowymi przełącznikami -->
+          <div class="ex-compact-bar">
+            <button type="button" class="compact-toggle-pill ${isInfoOpen ? 'active' : ''}" data-action="toggle-ex-info" data-ex-id="${ex.id}">
+              ℹ️ Info &amp; Przerwa ${formatSec(item.restSec)} ${isInfoOpen ? '▴' : '▾'}
+            </button>
+            <button type="button" class="compact-toggle-pill chip-accent-soft" data-action="start-rest-now" data-ex-id="${ex.id}" title="Uruchom stoper przerwy">
+              ▶ ${formatSec(item.restSec)}
+            </button>
+            ${hasHold && curHoldSec > 0 ? `
+              <button type="button" class="compact-toggle-pill chip-pacer-soft" data-action="start-pacer-next" data-ex-id="${ex.id}" title="Start serii z pikaczem">
+                ▶ Pikacz ${curHoldSec}s
+              </button>
+            ` : ''}
+            ${(hasBandGear || hasKbGear) ? `
+              <button type="button" class="compact-toggle-pill ${isGearOpen ? 'active' : ''}" data-action="toggle-ex-gear" data-ex-id="${ex.id}">
+                ${escapeHtml(gearChipLabel)} ${isGearOpen ? '▴' : '▾'}
+              </button>
+            ` : ''}
           </div>
+
+          <!-- Chowana sekcja górna: Wskazówki, mięśnie, historia, edycja przerwy i przytrzymania -->
+          ${isInfoOpen ? `
+            <div class="ex-collapsible-drawer">
+              <div class="ex-last-perf">${escapeHtml(formatLastPerf(lastPerf))}</div>
+              <div class="ex-feel-mini">🧬 <strong>Czujesz:</strong> ${escapeHtml(getExerciseMuscles(ex).feel)}</div>
+              ${ex.recommendedResistance ? `<div class="ex-resist-mini">🎯 ${escapeHtml(ex.recommendedResistance)}</div>` : ''}
+
+              <div class="rest-control-bar" style="margin-top:8px">
+                <div class="rest-control-left">
+                  <span class="rest-label">⏱ Przerwa:</span>
+                  <strong class="rest-val ${restChanged ? 'changed' : ''}">${formatSec(item.restSec)}</strong>
+                  ${restChanged ? `<span class="rest-orig">(domyślna: ${formatSec(ex.defaultRestSec)})</span>` : ''}
+                </div>
+                <div class="rest-control-btns">
+                  <button class="chip-btn" data-action="adj-rest" data-ex-id="${ex.id}" data-delta="-15">−15s</button>
+                  <button class="chip-btn" data-action="adj-rest" data-ex-id="${ex.id}" data-delta="15">+15s</button>
+                  <button class="chip-btn" data-action="edit-rest" data-ex-id="${ex.id}">Edytuj</button>
+                </div>
+              </div>
+
+              ${hasHold ? `
+                <div class="rest-control-bar hold-control-bar">
+                  <div class="rest-control-left">
+                    <span class="rest-label">⏳ Przytrzymanie:</span>
+                    <strong class="rest-val ${holdChanged ? 'changed' : ''}">${curHoldSec}s</strong>
+                    ${holdChanged ? `<span class="rest-orig">(domyślnie: ${ex.defaultHoldSec}s)</span>` : ''}
+                  </div>
+                  <div class="rest-control-btns">
+                    <button class="chip-btn" data-action="adj-hold" data-ex-id="${ex.id}" data-delta="-1">−1s</button>
+                    <button class="chip-btn" data-action="adj-hold" data-ex-id="${ex.id}" data-delta="1">+1s</button>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
 
           ${showRestPrompt ? `
             <div class="permanent-prompt-box">
@@ -314,22 +408,6 @@ export function renderTodayView(container, app) {
               <div class="permanent-prompt-actions">
                 <button class="btn btn-xs btn-ghost" data-action="rest-only-today" data-ex-id="${ex.id}">Tylko na dziś</button>
                 <button class="btn btn-xs btn-primary" data-action="rest-save-perm" data-ex-id="${ex.id}">Zmień na stałe</button>
-              </div>
-            </div>
-          ` : ''}
-
-          ${hasHold ? `
-            <!-- Pasek czasu przytrzymania powtórzenia + pikający licznik (SLR / Quad Sets itp.) -->
-            <div class="rest-control-bar hold-control-bar">
-              <div class="rest-control-left">
-                <span class="rest-label">⏳ Przytrzymanie:</span>
-                <strong class="rest-val ${holdChanged ? 'changed' : ''}">${curHoldSec}s</strong>
-                ${holdChanged ? `<span class="rest-orig">(domyślnie: ${ex.defaultHoldSec}s)</span>` : ''}
-              </div>
-              <div class="rest-control-btns">
-                <button class="chip-btn" data-action="adj-hold" data-ex-id="${ex.id}" data-delta="-1">−1s</button>
-                <button class="chip-btn" data-action="adj-hold" data-ex-id="${ex.id}" data-delta="1">+1s</button>
-                ${curHoldSec > 0 ? `<button class="chip-btn chip-pacer" data-action="start-pacer-next" data-ex-id="${ex.id}" title="Start serii z pikającym licznikiem powtórzeń i sekund">▶ Pikacz</button>` : ''}
               </div>
             </div>
           ` : ''}
@@ -346,44 +424,46 @@ export function renderTodayView(container, app) {
             </div>
           ` : ''}
 
-          <!-- Wybór gumy (4FIZJO Mini Band 60 cm / KUDDA Power Band 208 cm) -->
-          ${(ex.equipment || []).includes('mini_band') ? `
-            <div class="kb-quick-bar">
-              <span class="fb-lbl">🔴 Guma 4FIZJO Mini (60 cm):</span>
-              <div class="fb-pills">
-                ${MINI_BAND_OPTIONS.map(opt => {
-                  const curB = item.bandUsed || ex.defaultBand || 'none';
-                  const activeB = curB === opt.id;
-                  return `<button type="button" class="fb-pill ${activeB ? 'active' : ''}" data-action="set-band" data-ex-id="${ex.id}" data-band="${opt.id}">${opt.emoji} ${opt.short}</button>`;
-                }).join('')}
-              </div>
-            </div>
-          ` : ''}
-          ${((ex.equipment || []).includes('power_band') || (ex.equipment || []).includes('band')) ? `
-            <div class="kb-quick-bar">
-              <span class="fb-lbl">🟡 Guma KUDDA Power Band (208 cm):</span>
-              <div class="fb-pills">
-                ${POWER_BAND_OPTIONS.map(opt => {
-                  const curB = item.bandUsed || ex.defaultBand || 'none';
-                  const activeB = curB === opt.id;
-                  return `<button type="button" class="fb-pill ${activeB ? 'active' : ''}" data-action="set-band" data-ex-id="${ex.id}" data-band="${opt.id}">${opt.emoji} ${opt.short}</button>`;
-                }).join('')}
-              </div>
+          <!-- Chowany wybór gumy / kettlebella -->
+          ${isGearOpen ? `
+            <div class="ex-collapsible-drawer">
+              ${hasMiniBand ? `
+                <div class="kb-quick-bar" style="margin-top:0">
+                  <span class="fb-lbl">🔴 Guma 4FIZJO Mini (60 cm):</span>
+                  <div class="fb-pills">
+                    ${MINI_BAND_OPTIONS.map(opt => {
+                      const activeB = curBandId === opt.id;
+                      return `<button type="button" class="fb-pill ${activeB ? 'active' : ''}" data-action="set-band" data-ex-id="${ex.id}" data-band="${opt.id}">${opt.emoji} ${opt.short}</button>`;
+                    }).join('')}
+                  </div>
+                </div>
+              ` : ''}
+              ${hasPowerBand ? `
+                <div class="kb-quick-bar" style="margin-top:${hasMiniBand ? '8px' : '0'}">
+                  <span class="fb-lbl">🟡 Guma KUDDA Power Band (208 cm):</span>
+                  <div class="fb-pills">
+                    ${POWER_BAND_OPTIONS.map(opt => {
+                      const activeB = curBandId === opt.id;
+                      return `<button type="button" class="fb-pill ${activeB ? 'active' : ''}" data-action="set-band" data-ex-id="${ex.id}" data-band="${opt.id}">${opt.emoji} ${opt.short}</button>`;
+                    }).join('')}
+                  </div>
+                </div>
+              ` : ''}
+              ${hasKbGear ? `
+                <div class="kb-quick-bar" style="margin-top:0">
+                  <span class="fb-lbl">🏋️ Kettlebell (dla wszystkich serii):</span>
+                  <div class="fb-pills">
+                    ${KB_WEIGHT_OPTIONS.map(opt => {
+                      const activeW = item.sets.length && item.sets.every(s => (Number(s.weightKg) === 10 ? 12 : Number(s.weightKg)) === opt.kg);
+                      return `<button type="button" class="fb-pill ${activeW ? 'active' : ''}" data-action="set-all-kb" data-ex-id="${ex.id}" data-kg="${opt.kg}">${opt.kg === 8 ? '8 kg (góra)' : opt.kg + ' kg'}</button>`;
+                    }).join('')}
+                  </div>
+                </div>
+              ` : ''}
             </div>
           ` : ''}
 
-          <!-- Serie -->
-          ${ex.type === 'weight_reps' ? `
-            <div class="kb-quick-bar">
-              <span class="fb-lbl">🏋️ Kettlebell:</span>
-              <div class="fb-pills">
-                ${KB_WEIGHT_OPTIONS.map(opt => {
-                  const activeW = item.sets.length && item.sets.every(s => (Number(s.weightKg) === 10 ? 12 : Number(s.weightKg)) === opt.kg);
-                  return `<button type="button" class="fb-pill ${activeW ? 'active' : ''}" data-action="set-all-kb" data-ex-id="${ex.id}" data-kg="${opt.kg}">${opt.kg === 8 ? '8 kg (góra)' : opt.kg + ' kg'}</button>`;
-                }).join('')}
-              </div>
-            </div>
-          ` : ''}
+          <!-- Serie — ZAWSZE od razu widoczne bez przewijania -->
           <div class="sets-table">
             <div class="sets-header">
               <span>Seria</span>
@@ -449,42 +529,46 @@ export function renderTodayView(container, app) {
           </div>
 
           <div class="ex-run-foot">
-            <button class="btn-link" data-action="add-set" data-ex-id="${ex.id}">+ Dodaj serię</button>
-            ${item.sets.length > 1 ? `<button class="btn-link danger" data-action="remove-set" data-ex-id="${ex.id}">− Usuń serię</button>` : ''}
+            <div class="ex-run-foot-left">
+              <button class="btn-link" data-action="add-set" data-ex-id="${ex.id}">+ Seria</button>
+              ${item.sets.length > 1 ? `<button class="btn-link danger" data-action="remove-set" data-ex-id="${ex.id}">− Seria</button>` : ''}
+            </div>
+            <button type="button" class="compact-toggle-pill ${isFeedbackOpen ? 'active' : ''} ${(item.achillesLight && item.achillesLight !== 'green') ? 'light-' + item.achillesLight : ''}"
+              data-action="toggle-ex-feedback" data-ex-id="${ex.id}">
+              ${fbSummaryParts.join(' • ')} • Ocena ${isFeedbackOpen ? '▴' : '▾'}
+            </button>
           </div>
 
-          <!-- Ocena ćwiczenia: Łatwość + Światełka Achillesa + Uwaga -->
-          <div class="ex-feedback-box">
-            <div class="fb-row">
-              <span class="fb-lbl">Łatwość:</span>
-              <div class="fb-pills">
-                ${Object.values(EASE_LEVELS).map(lv => `
-                  <button type="button" class="fb-pill ${item.ease === lv.id ? 'active' : ''}"
-                    data-action="set-ease" data-ex-id="${ex.id}" data-ease="${lv.id}">${lv.emoji} ${lv.label}</button>
-                `).join('')}
+          <!-- Chowana ocena ćwiczenia: Łatwość + Światełka Achillesa + Uwaga -->
+          ${isFeedbackOpen ? `
+            <div class="ex-feedback-box">
+              <div class="fb-row">
+                <span class="fb-lbl">Łatwość:</span>
+                <div class="fb-pills">
+                  ${Object.values(EASE_LEVELS).map(lv => `
+                    <button type="button" class="fb-pill ${item.ease === lv.id ? 'active' : ''}"
+                      data-action="set-ease" data-ex-id="${ex.id}" data-ease="${lv.id}">${lv.emoji} ${lv.label}</button>
+                  `).join('')}
+                </div>
               </div>
-            </div>
 
-            <div class="fb-row" style="margin-top:8px">
-              <span class="fb-lbl">Achilles:</span>
-              <div class="fb-pills">
-                ${Object.values(ACHILLES_LIGHTS).map(lt => `
-                  <button type="button" class="fb-pill light-${lt.id} ${(item.achillesLight || 'green') === lt.id ? 'active' : ''}"
-                    data-action="set-light" data-ex-id="${ex.id}" data-light="${lt.id}">${lt.emoji} ${lt.short}</button>
-                `).join('')}
-                <button type="button" class="fb-pill ${(item.note || app.uiState.openNotes?.has(ex.id)) ? 'active' : ''}"
-                  data-action="toggle-ex-note" data-ex-id="${ex.id}">📝 Uwaga</button>
+              <div class="fb-row" style="margin-top:8px">
+                <span class="fb-lbl">Achilles:</span>
+                <div class="fb-pills">
+                  ${Object.values(ACHILLES_LIGHTS).map(lt => `
+                    <button type="button" class="fb-pill light-${lt.id} ${(item.achillesLight || 'green') === lt.id ? 'active' : ''}"
+                      data-action="set-light" data-ex-id="${ex.id}" data-light="${lt.id}">${lt.emoji} ${lt.short}</button>
+                  `).join('')}
+                </div>
               </div>
-            </div>
 
-            ${((item.achillesLight && item.achillesLight !== 'green') || item.note || app.uiState.openNotes?.has(ex.id)) ? `
               <div style="margin-top:8px">
                 <input type="text" class="text-input ex-note-input" data-action="input-ex-note" data-ex-id="${ex.id}"
                   value="${escapeHtml(item.note || '')}"
-                  placeholder="Uwaga do ćwiczenia (np. nacisk w bucie, pękła guma, użyty KB kg)..." />
+                  placeholder="Uwaga do ćwiczenia (np. ból barku, nacisk w bucie, guma)..." />
               </div>
-            ` : ''}
-          </div>
+            </div>
+          ` : ''}
         </div>
       `;
     });
@@ -536,6 +620,48 @@ function bindTodayEvents(container, app, session) {
 
     if (action === 'start-session') {
       openStartSessionModal(app);
+      return;
+    }
+
+    if (action === 'mark-rest-day') {
+      openRestDayModal(app);
+      return;
+    }
+
+    if (action === 'undo-rest-day') {
+      const dateStr = el.dataset.date;
+      store.removeRestDay(dateStr);
+      app.toast('Cofnięto Rest Day — wracamy do planu na dziś!');
+      return;
+    }
+
+    if (action === 'toggle-workload-details') {
+      app.uiState.openWorkloadDetails = !app.uiState.openWorkloadDetails;
+      app.render();
+      return;
+    }
+
+    if (action === 'toggle-ex-info') {
+      if (!app.uiState.openInfo) app.uiState.openInfo = new Set();
+      if (app.uiState.openInfo.has(exId)) app.uiState.openInfo.delete(exId);
+      else app.uiState.openInfo.add(exId);
+      app.render();
+      return;
+    }
+
+    if (action === 'toggle-ex-gear') {
+      if (!app.uiState.openGear) app.uiState.openGear = new Set();
+      if (app.uiState.openGear.has(exId)) app.uiState.openGear.delete(exId);
+      else app.uiState.openGear.add(exId);
+      app.render();
+      return;
+    }
+
+    if (action === 'toggle-ex-feedback') {
+      if (!app.uiState.openFeedback) app.uiState.openFeedback = new Set();
+      if (app.uiState.openFeedback.has(exId)) app.uiState.openFeedback.delete(exId);
+      else app.uiState.openFeedback.add(exId);
+      app.render();
       return;
     }
 
@@ -1223,6 +1349,34 @@ function showVictoryModal(app, result) {
     `,
     onBind(modalEl, close) {
       modalEl.querySelector('#btnCloseVictory').addEventListener('click', close);
+    }
+  });
+}
+
+function openRestDayModal(app) {
+  app.openModal({
+    title: '🛌 Zamień dziś na Rest Day',
+    bodyHtml: `
+      <p class="muted" style="font-size:0.9rem">
+        Oznaczenie dzisiejszego dnia jako <strong>Rest Day (Dzień Odpoczynku)</strong> zapisze świadomą regenerację w historii i <strong>zachowa Twoją serię dni (🔥 streak)</strong>. W każdej chwili możesz to cofnąć.
+      </p>
+      <div class="form-group" style="margin-top:12px">
+        <label>Powód / notatka (opcjonalnie)</label>
+        <input type="text" id="restDayNoteInput" class="text-input" placeholder="np. Święta, regeneracja, zmęczenie, wyjazd..." />
+      </div>
+      <div class="btn-row" style="margin-top:16px">
+        <button class="btn btn-ghost" id="btnCancelRestDay">Anuluj</button>
+        <button class="btn btn-primary" id="btnConfirmRestDay">🛌 Zapisz jako Rest Day</button>
+      </div>
+    `,
+    onBind(modalEl, close) {
+      modalEl.querySelector('#btnCancelRestDay').addEventListener('click', close);
+      modalEl.querySelector('#btnConfirmRestDay').addEventListener('click', () => {
+        const note = modalEl.querySelector('#restDayNoteInput')?.value || '';
+        store.logRestDay({ note });
+        close();
+        app.toast('🛌 Zapisano dzisiejszy dzień jako Rest Day!');
+      });
     }
   });
 }

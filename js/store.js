@@ -92,11 +92,11 @@ export function daysBetween(dateStrA, dateStrB) {
   return Math.round((b - a) / 86400000);
 }
 
-export const APP_VERSION = '2.6';
+export const APP_VERSION = '2.7';
 
 function createInitialState() {
   return {
-    version: 9,
+    version: 10,
     migrations: {
       sundayActiveRecoveryV1: true,
       warmupPlanV2: true,
@@ -105,7 +105,8 @@ function createInitialState() {
       v22NoKuddaAccessories: true,
       v23KuddaBandPicker: true,
       v24MuscleMapAndTweaks: true,
-      v26ThuFriKbSwap: true
+      v26ThuFriKbSwap: true,
+      v27RestDayAndCleanAudit: true
     },
     profile: {
       heroName: 'Wojownik',
@@ -305,6 +306,58 @@ class Store {
         merged.activeSession = null;
       }
       merged.migrations.v26ThuFriKbSwap = true;
+    }
+
+    // Jednorazowa migracja v2.7: audyt ćwiczeń (usunięcie stojących/kotwowych/bolących bark), sobota bez KB, wpis Rest Day 2026-12-25
+    if (!merged.migrations.v27RestDayAndCleanAudit) {
+      const toDisable = new Set([
+        'ex-c1-band-chest-press',
+        'ex-band-knee-ext',
+        'ex-c1-leg-thomas-hip-flexor',
+        'ex-shoulder-dislocates',
+        'ex-c1-band-woodchop',
+        'ex-c1-band-triceps-pushdown',
+        'ex-c1-mini-band-wall-slides',
+        'ex-c1-seated-wall-angels',
+        'ex-c1-mcgill-curlup'
+      ]);
+      merged.exercises.forEach(ex => {
+        if (toDisable.has(ex.id)) ex.active = false;
+      });
+      merged.weeklyPlan = structuredClone(DEFAULT_WEEKLY_PLAN);
+      if (merged.workoutLogs.length > 0 && !merged.workoutLogs.some(l => l.date === '2026-12-25')) {
+        merged.workoutLogs.push({
+          id: 'rest-2026-12-25',
+          date: '2026-12-25',
+          completedAt: '2026-12-25T18:00:00.000Z',
+          isRestDay: true,
+          location: 'rest',
+          title: 'Dzień Odpoczynku (Rest Day)',
+          durationMinutes: 0,
+          achillesLight: 'green',
+          achillesPain: 0,
+          rpe: null,
+          preMotivation: null,
+          preEnergy: null,
+          postSatisfaction: null,
+          willpowerBonus: 0,
+          bonusCount: 0,
+          bonusXp: 0,
+          notes: 'Święta — regeneracja',
+          totalSets: 0,
+          totalReps: 0,
+          totalTimeSec: 0,
+          totalTonnageKg: 0,
+          xpEarned: 0,
+          statXp: { STR: 0, VIT: 0, REC: 0, AGI: 0, WIL: 0 },
+          entries: []
+        });
+        merged.workoutLogs.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      }
+      if (merged.activeSession && !merged.activeSession.started) {
+        merged.activeSession = null;
+      }
+      merged.migrations.v27RestDayAndCleanAudit = true;
     }
     return merged;
   }
@@ -1347,9 +1400,67 @@ class Store {
     return log;
   }
 
+  // Oznacz wybrany dzień (domyślnie dziś) jako Dzień Odpoczynku (Rest Day) — zachowuje serię!
+  logRestDay({ date = getTodayStr(), note = '' } = {}) {
+    const cleanNote = String(note || '').trim();
+    const existing = this.state.workoutLogs.find(l => l.date === date && l.isRestDay);
+    if (existing) {
+      existing.notes = cleanNote;
+      existing.completedAt = new Date().toISOString();
+    } else {
+      const restLog = {
+        id: 'rest-' + date + '-' + Date.now().toString(36),
+        date,
+        completedAt: new Date().toISOString(),
+        isRestDay: true,
+        location: 'rest',
+        title: 'Dzień Odpoczynku (Rest Day)',
+        durationMinutes: 0,
+        achillesLight: 'green',
+        achillesPain: 0,
+        rpe: null,
+        preMotivation: null,
+        preEnergy: null,
+        postSatisfaction: null,
+        willpowerBonus: 0,
+        bonusCount: 0,
+        bonusXp: 0,
+        notes: cleanNote,
+        totalSets: 0,
+        totalReps: 0,
+        totalTimeSec: 0,
+        totalTonnageKg: 0,
+        xpEarned: 0,
+        statXp: { STR: 0, VIT: 0, REC: 0, AGI: 0, WIL: 0 },
+        entries: []
+      };
+      this.state.workoutLogs.push(restLog);
+      this.state.workoutLogs.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    }
+    if (date === getTodayStr()) {
+      this.state.activeSession = null;
+    }
+    this.save();
+    cloudSync.pushSavegame(this.state, `rest-day-${date}`).catch(() => {});
+    return true;
+  }
+
+  removeRestDay(dateOrId) {
+    const before = this.state.workoutLogs.length;
+    this.state.workoutLogs = this.state.workoutLogs.filter(
+      l => !(l.isRestDay && (l.id === dateOrId || l.date === dateOrId))
+    );
+    if (this.state.workoutLogs.length !== before) {
+      this.save();
+      cloudSync.pushSavegame(this.state, `undo-rest-${dateOrId}`).catch(() => {});
+      return true;
+    }
+    return false;
+  }
+
   // Korelacje Psychologii i Energii (Ochota PRZED vs Zadowolenie PO + Skala Zwierząt Siły)
   getWellbeingCorrelations() {
-    const logs = this.state.workoutLogs;
+    const logs = this.state.workoutLogs.filter(l => !l.isRestDay);
     const withMot = logs.filter(l => l.preMotivation != null);
     const withSat = logs.filter(l => l.postSatisfaction != null);
     const withBoth = logs.filter(l => l.preMotivation != null && l.postSatisfaction != null);
@@ -1511,7 +1622,9 @@ class Store {
   }
 
   getRpgSummary() {
-    const logs = this.state.workoutLogs;
+    const allLogs = this.state.workoutLogs;
+    const logs = allLogs.filter(l => !l.isRestDay);
+    const restDaysCount = allLogs.filter(l => l.isRestDay).length;
     const { currentStreak, bestStreak } = this.computeStreaks();
     const weekStart = getStartOfWeekStr();
 
@@ -1594,6 +1707,7 @@ class Store {
 
     const metrics = {
       totalWorkouts: logs.length,
+      restDaysCount,
       currentStreak,
       bestStreak,
       totalSets,
@@ -1642,7 +1756,7 @@ class Store {
   // =========================================================================
   getProgressionSuggestions() {
     const suggestions = [];
-    const logs = this.state.workoutLogs;
+    const logs = this.state.workoutLogs.filter(l => !l.isRestDay);
 
     // 1. Sprawdź światełka Achillesa z ostatnich 2 sesji
     const recentRedLog = logs.slice(0, 2).find(l => l.achillesLight === 'red' || (l.achillesPain || 0) >= 3);
@@ -1763,12 +1877,16 @@ class Store {
   getActivityHistory(days = 28) {
     const map = new Map();
     this.state.workoutLogs.forEach(log => {
-      const cur = map.get(log.date) || { sets: 0, xp: 0, workouts: 0, tonnage: 0, pain: 0 };
-      cur.sets += log.totalSets || 0;
-      cur.xp += log.xpEarned || 0;
-      cur.workouts += 1;
-      cur.tonnage += log.totalTonnageKg || 0;
-      cur.pain = Math.max(cur.pain, log.achillesPain || 0);
+      const cur = map.get(log.date) || { sets: 0, xp: 0, workouts: 0, tonnage: 0, pain: 0, isRestDay: false };
+      if (log.isRestDay) {
+        cur.isRestDay = true;
+      } else {
+        cur.sets += log.totalSets || 0;
+        cur.xp += log.xpEarned || 0;
+        cur.workouts += 1;
+        cur.tonnage += log.totalTonnageKg || 0;
+        cur.pain = Math.max(cur.pain, log.achillesPain || 0);
+      }
       map.set(log.date, cur);
     });
 
@@ -1778,7 +1896,7 @@ class Store {
       const d = new Date(today);
       d.setDate(today.getDate() - i);
       const key = getTodayStr(d);
-      const val = map.get(key) || { sets: 0, xp: 0, workouts: 0, tonnage: 0, pain: 0 };
+      const val = map.get(key) || { sets: 0, xp: 0, workouts: 0, tonnage: 0, pain: 0, isRestDay: false };
       out.push({
         date: key,
         dayNum: d.getDate(),

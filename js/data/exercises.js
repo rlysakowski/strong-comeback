@@ -164,7 +164,7 @@ export const DEFAULT_EXERCISES = [
     name: 'Wyprost Kolana z Gumą w Siadzie (Lewa)',
     category: 'rehab_leg',
     phase: 1,
-    active: true,
+    active: false,
     equipment: ['power_band', 'chair'],
     defaultBand: 'kudda_yellow',
     recommendedResistance: 'KUDDA 208 cm: żółta (~4 kg) na start, progresja czerwona (~10 kg)',
@@ -573,7 +573,7 @@ export const DEFAULT_EXERCISES = [
     name: 'Przenoszenie Gumy nad Głową (Barki)',
     category: 'mobility',
     phase: 1,
-    active: true,
+    active: false,
     equipment: ['power_band'],
     defaultBand: 'kudda_yellow',
     recommendedResistance: 'KUDDA 208 cm: żółta (~4 kg) — szeroki chwyt',
@@ -1088,7 +1088,7 @@ export const DEFAULT_EXERCISES = [
     "aliases": "mcgill curl up brzuszek mcgilla big 3 core brzuch stabilizacja ledzwia",
     "category": "core",
     "phase": 1,
-    "active": true,
+    "active": false,
     "equipment": [
       "mat",
       "none"
@@ -1139,7 +1139,7 @@ export const DEFAULT_EXERCISES = [
     "aliases": "drwal woodchop woodchopper guma power band skosne brzucha rotacja badminton core",
     "category": "core",
     "phase": 1,
-    "active": true,
+    "active": false,
     "equipment": [
       "power_band",
       "chair"
@@ -1190,7 +1190,7 @@ export const DEFAULT_EXERCISES = [
     "aliases": "wyciskanie klatka guma power band chest press siedząc push",
     "category": "upper_push",
     "phase": 1,
-    "active": true,
+    "active": false,
     "equipment": [
       "power_band",
       "chair"
@@ -1241,7 +1241,7 @@ export const DEFAULT_EXERCISES = [
     "aliases": "triceps pushdown prostowanie ramion guma power band siedząc łokiec",
     "category": "upper_push",
     "phase": 1,
-    "active": true,
+    "active": false,
     "equipment": [
       "power_band",
       "chair"
@@ -1372,7 +1372,7 @@ export const DEFAULT_EXERCISES = [
     "aliases": "rozciaganie zginaczy biodra thomas stretch biodrowo ledzwiowy krawedz lozka kanapy mobilnosc biodra",
     "category": "mobility",
     "phase": 1,
-    "active": true,
+    "active": false,
     "equipment": [
       "sofa"
     ],
@@ -1446,7 +1446,7 @@ export const DEFAULT_EXERCISES = [
     "aliases": "wall slides slizgi po scianie mini band 4fizjo zebaty przedni bark mobilnosc badminton",
     "category": "mobility",
     "phase": 1,
-    "active": true,
+    "active": false,
     "equipment": [
       "mini_band",
       "chair",
@@ -1472,7 +1472,7 @@ export const DEFAULT_EXERCISES = [
     "aliases": "wall angels aniolki przy scianie floor angels mobilnosc barki klatka postawa",
     "category": "mobility",
     "phase": 1,
-    "active": true,
+    "active": false,
     "equipment": [
       "chair",
       "wall"
@@ -1838,7 +1838,7 @@ export const DEFAULT_WEEKLY_PLAN = {
     location: 'gabinet',
     title: 'Siła Push + Core + Lewa Noga (KB)',
     exercises: [
-      'ex-cat-cow', 'ex-shoulder-dislocates',
+      'ex-cat-cow', 'ex-band-pull-aparts',
       'ex-pushups-3pt', 'ex-kb-floor-press', 'ex-dead-bug', 'ex-slr-left',
       'ex-childs-pose'
     ],
@@ -1846,7 +1846,6 @@ export const DEFAULT_WEEKLY_PLAN = {
       'ex-c1-leg-cross-seated-kb-calf',
       'ex-c1-serratus-punch',
       'ex-quad-sets',
-      'ex-c1-mcgill-curlup',
       'ex-cobra'
     ]
   },
@@ -1859,25 +1858,24 @@ export const DEFAULT_WEEKLY_PLAN = {
       'ex-side-plank-knees', 'ex-c1-leg-cross-band-calf-press'
     ],
     bonusExercises: [
-      'ex-c1-band-woodchop',
-      'ex-c1-mcgill-curlup',
+      'ex-clamshells',
       'ex-c1-leg-hooklying-band-abd',
       'ex-c1-leg-cross-band-ham-curl',
-      'ex-c1-leg-thomas-hip-flexor'
+      'ex-quad-sets',
+      'ex-childs-pose'
     ]
   },
   3: {
     location: 'salon',
     title: 'Mobilność + Biodra 4FIZJO + Antyrotacja KUDDA',
     exercises: [
-      'ex-open-book', 'ex-shoulder-dislocates',
+      'ex-open-book', 'ex-band-pull-aparts',
       'ex-c1-leg-hooklying-band-abd', 'ex-c1-leg-seated-hip-flex',
       'ex-pallof-press', 'ex-c1-leg-cross-band-ham-curl',
       'ex-childs-pose'
     ],
     bonusExercises: [
       'ex-c1-bird-dog',
-      'ex-c1-seated-wall-angels',
       'ex-c1-leg-supine-hip-ir',
       'ex-adductor-squeeze',
       'ex-quad-sets',
@@ -1886,17 +1884,17 @@ export const DEFAULT_WEEKLY_PLAN = {
   },
   4: {
     location: 'salon',
-    title: 'Push/Pull KUDDA + Core + Lewa Noga (Bez KB)',
+    title: 'Push/Pull Mata + KUDDA + Core + Lewa Noga (Bez KB)',
     exercises: [
-      'ex-cat-cow', 'ex-shoulder-dislocates',
-      'ex-c1-band-chest-press', 'ex-band-row',
-      'ex-plank-shoulder-taps', 'ex-band-knee-ext', 'ex-c1-leg-thomas-hip-flexor'
+      'ex-cat-cow', 'ex-band-pull-aparts',
+      'ex-pushups-3pt', 'ex-band-row',
+      'ex-plank-shoulder-taps', 'ex-slr-left', 'ex-cobra'
     ],
     bonusExercises: [
-      'ex-pushups-3pt',
       'ex-c1-seated-iyt-scapula',
       'ex-plank-3pt',
       'ex-clamshells',
+      'ex-quad-sets',
       'ex-childs-pose'
     ]
   },
@@ -1905,10 +1903,11 @@ export const DEFAULT_WEEKLY_PLAN = {
     title: 'Kettlebell Siła + Deska + Biodro',
     exercises: [
       'ex-cat-cow', 'ex-band-pull-aparts',
-      'ex-kb-z-press', 'ex-kb-pullover',
+      'ex-kb-floor-press', 'ex-kb-pullover',
       'ex-plank-3pt', 'ex-side-hip-abd', 'ex-sphinx'
     ],
     bonusExercises: [
+      'ex-kb-z-press',
       'ex-c1-kb-bottoms-up-hold',
       'ex-pushups-3pt',
       'ex-side-plank-knees',
@@ -1917,33 +1916,34 @@ export const DEFAULT_WEEKLY_PLAN = {
     ]
   },
   6: {
-    location: 'gabinet',
-    title: 'Odrdzewianie Całego Ciała (KB + Pośladki + Core)',
+    location: 'salon',
+    title: 'Całe Ciało + Pośladki + Core (Bez KB)',
     exercises: [
       'ex-open-book', 'ex-band-pull-aparts',
-      'ex-kb-halo', 'ex-c1-bird-dog',
-      'ex-prone-hip-ext', 'ex-c1-leg-cross-seated-kb-calf', 'ex-cobra'
+      'ex-pushups-3pt', 'ex-c1-bird-dog',
+      'ex-prone-hip-ext', 'ex-clamshells', 'ex-cobra'
     ],
     bonusExercises: [
-      'ex-clamshells',
-      'ex-kb-biceps',
-      'ex-kb-triceps',
-      'ex-c1-leg-quadruped-fire-hydrant',
-      'ex-figure-4'
+      'ex-side-plank-knees',
+      'ex-c1-leg-cross-band-calf-press',
+      'ex-adductor-squeeze',
+      'ex-quad-sets',
+      'ex-figure-4',
+      'ex-childs-pose'
     ]
   },
   0: {
     location: 'salon',
     title: 'Aktywna Regeneracja i Mobilność (Lekki)',
     exercises: [
-      'ex-cat-cow', 'ex-sphinx', 'ex-cobra',
-      'ex-c1-leg-thomas-hip-flexor', 'ex-c1-leg-supine-hip-ir', 'ex-childs-pose'
+      'ex-cat-cow', 'ex-open-book', 'ex-sphinx', 'ex-cobra',
+      'ex-c1-leg-supine-hip-ir', 'ex-childs-pose'
     ],
     bonusExercises: [
       'ex-quad-sets',
-      'ex-c1-seated-wall-angels',
-      'ex-c1-mini-band-wall-slides',
-      'ex-hamstring-safe'
+      'ex-figure-4',
+      'ex-hamstring-safe',
+      'ex-adductor-squeeze'
     ]
   }
 };

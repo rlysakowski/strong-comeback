@@ -124,11 +124,12 @@ export function renderDashboardView(container, app) {
       <div class="bar-chart-7">
         ${hist7.map(d => {
           const pct = Math.round((d.sets / maxSets7) * 100);
+          const isRest = d.isRestDay && d.sets === 0;
           return `
             <div class="bar-col">
-              <div class="bar-val">${d.sets > 0 ? d.sets : ''}</div>
+              <div class="bar-val">${d.sets > 0 ? d.sets : (isRest ? '🛌' : '')}</div>
               <div class="bar-track">
-                <div class="bar-fill ${d.sets > 0 ? 'has-val' : ''}" style="height:${Math.max(4, pct)}%"></div>
+                <div class="bar-fill ${d.sets > 0 ? 'has-val' : (isRest ? 'is-rest' : '')}" style="height:${isRest ? 22 : Math.max(4, pct)}%"></div>
               </div>
               <div class="bar-lbl">${d.weekday}</div>
             </div>
@@ -149,10 +150,11 @@ export function renderDashboardView(container, app) {
           if (d.sets >= 1 && d.sets < 10) lvl = 1;
           else if (d.sets >= 10 && d.sets < 18) lvl = 2;
           else if (d.sets >= 18) lvl = 3;
+          const isRest = d.isRestDay && d.sets === 0;
           const isToday = idx === hist28.length - 1;
           return `
-            <div class="hm-cell lvl-${lvl} ${isToday ? 'is-today' : ''}" title="${d.date}: ${d.sets} serii (${d.xp} XP)">
-              <span>${d.dayNum}</span>
+            <div class="hm-cell ${isRest ? 'lvl-rest' : 'lvl-' + lvl} ${isToday ? 'is-today' : ''}" title="${d.date}: ${isRest ? 'Rest Day (odpoczynek)' : d.sets + ' serii (' + d.xp + ' XP)'}">
+              <span>${isRest ? '🛌' : d.dayNum}</span>
             </div>
           `;
         }).join('')}
@@ -160,6 +162,7 @@ export function renderDashboardView(container, app) {
       <div class="hm-legend">
         <span>Mniej</span>
         <span class="hm-dot lvl-0"></span>
+        <span class="hm-dot lvl-rest" title="Rest Day"></span>
         <span class="hm-dot lvl-1"></span>
         <span class="hm-dot lvl-2"></span>
         <span class="hm-dot lvl-3"></span>
@@ -197,6 +200,20 @@ export function renderDashboardView(container, app) {
       ` : `
         <div class="history-list" style="margin-top:10px">
           ${logs.slice(0, 12).map(log => {
+            if (log.isRestDay) {
+              return `
+                <div class="history-item history-item-rest">
+                  <div class="history-top">
+                    <div>
+                      <div class="history-title">🛌 ${escapeHtml(log.title || 'Dzień Odpoczynku (Rest Day)')}</div>
+                      <div class="muted" style="font-size:0.86rem">${log.date} • Regeneracja (seria zachowana 🔥)</div>
+                    </div>
+                    <button class="btn btn-ghost btn-xs" data-action="delete-rest-day" data-log-id="${log.id}">Usuń</button>
+                  </div>
+                  ${log.notes ? `<div class="history-note">„${escapeHtml(log.notes)}”</div>` : ''}
+                </div>
+              `;
+            }
             const lightKey = log.achillesLight || (log.achillesPain >= 3 ? 'red' : log.achillesPain >= 1 ? 'orange' : 'green');
             const lt = ACHILLES_LIGHTS[lightKey] || ACHILLES_LIGHTS.green;
             const painClass = lightKey === 'red' ? 'pain-high' : lightKey === 'orange' ? 'pain-mid' : 'pain-ok';
@@ -283,6 +300,14 @@ export function renderDashboardView(container, app) {
     btn.addEventListener('click', () => {
       const log = store.state.workoutLogs.find(l => l.id === btn.dataset.logId);
       if (log) openEditLogModal(app, log);
+    });
+  });
+
+  container.querySelectorAll('[data-action="delete-rest-day"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (store.removeRestDay(btn.dataset.logId)) {
+        app.toast('Usunięto wpis Rest Day.');
+      }
     });
   });
 }

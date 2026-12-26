@@ -2098,3 +2098,103 @@ h3 { font-size: 1.08rem; font-weight: 700; line-height: 1.3; }
   background: var(--surface-3);
   border-color: var(--gold);
 }
+
+/* =========================================================================
+   v2.7: Kompaktowe karty ćwiczeń (chowane sekcje poza seriami) & Rest Day
+   ========================================================================= */
+.workload-compact {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+.workload-compact .day-title {
+  font-size: 1.05rem;
+}
+.ex-run-head-compact {
+  margin-bottom: 8px;
+}
+.ex-run-head-compact .ex-run-name {
+  margin-top: 3px;
+  margin-bottom: 0;
+  font-size: 1.05rem;
+}
+.ex-compact-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.compact-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.compact-toggle-pill.active {
+  background: rgba(245, 158, 11, 0.15);
+  border-color: rgba(245, 158, 11, 0.55);
+  color: var(--gold-bright);
+}
+.compact-toggle-pill.chip-accent-soft {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #6EE7B7;
+}
+.compact-toggle-pill.chip-pacer-soft {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #7DD3FC;
+}
+.compact-toggle-pill.light-orange {
+  border-color: rgba(245, 158, 11, 0.65);
+  color: #FCD34D;
+}
+.compact-toggle-pill.light-red {
+  border-color: rgba(244, 63, 94, 0.65);
+  color: #FDA4AF;
+}
+.ex-collapsible-drawer {
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 11px;
+  margin-bottom: 10px;
+}
+.ex-run-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ex-run-foot-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rest-day-card {
+  border-color: rgba(56, 189, 248, 0.45);
+  background: linear-gradient(180deg, rgba(14, 116, 144, 0.16), var(--surface));
+}
+.history-item-rest {
+  border-color: rgba(56, 189, 248, 0.35);
+  background: rgba(14, 116, 144, 0.12);
+}
+.bar-fill.is-rest {
+  background: linear-gradient(180deg, #38BDF8, #0284C7);
+  opacity: 0.7;
+}
+.hm-cell.lvl-rest,
+.hm-dot.lvl-rest {
+  background: rgba(56, 189, 248, 0.25);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #BAE6FD;
+}
